@@ -1,4 +1,31 @@
 [
+  {
+  "id": "deli-hobek-dagi-2026",
+  "rota": "Delihöbek Dağı",
+  "tarih": "2026-10-10",
+  "saat": "04:00",
+  "bolge": "Kahramanmaraş/Onikişubat",
+  "havaDurumu": "İyi",
+  "etkinlik": "Kamp",
+  "mesafeKm": 18,
+  "ekipman": ["Çadır", "Mat", "Sırt çantası", "Işık", "Powerbank"],
+  "ekip": ["Adem Abi", "Nurgül", "Ali Hoca", "Ünal Abi", "Meryem Abla", "Rüya Abla", "Yaz Dağcılık"],
+  "detaylar": "İlk zirve tırmanışım.",
+  "ani": "Bir süredir dağcılık eğitimi almak ve dağcı olmak istiyordum. Bunun için uğraşıp duruyordum. Sonunda bir grubun arasına katılmayı başardım. Bir gün grupta zirve tırmanışı yapacağımızı söylediler. Arkadaşlarıma haber verdim ama benimle gelmek isteyen kimse olmadı. Ben yine de kimse gelmese bile o eğitime katılacağımı söyledim. Gruba yazıp beni de aralarına alıp alamayacaklarını sordum. Her şey böyle başladı.\n\nSabah saat 04.00'te Adem Abi arabayla gelip beni aldı. Ardından Nurgül'ü de aldık ve üçümüz Kadirli'den Toroslar'a doğru yola koyulduk. Bir abinin evinde kahvaltı yaptık. Fakat benim için pek de güzel bir başlangıç olmadı. Bir önceki akşam Baran'la ucuz döner yemiştik ve midem fena hâlde bozulmuştu. Yaklaşık iki saatimi tuvalette geçirdim. Ben geldiğimde herkes masada kahvaltı yapıyordu. Üstelik kimse beni tanımıyordu. Biraz utangaç olduğum için kenara kıvrılıp sessizce bir şeyler yedim.\n\nSonrasında yola çıktık. Yol boyunca grupla kaynaşmaya ve insanları tanımaya başladım. Gerçekten güzel insanlardı. Ali Hoca da yürüyüş sırasında bana bir şeyler gösteriyor, dağcılıkla ilgili bilgiler veriyordu. Tam anlamıyla bir eğitim gibiydi.\n\nParkur oldukça zorluydu. Yamaçlar çok dikti, yürümek kolay değildi. Kayalar düşüyor, her adımda dikkatli olmak gerekiyordu. Uzun ve yorucu bir tırmanışın ardından sonunda zirveye ulaştık. Benim ilk zirvemdi. Gerçekten çok güzel bir deneyimdi.\n\nAma iniş... İniş çıkıştan çok daha zordu. Resmen öldüm öldüm bittim. Yürüyüş sopasının ne kadar önemli olduğunu orada anladım. Sürekli dikkatli olmak gerekiyordu. Küçük bir dikkatsizlikte düşüp ciddi şekilde yaralanabilirdim. O kadar zorlu bir inişti.\n\nSonunda kamp alanına ulaştık. Ertesi gün de ip kullanarak tırmanış tekniklerini öğrendik. İki gün boyunca hem çok şey öğrendim hem de daha önce yaşamadığım deneyimler kazandım.\n\nDağcılığa başlamak için uzun zamandır uğraşıyordum. İlk zirvemi de böylece Delihöbek Dağı'nda yapmış oldum. Zor muydu? Kesinlikle. Ama tekrar yapmak ister miyim? Kesinlikle!",
+  "kapak": "images/faaliyetler/deli-hobek-dagi-2026/kapak.jpeg",
+  "fotograflar": [
+    "images/faaliyetler/deli-hobek-dagi-2026/1.jpeg",
+    "images/faaliyetler/deli-hobek-dagi-2026/2.jpeg",
+    "images/faaliyetler/deli-hobek-dagi-2026/3.jpeg",
+    "images/faaliyetler/deli-hobek-dagi-2026/4.jpeg",
+    "images/faaliyetler/deli-hobek-dagi-2026/5.jpeg",
+    "images/faaliyetler/deli-hobek-dagi-2026/6.jpeg",
+    "images/faaliyetler/deli-hobek-dagi-2026/7.jpeg",
+    "images/faaliyetler/deli-hobek-dagi-2026/8.jpeg"
+  ],
+  "etiketler": ["kamp", "dağcılık", "tırmanış"],
+  "oneCikan": false
+},
 
   {
   "id": "sari-su-2026",
