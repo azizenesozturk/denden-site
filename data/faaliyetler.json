@@ -1,5 +1,29 @@
 [
   {
+  "id": "hemite-2026",
+  "rota": "Hemite",
+  "tarih": "2026-10-16",
+  "saat": "21:00",
+  "bolge": "Osmaniye/Merkez",
+  "havaDurumu": "Fırtınalı ve yağışlı, çok şiddetli yağmur",
+  "etkinlik": "Kamp",
+  "mesafeKm": 2,
+  "ekipman": ["Çadır", "Yağmurluk", "Uyku tulumu", "Mat"],
+  "ekip": ["Ben", "Yasemin", "Hamza", "Yasin"],
+  "detaylar": "Hemite'de böceklerle dolu bir kamp etkinliği.",
+  "ani": "ODAK sayfasında Yaşar Kemal'i anmak için Hemite'de bir kamp etkinliği yapılacağını gördüm. Bizimkilere söyledim, 'Gidelim mi?' diye sordum. Onlar da gitmek istediklerini söyledi ama çadırları yoktu. Hamit Abi ile konuştuk. Yasemin'e Adnan Abi'den çadır ayarladı. Sonra da bizi kendisinin götüreceğini söyledi.\n\nGideceğimiz gün geldiğinde Hamit Abi, Yasin'i arayıp etkinliğe gelemeyeceğini söylemiş. Yasin de bize haber vermesi gerektiğini düşünmüş ama bize kimse bir şey söylemedi. Son gün Yasemin'le ortada kaldık. Yasemin motorla gidelim dedi, ben de tamam dedim.\n\nSonra Hamit Abi aradı, bizi alacağını ama başka bir yere gideceğimizi, oranın daha güzel olduğunu söyledi. Açıkçası içimden hiç gelmedi çünkü arkadaşlarıma Hemite'ye gideceğimizi söylemiştim. Hamza ve Yasin de oradaydı. Yine de tamam dedik ve Samet Aybaba'da beklemeye başladık.\n\nOrada bir teyze vardı, çok sinirliydi. Meğer Hamit Abi onu da alacağını söylemiş ama onu da ortada bırakmış. Kadın o kadar sinirliydi ki ben bile korktum. Olayı tam anlayamadığım için bize kimin geleceğini sordu. Ben de Hamit Abi dedim. Kadın bir şaşırdı. Yasemin'e dönüp 'Hamit Abi, ne yaptın sen?' dedim. Yasemin de 'Kanka, motorla gidelim ya.' dedi.\n\nO sırada ODAK yöneticilerinden biri geldi. Durumu anlattım. Daha sonra Hamit Abi de geldi, onunla konuştular. Sonunda Hemite'ye geçtik. Biz vardığımızda akşam olmuştu ve gece yağmur yağacağı belliydi. Çadırları kurduk, biraz vakit geçirdik ve sonra çadırda uyuduk.\n\nErtesi gün kaleye çıktık ve köyü gezdik. Bir sonraki gün de tırmanış yaptık. Hava çok kötüydü, fırtına vardı ve çok şiddetli yağmur yağdı. Hemite'de böcekler de ayrı bir meseleydi. Buna rağmen güzel bir kamp deneyimi oldu.",
+  "kapak": "images/faaliyetler/hemite-2026/kapak.jpeg",
+  "fotograflar": [
+    "images/faaliyetler/hemite-2026/1.jpeg",
+    "images/faaliyetler/hemite-2026/2.jpeg",
+    "images/faaliyetler/hemite-2026/3.jpeg",
+    "images/faaliyetler/hemite-2026/4.jpeg",
+    "images/faaliyetler/hemite-2026/5.jpeg"
+  ],
+  "etiketler": ["kamp"],
+  "oneCikan": false
+},
+  {
   "id": "deli-hobek-dagi-2026",
   "rota": "Delihöbek Dağı",
   "tarih": "2026-10-10",
@@ -21,7 +45,8 @@
     "images/faaliyetler/deli-hobek-dagi-2026/5.jpeg",
     "images/faaliyetler/deli-hobek-dagi-2026/6.jpeg",
     "images/faaliyetler/deli-hobek-dagi-2026/7.jpeg",
-    "images/faaliyetler/deli-hobek-dagi-2026/8.jpeg"
+    "images/faaliyetler/deli-hobek-dagi-2026/8.jpeg",
+    "images/faaliyetler/deli-hobek-dagi-2026/9.jpeg"
   ],
   "etiketler": ["kamp", "dağcılık", "tırmanış"],
   "oneCikan": false
