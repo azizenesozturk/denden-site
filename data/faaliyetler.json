@@ -1,5 +1,30 @@
 [
 
+  {
+  "id": "sari-su-2026",
+  "rota": "Sarı Su",
+  "tarih": "2026-10-04",
+  "saat": "09:00",
+  "bolge": "Osmaniye/Merkez",
+  "havaDurumu": "Sabah güneşli, dönüşte yağmura yakalandık",
+  "etkinlik": "Yürüyüş",
+  "mesafeKm": 16,
+  "ekipman": ["Powerbank", "Hoparlör", "Yiyecekler"],
+  "ekip": ["Aziz", "Baran", "Yasemin"],
+  "detaylar": "OKÜ Trekking'in ilk etkinliği.",
+  "ani": "Kulübün ilk etkinliği olacaktı. Instagram'da paylaşım yapmamıza rağmen kimse katılmadı, sanırım sayfamızın henüz yeni olmasından kaynaklanıyordu. Biz yine de son dakikaya kadar bekledik ama gelen olmadı. Sonunda ben, Yasemin ve Baran olmak üzere üç kişi yola koyulduk. Ben ve Yasemin daha önce Sarı Su'ya birçok kez gitmiştik ama Baran ilk defa gelecekti. Gerçi Baran'ın burayla pek iyi anıları yoktu. Geçen yıl çok yağmur yağdığı için suyun seviyesi oldukça yükselmiş, akıntı da bir hayli kuvvetlenmişti. O zamanki arkadaş grubumuzla karşıya geçmeye çalışırken neredeyse hepimiz suya kapılıyorduk. Bunun sebebi de Baran'dı, kendisi hepimizi alıp götürüyordu. :D Neyse, ben buraya defalarca gitmeme rağmen yolu unutmuşum. Sağ olsun Yasemin yolu hatırlıyordu, en son kulüple geldiğinde öğrendiği rotadan bizi götürdü. Karaçay Kanyonu – Sarı Su rotası gerçekten kolay bir rota değil, başından sonuna kadar zorlu diyebilirim. Özellikle parkurun tamamını düşündüğümde zorluk seviyesini yüksek olarak değerlendiriyorum. Ama bir şekilde rotanın sonuna kadar geldik. Saatin kaç olduğuna pek dikkat etmedik. Zaten üç kişiydik, başka katılan da olmayınca biraz rahat davrandık. Bunun sonucunda araba saatlerini kaçırdık ve yurda yürüyerek dönmek zorunda kaldık. Tam o sırada bir de yağmur başladı. Günün sonunda kendimizi yağmur altında yurda yürürken bulduk, açıkçası günün en komik kısmı da buydu. Böylece kulübün ilk etkinliğini üç kişi de olsa gerçekleştirmiş olduk. Çok kalabalık değildik ama kendi içinde güzel ve unutulmayacak bir gün oldu.",
+  "kapak": "images/faaliyetler/sari-su-2026/kapak.jpeg",
+  "fotograflar": [
+    "images/faaliyetler/sari-su-2026/1.jpeg",
+    "images/faaliyetler/sari-su-2026/2.jpeg",
+    "images/faaliyetler/sari-su-2026/3.jpeg",
+    "images/faaliyetler/sari-su-2026/4.jpeg",
+    "images/faaliyetler/sari-su-2026/5.jpeg"
+  ],
+  "etiketler": ["yürüyüş"],
+  "oneCikan": false
+},
+
 {
   "id": "kirazli-yaylasi-2026",
   "rota": "Kirazlı Yaylası",
