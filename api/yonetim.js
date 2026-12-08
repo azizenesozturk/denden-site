@@ -57,7 +57,8 @@ async function yonetim(istek) {
     return hata(400, 'Bilinmeyen işlem.');
   } catch (err) {
     console.error('Yönetim işlemi başarısız:', err);
-    return hata(502, 'İşlem yapılamadı. Biraz sonra tekrar dene.');
+    const ayrinti = String((err && err.message) || err || '').slice(0, 160);
+    return hata(502, 'İşlem yapılamadı' + (ayrinti ? ` (${ayrinti})` : '') + '. Biraz sonra tekrar dene.');
   }
 }
 

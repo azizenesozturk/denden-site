@@ -7,7 +7,7 @@
 //   galeri/bekleyen/<id>.json  onay bekleyen çizimler (ad + not + pikseller)
 //   galeri/yayinda.json        galeride görünenler (ad + pikseller, not yok)
 
-import { get, put, list, del, BlobPreconditionFailedError } from '@vercel/blob';
+import { get, head, put, list, del, BlobPreconditionFailedError, BlobNotFoundError } from '@vercel/blob';
 
 export const BOYUT = 32;
 export const YAYINDA_YOLU = 'galeri/yayinda.json';
@@ -95,28 +95,49 @@ export async function yayindakiler({ taze = false } = {}) {
   return { liste, etag: kayit ? kayit.etag : null };
 }
 
-// Galeri listesini değiştirir. Aynı anda iki değişiklik çakışırsa en güncel
-// listeyi yeniden okuyup tekrar dener (ETag ile koşullu yazma).
+// Dosyanın güncel sürüm etiketi (ETag), önbellekten değil doğrudan Blob API'sinden.
+// get() ile okunan ETag CDN'den gelir ve W/"..." biçiminde olabilir; o biçimle
+// koşullu yazma (ifMatch) hep "çakışma" diye reddedilir.
+async function surumEtiketi(yol) {
+  try {
+    const bilgi = await head(yol);
+    return bilgi && bilgi.etag ? bilgi.etag : null;
+  } catch (err) {
+    if (err instanceof BlobNotFoundError) return null;
+    throw err;
+  }
+}
+
+// Galeri listesini değiştirir. Çakışma olursa güncel listeyi yeniden okuyup tekrar
+// dener (ETag ile koşullu yazma). Son denemede, dosya varsa koşulsuz yazar.
 export async function yayindakileriGuncelle(degistir) {
-  for (let deneme = 0; deneme < 4; deneme++) {
-    const { liste, etag } = await yayindakiler({ taze: true });
+  const DENEME = 4;
+  for (let deneme = 1; deneme <= DENEME; deneme++) {
+    const sonDeneme = deneme === DENEME;
+    const etag = await surumEtiketi(YAYINDA_YOLU);
+    const { liste } = etag ? await yayindakiler({ taze: true }) : { liste: [] };
     const yeni = degistir(liste.slice());
+    let kosul;
+    if (!etag) kosul = { allowOverwrite: false };
+    else if (sonDeneme) kosul = { allowOverwrite: true };
+    else kosul = { ifMatch: etag };
     try {
       await put(YAYINDA_YOLU, JSON.stringify({ v: 1, cizimler: yeni }), {
         access: 'private',
         contentType: 'application/json',
         addRandomSuffix: false,
         cacheControlMaxAge: 60,
-        ...(etag ? { ifMatch: etag } : { allowOverwrite: false })
+        ...kosul
       });
       return yeni;
     } catch (err) {
       const cakisma = err instanceof BlobPreconditionFailedError ||
         (!etag && /exist/i.test(String(err && err.message)));
-      if (!cakisma) throw err;
+      if (!cakisma || sonDeneme) throw err;
+      console.warn(`Galeri listesi yazılamadı (${deneme}. deneme), tekrar deneniyor.`);
     }
   }
-  throw new Error('Galeri listesi güncellenemedi (çakışma).');
+  throw new Error('Galeri listesi güncellenemedi.');
 }
 
 export async function bekleyeneEkle(kayit) {
