@@ -44,9 +44,35 @@
   <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
 
   <style>
-    .prose-blog img { border-radius: 0.75rem; margin: 1.5rem 0; width: 100%; }
-    .prose-blog h2 { color: #7BA7AF; font-size: 1.5rem; font-weight: bold; margin-top: 2rem; margin-bottom: 1rem; }
-    .prose-blog p { margin-bottom: 1rem; }
+    html { scroll-behavior: smooth; }
+
+    /* Yazı gövdesi (Tailwind sıfırlamasının kaldırdığı biçimler) */
+    .prose-blog { font-size: 17px; line-height: 1.8; overflow-wrap: break-word; }
+    .prose-blog p { margin-bottom: 1.1rem; }
+    .prose-blog h2 { color: #7BA7AF; font-size: 1.5rem; font-weight: bold; margin-top: 2rem; margin-bottom: 1rem; line-height: 1.3; }
+    .prose-blog h3 { color: #7BA7AF; font-size: 1.2rem; font-weight: bold; margin-top: 1.6rem; margin-bottom: 0.75rem; line-height: 1.35; }
+    .prose-blog h2, .prose-blog h3 { scroll-margin-top: 6rem; }
+    .prose-blog ul { list-style: disc; }
+    .prose-blog ol { list-style: decimal; }
+    .prose-blog ul, .prose-blog ol { padding-left: 1.4rem; margin-bottom: 1.1rem; }
+    .prose-blog ul ul { list-style: circle; }
+    .prose-blog li + li { margin-top: 0.35rem; }
+    .prose-blog li::marker { color: #F3701E; }
+    .prose-blog li > ul, .prose-blog li > ol { margin-top: 0.35rem; margin-bottom: 0; }
+    .prose-blog li > p { margin-bottom: 0.35rem; }
+    .prose-blog a { color: #F3701E; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; }
+    .prose-blog a:hover { text-decoration-thickness: 2px; }
+    .prose-blog strong { color: #F3E9D2; font-weight: 700; }
+    .prose-blog em { font-style: italic; }
+    .prose-blog blockquote { background: #2C3E3E; border-left: 4px solid #F3701E; border-radius: 0 0.5rem 0.5rem 0; padding: 0.75rem 1rem; margin: 0 0 1.1rem; }
+    .prose-blog blockquote > :last-child { margin-bottom: 0; }
+    .prose-blog code { background: #2C3E3E; border-radius: 0.25rem; padding: 0.1rem 0.35rem; font-size: 0.9em; }
+    .prose-blog pre { background: #2C3E3E; border-radius: 0.5rem; padding: 1rem; margin-bottom: 1.1rem; overflow-x: auto; overflow-wrap: normal; }
+    .prose-blog pre code { background: none; padding: 0; white-space: pre; }
+    .prose-blog hr { border: 0; border-top: 1px solid rgba(193, 171, 133, 0.2); margin: 2rem 0; }
+    .prose-blog img { border-radius: 0.75rem; margin: 1.5rem 0; width: 100%; height: auto; }
+
+    .tepki-emoji { font-family: "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif; }
   </style>
 <script>
   window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };
@@ -137,11 +163,14 @@
 
     <div id="blogKapak"></div>
   <section class="max-w-3xl mx-auto px-6 py-12">
-    <div id="icindekiler" class="bg-card rounded-xl p-5 mb-8 hidden"></div>
     <div id="blogIcerik">
       <p class="text-text">Yükleniyor...</p>
     </div>
-    <div id="tepkiKutusu" class="flex gap-3 mt-8"></div>
+    <div id="tepkiKutusu" class="hidden bg-card rounded-2xl p-4 sm:p-6 text-center mt-12">
+      <p class="text-heading font-semibold mb-3 sm:mb-4">Bu yazı sana ne hissettirdi?</p>
+      <div id="tepkiDugmeleri" class="grid grid-cols-3 min-[360px]:grid-cols-6 gap-2 sm:gap-3"></div>
+      <p id="tepkiMesaj" class="hidden text-text/80 text-xs sm:text-sm mt-3" role="status" aria-live="polite"></p>
+    </div>
     <div id="oncekiSonrakiYazi" class="grid grid-cols-2 gap-4 mt-8"></div>
     
   </section>
@@ -200,81 +229,66 @@
       // Markdown içeriği HTML'e çevir
       const icerikHTML = marked.parse(b.icerik);
 
-            document.getElementById('blogKapak').innerHTML = `
-        <div class="w-full h-56 sm:h-72 bg-bg/50 overflow-hidden">
-          <img src="${b.kapak}" class="w-full h-full object-cover" style="object-position: center 40%;" onerror="this.style.display='none'">
-        </div>
-      `;
+      document.title = b.baslik + ' · DenDen';
+
+      // KAPAK — yalnızca kapak varsa; resim yüklenemezse şerit tümden kalkar
+      if (b.kapak && String(b.kapak).trim()) {
+        const serit = document.createElement('div');
+        serit.className = 'w-full h-56 sm:h-72 md:h-[420px] bg-bg/50 overflow-hidden';
+        const resim = document.createElement('img');
+        resim.src = b.kapak;
+        resim.alt = b.baslik || '';
+        resim.className = 'w-full h-full object-cover';
+        resim.style.objectPosition = 'center 40%';
+        resim.addEventListener('error', () => serit.remove());
+        serit.appendChild(resim);
+        document.getElementById('blogKapak').replaceChildren(serit);
+      }
 
       container.innerHTML = `
-        <h1 class="text-krem text-3xl font-bold mt-6 mb-2">${b.baslik}</h1>
+        <h1 class="text-krem text-3xl sm:text-4xl leading-tight font-bold mt-6 mb-2">${b.baslik}</h1>
         <p class="text-text text-sm mb-8 flex items-center gap-2">
           <svg class="text-highlight" width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M19 22H5v-2h14v2ZM5 8h14V6h2v14h-2V10H5v10H3V6h2v2Zm4 10H7v-2h2v2Zm4 0h-2v-2h2v2Zm-4-4H7v-2h2v2Zm4 0h-2v-2h2v2Zm4 0h-2v-2h2v2ZM9 4h6V2h2v2h2v2H5V4h2V2h2v2Z"/></svg>
           ${tarihYaz(b.tarih)}
         </p>
 
-        <div class="prose-blog text-text leading-relaxed">
+        <nav id="icindekiler" class="hidden bg-card rounded-xl p-5 mb-8" aria-label="İçindekiler"></nav>
+
+        <div class="prose-blog text-text">
           ${icerikHTML}
         </div>
       `;
 
-      // İÇİNDEKİLER (## başlıklarından otomatik)
+      // Dış bağlantılar yeni sekmede açılsın
+      container.querySelectorAll('.prose-blog a[href^="http"]').forEach((a) => {
+        a.target = '_blank';
+        a.rel = 'noopener';
+      });
+
+      // İÇİNDEKİLER (## başlıklarından otomatik; en az 3 başlık varsa)
       const basliklar = [...container.querySelectorAll('.prose-blog h2')];
-      if (basliklar.length > 1) {
+      if (basliklar.length >= 3) {
         const icindekilerKutu = document.getElementById('icindekiler');
-        let liste = '<h3 class="text-heading font-bold mb-3">İçindekiler</h3><ul class="space-y-1">';
+        const ustBaslik = document.createElement('h2');
+        ustBaslik.className = 'text-heading font-bold mb-3';
+        ustBaslik.textContent = 'İçindekiler';
+        const liste = document.createElement('ul');
+        liste.className = 'space-y-1';
         basliklar.forEach((h, i) => {
-          const ankor = 'baslik-' + i;
-          h.id = ankor;
-          liste += `<li><a href="#${ankor}" class="text-accent text-sm hover:underline">${h.textContent}</a></li>`;
+          h.id = 'baslik-' + (i + 1);
+          const li = document.createElement('li');
+          const a = document.createElement('a');
+          a.href = '#' + h.id;
+          a.className = 'text-accent text-sm hover:underline';
+          a.textContent = h.textContent;
+          li.appendChild(a);
+          liste.appendChild(li);
         });
-        liste += '</ul>';
-        icindekilerKutu.innerHTML = liste;
+        icindekilerKutu.replaceChildren(ustBaslik, liste);
         icindekilerKutu.classList.remove('hidden');
       }
 
-      // TEPKİ SİSTEMİ (Sadece bir emoji seçilebilir)
-      const tepkiler = ['😭', '😲', '😠', '😄', '👍', '🏔️'];
-      const secimKey = 'tepkiSecim_' + b.id;
-      const secilenEmoji = localStorage.getItem(secimKey);
-      const tepkiKutusu = document.getElementById('tepkiKutusu');
-
-      function tepkileriCiz() {
-        tepkiKutusu.innerHTML = tepkiler.map(emoji => {
-          const sayiKey = 'tepkiSayi_' + b.id + '_' + emoji;
-          const sayi = parseInt(localStorage.getItem(sayiKey)) || 0;
-          const secilmisMi = localStorage.getItem(secimKey) === emoji;
-          return `<button class="tepkiBtn ${secilmisMi ? 'bg-accent text-bg' : 'bg-card text-text'} hover:opacity-80 transition rounded-lg px-3 py-2 text-sm" data-emoji="${emoji}">${emoji} <span>${sayi}</span></button>`;
-        }).join('');
-
-        tepkiKutusu.querySelectorAll('.tepkiBtn').forEach(btn => {
-          btn.addEventListener('click', () => {
-            const yeniEmoji = btn.dataset.emoji;
-            const oncekiSecim = localStorage.getItem(secimKey);
-
-            if (oncekiSecim === yeniEmoji) return; // zaten bu seçiliyse tekrar tıklamayı yoksay
-
-            // Önceki seçimin sayacını azalt
-            if (oncekiSecim) {
-              const oncekiSayiKey = 'tepkiSayi_' + b.id + '_' + oncekiSecim;
-              let oncekiSayi = parseInt(localStorage.getItem(oncekiSayiKey)) || 0;
-              oncekiSayi = Math.max(0, oncekiSayi - 1);
-              localStorage.setItem(oncekiSayiKey, oncekiSayi);
-            }
-
-            // Yeni seçimin sayacını artır
-            const yeniSayiKey = 'tepkiSayi_' + b.id + '_' + yeniEmoji;
-            let yeniSayi = parseInt(localStorage.getItem(yeniSayiKey)) || 0;
-            yeniSayi++;
-            localStorage.setItem(yeniSayiKey, yeniSayi);
-
-            localStorage.setItem(secimKey, yeniEmoji);
-            tepkileriCiz();
-          });
-        });
-      }
-
-      tepkileriCiz();
+      tepkileriBaslat(b.id);
 
       // ÖNCEKİ / SONRAKİ YAZI
       fetch('data/blog.json').then(r => r.json()).then(yazilar => {
@@ -315,6 +329,130 @@
     })
     .catch(err => console.error('Yazı yüklenemedi:', err));
 
+
+  // TEPKİLER — sayılar herkes için ortak (/api/tepki). API yoksa ya da ayarsızsa kutu gizli kalır.
+  const TEPKILER = [
+    { anahtar: 'aglama', emoji: '😭', ad: 'Duygulandım' },
+    { anahtar: 'saskin', emoji: '😲', ad: 'Şaşırdım' },
+    { anahtar: 'kizgin', emoji: '😠', ad: 'Kızdım' },
+    { anahtar: 'gulme',  emoji: '😄', ad: 'Güldüm' },
+    { anahtar: 'begeni', emoji: '👍', ad: 'Beğendim' },
+    { anahtar: 'dag',    emoji: '🏔️', ad: 'Dağa çıkasım geldi' }
+  ];
+
+  function ziyaretciKimligi() {
+    const ANAHTAR = 'dendenZiyaretci';
+    const uret = () => (window.crypto && crypto.randomUUID)
+      ? crypto.randomUUID()
+      : Array.from(crypto.getRandomValues(new Uint8Array(16)), (x) => x.toString(16).padStart(2, '0')).join('');
+    try {
+      let kimlik = localStorage.getItem(ANAHTAR);
+      if (!kimlik || !/^[A-Za-z0-9-]{8,64}$/.test(kimlik)) {
+        kimlik = uret();
+        localStorage.setItem(ANAHTAR, kimlik);
+      }
+      return kimlik;
+    } catch (err) {
+      return uret();
+    }
+  }
+
+  async function tepkiIstegi(adres, secenekler) {
+    const yanit = await fetch(adres, secenekler);
+    let sonuc = null;
+    try {
+      sonuc = await yanit.json();
+    } catch (err) {
+      sonuc = null;
+    }
+    if (!yanit.ok || !sonuc || !sonuc.ok || !sonuc.sayilar) {
+      const hata = new Error((sonuc && sonuc.hata) || 'Tepki kaydedilemedi, tekrar dene.');
+      hata.durum = yanit.status;
+      throw hata;
+    }
+    return sonuc;
+  }
+
+  async function tepkileriBaslat(yaziId) {
+    const kutu = document.getElementById('tepkiKutusu');
+    const dugmeKutusu = document.getElementById('tepkiDugmeleri');
+    const mesajYazi = document.getElementById('tepkiMesaj');
+    const ziyaretci = ziyaretciKimligi();
+    let durum = null; // { sayilar, secim }
+    let bekliyor = false;
+
+    try {
+      const sonuc = await tepkiIstegi('/api/tepki?id=' + encodeURIComponent(yaziId) + '&ziyaretci=' + encodeURIComponent(ziyaretci));
+      durum = { sayilar: sonuc.sayilar, secim: sonuc.secim || null };
+    } catch (err) {
+      return; // API yok ya da ayarsız: kutu gizli kalır
+    }
+
+    function mesaj(metin) {
+      mesajYazi.textContent = metin || '';
+      mesajYazi.classList.toggle('hidden', !metin);
+    }
+
+    const dugmeler = TEPKILER.map((t) => {
+      const dugme = document.createElement('button');
+      dugme.type = 'button';
+      dugme.title = t.ad;
+      dugme.setAttribute('aria-label', t.ad);
+      const emoji = document.createElement('span');
+      emoji.className = 'tepki-emoji text-2xl sm:text-3xl leading-none';
+      emoji.setAttribute('aria-hidden', 'true');
+      emoji.textContent = t.emoji;
+      const sayi = document.createElement('span');
+      dugme.append(emoji, sayi);
+      dugme.addEventListener('click', () => tikla(t.anahtar));
+      dugmeKutusu.appendChild(dugme);
+      return { t, dugme, sayi };
+    });
+
+    function ciz() {
+      dugmeler.forEach(({ t, dugme, sayi }) => {
+        const secili = durum.secim === t.anahtar;
+        dugme.className = 'flex flex-col items-center gap-1.5 rounded-xl py-2.5 min-w-0 transition hover:bg-bg/80 ' +
+          (secili ? 'ring-2 ring-accent bg-accent/15' : 'bg-bg/60');
+        dugme.setAttribute('aria-pressed', secili ? 'true' : 'false');
+        sayi.className = 'text-xs sm:text-sm tabular-nums ' + (secili ? 'text-krem font-bold' : 'text-text');
+        sayi.textContent = String(durum.sayilar[t.anahtar] || 0);
+      });
+    }
+
+    async function tikla(anahtar) {
+      if (bekliyor) return;
+      bekliyor = true;
+      const onceki = { sayilar: { ...durum.sayilar }, secim: durum.secim };
+      const yeni = durum.secim === anahtar ? null : anahtar;
+
+      // Arayüz hemen güncellenir; sunucu cevabıyla yeniden çizilir.
+      const sayilar = { ...durum.sayilar };
+      if (durum.secim) sayilar[durum.secim] = Math.max(0, (sayilar[durum.secim] || 0) - 1);
+      if (yeni) sayilar[yeni] = (sayilar[yeni] || 0) + 1;
+      durum = { sayilar, secim: yeni };
+      ciz();
+
+      try {
+        const sonuc = await tepkiIstegi('/api/tepki', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ id: yaziId, ziyaretci, tepki: yeni })
+        });
+        durum = { sayilar: sonuc.sayilar, secim: sonuc.secim || null };
+        mesaj('');
+      } catch (err) {
+        durum = onceki;
+        mesaj(err.durum === 429 ? 'Biraz yavaş, birkaç dakika sonra tekrar dene.' : err.message);
+      } finally {
+        bekliyor = false;
+        ciz();
+      }
+    }
+
+    ciz();
+    kutu.classList.remove('hidden');
+  }
 
     // OKUMA İLERLEME ÇUBUĞU
   window.addEventListener('scroll', () => {
