@@ -18,6 +18,7 @@
             card: '#2C3E3E',
             text: '#C1AB85',
             heading: '#7BA7AF',
+            krem: '#F3E9D2',
             accent: '#F3701E',
             highlight: '#B2E50F',
             danger: '#C94E44',
@@ -194,7 +195,7 @@
       `;
 
       container.innerHTML = `
-        <h1 class="text-heading text-3xl font-bold mt-6 mb-2">${b.baslik}</h1>
+        <h1 class="text-krem text-3xl font-bold mt-6 mb-2">${b.baslik}</h1>
         <p class="text-text text-sm mb-8 flex items-center gap-2">
           <svg class="text-highlight" width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M19 22H5v-2h14v2ZM5 8h14V6h2v14h-2V10H5v10H3V6h2v2Zm4 10H7v-2h2v2Zm4 0h-2v-2h2v2Zm-4-4H7v-2h2v2Zm4 0h-2v-2h2v2Zm4 0h-2v-2h2v2ZM9 4h6V2h2v2h2v2H5V4h2V2h2v2Z"/></svg>
           ${tarihYaz(b.tarih)}
