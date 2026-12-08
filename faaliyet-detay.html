@@ -209,6 +209,7 @@
       const ekip = doluListe(f.ekip);
       const ekipman = doluListe(f.ekipman);
       const mesafe = parseFloat(f.mesafeKm) > 0;
+      const zirve = parseFloat(f.zirveM) > 0;
 
       // Fotoğraf galerisi — DÜŞEY (alt alta), açıklama alanı ile
       const galeriHTML = (f.fotograflar || []).map(foto => {
@@ -340,6 +341,17 @@
             <div class="min-w-0">
               <p class="text-heading text-xs sm:text-sm font-semibold truncate">Mesafe</p>
               <p class="text-text text-xs sm:text-sm break-words">${f.mesafeKm} km</p>
+            </div>
+          </div>
+          ` : ''}
+
+          <!-- ZİRVE -->
+          ${zirve ? `
+          <div class="bg-card rounded-xl p-2.5 sm:p-4 flex items-start gap-2 sm:gap-3 min-h-[68px] sm:min-h-[76px]">
+            <svg class="text-highlight shrink-0 mt-1 w-4 h-4 sm:w-[22px] sm:h-[22px]" viewBox="0 0 24 24" fill="currentColor"><path d="M11 1h2v5h-2zM13 1h5v2h-5zM13 3h3v2h-3zM11 6h2v2h-2zM9 8h2v2h-2zM7 10h2v2h-2zM5 12h2v2h-2zM3 14h2v2h-2zM1 16h2v2h-2zM13 8h2v2h-2zM15 10h2v2h-2zM17 12h2v2h-2zM19 14h2v2h-2zM21 16h2v2h-2zM1 18h22v2h-22z"/></svg>
+            <div class="min-w-0">
+              <p class="text-heading text-xs sm:text-sm font-semibold truncate">Zirve</p>
+              <p class="text-text text-xs sm:text-sm break-words">${parseFloat(f.zirveM).toLocaleString('tr-TR', { maximumFractionDigits: 0 })} m</p>
             </div>
           </div>
           ` : ''}

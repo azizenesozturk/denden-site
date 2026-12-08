@@ -85,7 +85,7 @@ export const BOLUMLER = [
     },
     yeni: () => ({
       id: '', rota: '', tarih: bugun(), saat: '', bolge: '', havaDurumu: '', etkinlik: '',
-      mesafeKm: 0, ekipman: [], ekip: [], detaylar: '', ani: '', kapak: '', fotograflar: [], etiketler: []
+      mesafeKm: 0, zirveM: 0, ekipman: [], ekip: [], detaylar: '', ani: '', kapak: '', fotograflar: [], etiketler: []
     }),
     listeBasligi: (k) => k.rota || '(adsız)',
     listeAlti: (k) => [tarihYaz(k.tarih), k.bolge].filter(Boolean).join(' · '),
@@ -99,6 +99,7 @@ export const BOLUMLER = [
       { anahtar: 'bolge', tur: 'metin', etiket: 'Bölge', yerTutucu: 'örn. Osmaniye/Merkez', yarim: true },
       { anahtar: 'etkinlik', tur: 'metin', etiket: 'Etkinlik', yarim: true, oneriler: ['Kamp', 'Yürüyüş', 'Yüzme', 'Mangal', 'Tırmanış'] },
       { anahtar: 'mesafeKm', tur: 'sayi', etiket: 'Mesafe (km)', yarim: true, bos: 0 },
+      { anahtar: 'zirveM', tur: 'sayi', etiket: 'Zirve yüksekliği (m)', yarim: true, bos: 0, ipucu: 'Rotada çıktığın en yüksek nokta. Bilmiyorsan boş bırak.' },
       { anahtar: 'havaDurumu', tur: 'metin', etiket: 'Hava durumu', yarim: true },
       { anahtar: 'etiketler', tur: 'etiketler', etiket: 'Etiket', secenekler: FAALIYET_ETIKETLERI, ekYerTutucu: 'Ek etiketler: dağcılık, tırmanış' },
       { anahtar: 'ekip', tur: 'liste', etiket: 'Ekip', yerTutucu: 'Ben, Yasemin, Hamza', ipucu: 'Virgülle ayır.' },
