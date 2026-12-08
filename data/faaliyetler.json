@@ -1,316 +1,501 @@
 [
   {
-  "id": "hemite-2026",
-  "rota": "Hemite",
-  "tarih": "2026-10-16",
-  "saat": "21:00",
-  "bolge": "Osmaniye/Merkez",
-  "havaDurumu": "Fırtınalı ve yağışlı, çok şiddetli yağmur",
-  "etkinlik": "Kamp",
-  "mesafeKm": 2,
-  "ekipman": ["Çadır", "Yağmurluk", "Uyku tulumu", "Mat"],
-  "ekip": ["Ben", "Yasemin", "Hamza", "Yasin"],
-  "detaylar": "Hemite'de böceklerle dolu bir kamp etkinliği.",
-  "ani": "ODAK sayfasında Yaşar Kemal'i anmak için Hemite'de bir kamp etkinliği yapılacağını gördüm. Bizimkilere söyledim, 'Gidelim mi?' diye sordum. Onlar da gitmek istediklerini söyledi ama çadırları yoktu. Hamit Abi ile konuştuk. Yasemin'e Adnan Abi'den çadır ayarladı. Sonra da bizi kendisinin götüreceğini söyledi.\n\nGideceğimiz gün geldiğinde Hamit Abi, Yasin'i arayıp etkinliğe gelemeyeceğini söylemiş. Yasin de bize haber vermesi gerektiğini düşünmüş ama bize kimse bir şey söylemedi. Son gün Yasemin'le ortada kaldık. Yasemin motorla gidelim dedi, ben de tamam dedim.\n\nSonra Hamit Abi aradı, bizi alacağını ama başka bir yere gideceğimizi, oranın daha güzel olduğunu söyledi. Açıkçası içimden hiç gelmedi çünkü arkadaşlarıma Hemite'ye gideceğimizi söylemiştim. Hamza ve Yasin de oradaydı. Yine de tamam dedik ve Samet Aybaba'da beklemeye başladık.\n\nOrada bir teyze vardı, çok sinirliydi. Meğer Hamit Abi onu da alacağını söylemiş ama onu da ortada bırakmış. Kadın o kadar sinirliydi ki ben bile korktum. Olayı tam anlayamadığım için bize kimin geleceğini sordu. Ben de Hamit Abi dedim. Kadın bir şaşırdı. Yasemin'e dönüp 'Hamit Abi, ne yaptın sen?' dedim. Yasemin de 'Kanka, motorla gidelim ya.' dedi.\n\nO sırada ODAK yöneticilerinden biri geldi. Durumu anlattım. Daha sonra Hamit Abi de geldi, onunla konuştular. Sonunda Hemite'ye geçtik. Biz vardığımızda akşam olmuştu ve gece yağmur yağacağı belliydi. Çadırları kurduk, biraz vakit geçirdik ve sonra çadırda uyuduk.\n\nErtesi gün kaleye çıktık ve köyü gezdik. Bir sonraki gün de tırmanış yaptık. Hava çok kötüydü, fırtına vardı ve çok şiddetli yağmur yağdı. Hemite'de böcekler de ayrı bir meseleydi. Buna rağmen güzel bir kamp deneyimi oldu.",
-  "kapak": "images/faaliyetler/hemite-2026/kapak.jpeg",
-  "fotograflar": [
-    "images/faaliyetler/hemite-2026/1.jpeg",
-    "images/faaliyetler/hemite-2026/2.jpeg",
-    "images/faaliyetler/hemite-2026/3.jpeg",
-    "images/faaliyetler/hemite-2026/4.jpeg",
-    "images/faaliyetler/hemite-2026/5.jpeg"
-  ],
-  "etiketler": ["kamp"],
-  "oneCikan": false
-},
+    "id": "cebelibereket-2026",
+    "rota": "Cebelibereket",
+    "tarih": "2026-10-31",
+    "saat": "09:00",
+    "bolge": "Osmaniye/Merkez",
+    "havaDurumu": "Hafif yağmurlu",
+    "etkinlik": "Mangal",
+    "mesafeKm": 0,
+    "ekipman": [
+      "Hoparlör"
+    ],
+    "ekip": [
+      "Ben",
+      "Yasemin",
+      "Yasin",
+      "Mustafa"
+    ],
+    "detaylar": "Hamit Abi, dağcı ve sınıf arkadaşlarını mangala çağırdığı için oraya gidiyoz.",
+    "ani": "Cebelibereket köyü bizim için ayrı bir yer; Amanos etkinliğinin başlangıç noktası, güzel dostlukların kaldığı yer. Köye varır varmaz yürüyüşe çıktım. Eski tadı yoktu ama hâlâ güzel duruyordu. Başlangıç noktasında yürürken daha önce gördüğüm şeylerin yanına gidip fotoğraf çekme şansım oldu. Mangal falan da bayağı iyiydi.",
+    "kapak": "images/faaliyetler/cebelibereket-2026/kapak.jpeg",
+    "fotograflar": [
+      "images/faaliyetler/cebelibereket-2026/1.jpeg",
+      "images/faaliyetler/cebelibereket-2026/2.jpeg",
+      "images/faaliyetler/cebelibereket-2026/3.jpeg",
+      "images/faaliyetler/cebelibereket-2026/4.jpeg",
+      "images/faaliyetler/cebelibereket-2026/5.jpeg",
+      "images/faaliyetler/cebelibereket-2026/6.jpeg"
+    ],
+    "etiketler": [
+      "mangal"
+    ]
+  },
   {
-  "id": "deli-hobek-dagi-2026",
-  "rota": "Delihöbek Dağı",
-  "tarih": "2026-10-10",
-  "saat": "04:00",
-  "bolge": "Kahramanmaraş/Onikişubat",
-  "havaDurumu": "İyi",
-  "etkinlik": "Kamp",
-  "mesafeKm": 18,
-  "ekipman": ["Çadır", "Mat", "Sırt çantası", "Işık", "Powerbank"],
-  "ekip": ["Adem Abi", "Nurgül", "Ali Hoca", "Ünal Abi", "Meryem Abla", "Rüya Abla", "Yaz Dağcılık"],
-  "detaylar": "İlk zirve tırmanışım.",
-  "ani": "Bir süredir dağcılık eğitimi almak ve dağcı olmak istiyordum. Bunun için uğraşıp duruyordum. Sonunda bir grubun arasına katılmayı başardım. Bir gün grupta zirve tırmanışı yapacağımızı söylediler. Arkadaşlarıma haber verdim ama benimle gelmek isteyen kimse olmadı. Ben yine de kimse gelmese bile o eğitime katılacağımı söyledim. Gruba yazıp beni de aralarına alıp alamayacaklarını sordum. Her şey böyle başladı.\n\nSabah saat 04.00'te Adem Abi arabayla gelip beni aldı. Ardından Nurgül'ü de aldık ve üçümüz Kadirli'den Toroslar'a doğru yola koyulduk. Bir abinin evinde kahvaltı yaptık. Fakat benim için pek de güzel bir başlangıç olmadı. Bir önceki akşam Baran'la ucuz döner yemiştik ve midem fena hâlde bozulmuştu. Yaklaşık iki saatimi tuvalette geçirdim. Ben geldiğimde herkes masada kahvaltı yapıyordu. Üstelik kimse beni tanımıyordu. Biraz utangaç olduğum için kenara kıvrılıp sessizce bir şeyler yedim.\n\nSonrasında yola çıktık. Yol boyunca grupla kaynaşmaya ve insanları tanımaya başladım. Gerçekten güzel insanlardı. Ali Hoca da yürüyüş sırasında bana bir şeyler gösteriyor, dağcılıkla ilgili bilgiler veriyordu. Tam anlamıyla bir eğitim gibiydi.\n\nParkur oldukça zorluydu. Yamaçlar çok dikti, yürümek kolay değildi. Kayalar düşüyor, her adımda dikkatli olmak gerekiyordu. Uzun ve yorucu bir tırmanışın ardından sonunda zirveye ulaştık. Benim ilk zirvemdi. Gerçekten çok güzel bir deneyimdi.\n\nAma iniş... İniş çıkıştan çok daha zordu. Resmen öldüm öldüm bittim. Yürüyüş sopasının ne kadar önemli olduğunu orada anladım. Sürekli dikkatli olmak gerekiyordu. Küçük bir dikkatsizlikte düşüp ciddi şekilde yaralanabilirdim. O kadar zorlu bir inişti.\n\nSonunda kamp alanına ulaştık. Ertesi gün de ip kullanarak tırmanış tekniklerini öğrendik. İki gün boyunca hem çok şey öğrendim hem de daha önce yaşamadığım deneyimler kazandım.\n\nDağcılığa başlamak için uzun zamandır uğraşıyordum. İlk zirvemi de böylece Delihöbek Dağı'nda yapmış oldum. Zor muydu? Kesinlikle. Ama tekrar yapmak ister miyim? Kesinlikle!",
-  "kapak": "images/faaliyetler/deli-hobek-dagi-2026/kapak.jpeg",
-  "fotograflar": [
-    "images/faaliyetler/deli-hobek-dagi-2026/1.jpeg",
-    "images/faaliyetler/deli-hobek-dagi-2026/2.jpeg",
-    "images/faaliyetler/deli-hobek-dagi-2026/3.jpeg",
-    "images/faaliyetler/deli-hobek-dagi-2026/4.jpeg",
-    "images/faaliyetler/deli-hobek-dagi-2026/5.jpeg",
-    "images/faaliyetler/deli-hobek-dagi-2026/6.jpeg",
-    "images/faaliyetler/deli-hobek-dagi-2026/7.jpeg",
-    "images/faaliyetler/deli-hobek-dagi-2026/8.jpeg",
-    "images/faaliyetler/deli-hobek-dagi-2026/9.jpeg"
-  ],
-  "etiketler": ["kamp", "dağcılık", "tırmanış"],
-  "oneCikan": false
-},
-
+    "id": "hemite-2026",
+    "rota": "Hemite",
+    "tarih": "2026-10-16",
+    "saat": "21:00",
+    "bolge": "Osmaniye/Merkez",
+    "havaDurumu": "Fırtınalı ve yağışlı, çok şiddetli yağmur",
+    "etkinlik": "Kamp",
+    "mesafeKm": 2,
+    "ekipman": [
+      "Çadır",
+      "Yağmurluk",
+      "Uyku tulumu",
+      "Mat"
+    ],
+    "ekip": [
+      "Ben",
+      "Yasemin",
+      "Hamza",
+      "Yasin"
+    ],
+    "detaylar": "Hemite'de böceklerle dolu bir kamp etkinliği.",
+    "ani": "ODAK sayfasında Yaşar Kemal'i anmak için Hemite'de bir kamp etkinliği yapılacağını gördüm. Bizimkilere söyledim, 'Gidelim mi?' diye sordum. Onlar da gitmek istediklerini söyledi ama çadırları yoktu. Hamit Abi ile konuştuk. Yasemin'e Adnan Abi'den çadır ayarladı. Sonra da bizi kendisinin götüreceğini söyledi.\n\nGideceğimiz gün geldiğinde Hamit Abi, Yasin'i arayıp etkinliğe gelemeyeceğini söylemiş. Yasin de bize haber vermesi gerektiğini düşünmüş ama bize kimse bir şey söylemedi. Son gün Yasemin'le ortada kaldık. Yasemin motorla gidelim dedi, ben de tamam dedim.\n\nSonra Hamit Abi aradı, bizi alacağını ama başka bir yere gideceğimizi, oranın daha güzel olduğunu söyledi. Açıkçası içimden hiç gelmedi çünkü arkadaşlarıma Hemite'ye gideceğimizi söylemiştim. Hamza ve Yasin de oradaydı. Yine de tamam dedik ve Samet Aybaba'da beklemeye başladık.\n\nOrada bir teyze vardı, çok sinirliydi. Meğer Hamit Abi onu da alacağını söylemiş ama onu da ortada bırakmış. Kadın o kadar sinirliydi ki ben bile korktum. Olayı tam anlayamadığım için bize kimin geleceğini sordu. Ben de Hamit Abi dedim. Kadın bir şaşırdı. Yasemin'e dönüp 'Hamit Abi, ne yaptın sen?' dedim. Yasemin de 'Kanka, motorla gidelim ya.' dedi.\n\nO sırada ODAK yöneticilerinden biri geldi. Durumu anlattım. Daha sonra Hamit Abi de geldi, onunla konuştular. Sonunda Hemite'ye geçtik. Biz vardığımızda akşam olmuştu ve gece yağmur yağacağı belliydi. Çadırları kurduk, biraz vakit geçirdik ve sonra çadırda uyuduk.\n\nErtesi gün kaleye çıktık ve köyü gezdik. Bir sonraki gün de tırmanış yaptık. Hava çok kötüydü, fırtına vardı ve çok şiddetli yağmur yağdı. Hemite'de böcekler de ayrı bir meseleydi. Buna rağmen güzel bir kamp deneyimi oldu.",
+    "kapak": "images/faaliyetler/hemite-2026/kapak.jpeg",
+    "fotograflar": [
+      "images/faaliyetler/hemite-2026/1.jpeg",
+      "images/faaliyetler/hemite-2026/2.jpeg",
+      "images/faaliyetler/hemite-2026/3.jpeg",
+      "images/faaliyetler/hemite-2026/4.jpeg",
+      "images/faaliyetler/hemite-2026/5.jpeg"
+    ],
+    "etiketler": [
+      "kamp"
+    ],
+    "oneCikan": false
+  },
   {
-  "id": "sari-su-2026",
-  "rota": "Sarı Su",
-  "tarih": "2026-10-04",
-  "saat": "09:00",
-  "bolge": "Osmaniye/Merkez",
-  "havaDurumu": "Sabah güneşli, dönüşte yağmura yakalandık",
-  "etkinlik": "Yürüyüş",
-  "mesafeKm": 16,
-  "ekipman": ["Powerbank", "Hoparlör", "Yiyecekler"],
-  "ekip": ["Aziz", "Baran", "Yasemin"],
-  "detaylar": "OKÜ Trekking'in ilk etkinliği.",
-  "ani": "Kulübün ilk etkinliği olacaktı. Instagram'da paylaşım yapmamıza rağmen kimse katılmadı, sanırım sayfamızın henüz yeni olmasından kaynaklanıyordu. Biz yine de son dakikaya kadar bekledik ama gelen olmadı. Sonunda ben, Yasemin ve Baran olmak üzere üç kişi yola koyulduk. Ben ve Yasemin daha önce Sarı Su'ya birçok kez gitmiştik ama Baran ilk defa gelecekti. Gerçi Baran'ın burayla pek iyi anıları yoktu. Geçen yıl çok yağmur yağdığı için suyun seviyesi oldukça yükselmiş, akıntı da bir hayli kuvvetlenmişti. O zamanki arkadaş grubumuzla karşıya geçmeye çalışırken neredeyse hepimiz suya kapılıyorduk. Bunun sebebi de Baran'dı, kendisi hepimizi alıp götürüyordu. :D Neyse, ben buraya defalarca gitmeme rağmen yolu unutmuşum. Sağ olsun Yasemin yolu hatırlıyordu, en son kulüple geldiğinde öğrendiği rotadan bizi götürdü. Karaçay Kanyonu – Sarı Su rotası gerçekten kolay bir rota değil, başından sonuna kadar zorlu diyebilirim. Özellikle parkurun tamamını düşündüğümde zorluk seviyesini yüksek olarak değerlendiriyorum. Ama bir şekilde rotanın sonuna kadar geldik. Saatin kaç olduğuna pek dikkat etmedik. Zaten üç kişiydik, başka katılan da olmayınca biraz rahat davrandık. Bunun sonucunda araba saatlerini kaçırdık ve yurda yürüyerek dönmek zorunda kaldık. Tam o sırada bir de yağmur başladı. Günün sonunda kendimizi yağmur altında yurda yürürken bulduk, açıkçası günün en komik kısmı da buydu. Böylece kulübün ilk etkinliğini üç kişi de olsa gerçekleştirmiş olduk. Çok kalabalık değildik ama kendi içinde güzel ve unutulmayacak bir gün oldu.",
-  "kapak": "images/faaliyetler/sari-su-2026/kapak.jpeg",
-  "fotograflar": [
-    "images/faaliyetler/sari-su-2026/1.jpeg",
-    "images/faaliyetler/sari-su-2026/2.jpeg",
-    "images/faaliyetler/sari-su-2026/3.jpeg",
-    "images/faaliyetler/sari-su-2026/4.jpeg",
-    "images/faaliyetler/sari-su-2026/5.jpeg"
-  ],
-  "etiketler": ["yürüyüş"],
-  "oneCikan": false
-},
-
-{
-  "id": "kirazli-yaylasi-2026",
-  "rota": "Kirazlı Yaylası",
-  "tarih": "2026-07-07",
-  "saat": "09:00",
-  "bolge": "Ankara/Kızılcahamam",
-  "havaDurumu": "Güneşli",
-  "etkinlik": "Kamp",
-  "mesafeKm": 11.10,
-  "ekipman": ["Çadır", "Mat", "Tüp", "Tencere", "Kıyafetler", "Işıklar"],
-  "ekip": ["Aziz (tek gittim)"],
-  "detaylar": "Evde delirmek üzereyim, evi terk ediyorum.",
-  "ani": "Evde kamp yapılacak yerler arıyordum, Google Haritalar'da gezinirken Kızılcahamam'da çok ağaç ve içinde balık olan bir gölet gördüm, o yüzden orayı tercih ettim. Kızılcahamam'da indim, yürümeye başladım, sonra bir köye girdim, ardından tam bir yokuş yürüdüm; haritada düz görünüyordu ama meğer yaylaya çıkıyormuşum, tabii ki dağ çıktım istemeye istemeye. O ağırlıkla Google Haritalar 2 saat 50 dakika diyordu ama bana 6 saat sürdü. Vardıktan sonra golete gittim, o kadar yürümeye değmezdi ama sonunda başardım diye rahat bir nefes aldım. Sonra göletin diğer tarafında bir ayı gördüm, hemen topukladım, her şeyi bırakıp kaçtım. Oradaki çobanlardan cesaret alıp geri dönüp eşyalarımı topladım. Kendi kendime 'ne işim var burada' diyerek eve gitmek istedim ama hava çoktan kararmıştı, valla o an işim bitmişti çünkü yaylada neredeyse kimse yaşamıyordu. Evlerin yanına çadır kurmayı düşündüm ama vazgeçtim, sonra bir cami gördüm, 'burada kalırım' dedim. Tam camiye bakarken bir at beni fark etti, mal mal bakıştık, çitlerin içinde kaldığını düşündüm. Sonra tuvaletimi yapmaya gittim, baktım beni takip ediyor, kaçtım, o da beni kovaladı. Çok yaklaştı, neredeyse altıma kaçıracaktım, aramızda sadece bir çalılık vardı, bağırıp 'git' demeye çalışıyordum ama gitmiyordu. O sırada bir motor sesi duydum, oraya koştum, bir dede çıktı karşıma. 'Dede bu beni kovalıyor, beni kurtar' dedim. İşte Halit Abi'yle tanışmam böyle oldu, çok tatlı bir abiydi. Sonra bana camide kalabileceğimi söyledi, ben de orada kaldım.",
-  "kapak": "images/faaliyetler/kirazli-yaylasi-2026/kapak.jpeg",
-  "fotograflar": [
-    "images/faaliyetler/kirazli-yaylasi-2026/1.jpeg",
-    "images/faaliyetler/kirazli-yaylasi-2026/2.jpeg",
-    "images/faaliyetler/kirazli-yaylasi-2026/3.jpeg",
-    "images/faaliyetler/kirazli-yaylasi-2026/4.jpeg",
-    "images/faaliyetler/kirazli-yaylasi-2026/5.jpeg",
-    "images/faaliyetler/kirazli-yaylasi-2026/6.jpeg",
-    "images/faaliyetler/kirazli-yaylasi-2026/7.jpeg",
-    "images/faaliyetler/kirazli-yaylasi-2026/8.jpeg"
-  ],
-  "etiketler": ["kamp"],
-  "oneCikan": false
-},
-
+    "id": "deli-hobek-dagi-2026",
+    "rota": "Delihöbek Dağı",
+    "tarih": "2026-10-10",
+    "saat": "04:00",
+    "bolge": "Kahramanmaraş/Onikişubat",
+    "havaDurumu": "İyi",
+    "etkinlik": "Kamp",
+    "mesafeKm": 18,
+    "ekipman": [
+      "Çadır",
+      "Mat",
+      "Sırt çantası",
+      "Işık",
+      "Powerbank"
+    ],
+    "ekip": [
+      "Adem Abi",
+      "Nurgül",
+      "Ali Hoca",
+      "Ünal Abi",
+      "Meryem Abla",
+      "Rüya Abla",
+      "Yaz Dağcılık"
+    ],
+    "detaylar": "İlk zirve tırmanışım.",
+    "ani": "Bir süredir dağcılık eğitimi almak ve dağcı olmak istiyordum. Bunun için uğraşıp duruyordum. Sonunda bir grubun arasına katılmayı başardım. Bir gün grupta zirve tırmanışı yapacağımızı söylediler. Arkadaşlarıma haber verdim ama benimle gelmek isteyen kimse olmadı. Ben yine de kimse gelmese bile o eğitime katılacağımı söyledim. Gruba yazıp beni de aralarına alıp alamayacaklarını sordum. Her şey böyle başladı.\n\nSabah saat 04.00'te Adem Abi arabayla gelip beni aldı. Ardından Nurgül'ü de aldık ve üçümüz Kadirli'den Toroslar'a doğru yola koyulduk. Bir abinin evinde kahvaltı yaptık. Fakat benim için pek de güzel bir başlangıç olmadı. Bir önceki akşam Baran'la ucuz döner yemiştik ve midem fena hâlde bozulmuştu. Yaklaşık iki saatimi tuvalette geçirdim. Ben geldiğimde herkes masada kahvaltı yapıyordu. Üstelik kimse beni tanımıyordu. Biraz utangaç olduğum için kenara kıvrılıp sessizce bir şeyler yedim.\n\nSonrasında yola çıktık. Yol boyunca grupla kaynaşmaya ve insanları tanımaya başladım. Gerçekten güzel insanlardı. Ali Hoca da yürüyüş sırasında bana bir şeyler gösteriyor, dağcılıkla ilgili bilgiler veriyordu. Tam anlamıyla bir eğitim gibiydi.\n\nParkur oldukça zorluydu. Yamaçlar çok dikti, yürümek kolay değildi. Kayalar düşüyor, her adımda dikkatli olmak gerekiyordu. Uzun ve yorucu bir tırmanışın ardından sonunda zirveye ulaştık. Benim ilk zirvemdi. Gerçekten çok güzel bir deneyimdi.\n\nAma iniş... İniş çıkıştan çok daha zordu. Resmen öldüm öldüm bittim. Yürüyüş sopasının ne kadar önemli olduğunu orada anladım. Sürekli dikkatli olmak gerekiyordu. Küçük bir dikkatsizlikte düşüp ciddi şekilde yaralanabilirdim. O kadar zorlu bir inişti.\n\nSonunda kamp alanına ulaştık. Ertesi gün de ip kullanarak tırmanış tekniklerini öğrendik. İki gün boyunca hem çok şey öğrendim hem de daha önce yaşamadığım deneyimler kazandım.\n\nDağcılığa başlamak için uzun zamandır uğraşıyordum. İlk zirvemi de böylece Delihöbek Dağı'nda yapmış oldum. Zor muydu? Kesinlikle. Ama tekrar yapmak ister miyim? Kesinlikle!",
+    "kapak": "images/faaliyetler/deli-hobek-dagi-2026/kapak.jpeg",
+    "fotograflar": [
+      "images/faaliyetler/deli-hobek-dagi-2026/1.jpeg",
+      "images/faaliyetler/deli-hobek-dagi-2026/2.jpeg",
+      "images/faaliyetler/deli-hobek-dagi-2026/3.jpeg",
+      "images/faaliyetler/deli-hobek-dagi-2026/4.jpeg",
+      "images/faaliyetler/deli-hobek-dagi-2026/5.jpeg",
+      "images/faaliyetler/deli-hobek-dagi-2026/6.jpeg",
+      "images/faaliyetler/deli-hobek-dagi-2026/7.jpeg",
+      "images/faaliyetler/deli-hobek-dagi-2026/8.jpeg",
+      "images/faaliyetler/deli-hobek-dagi-2026/9.jpeg"
+    ],
+    "etiketler": [
+      "kamp",
+      "dağcılık",
+      "tırmanış"
+    ],
+    "oneCikan": false
+  },
   {
-  "id": "karasu-selalesi-saklicennet-2026",
-  "rota": "Karasu Şelalesi Saklı Cenneti",
-  "tarih": "2026-06-20",
-  "saat": "09:00",
-  "bolge": "Osmaniye/Düziçi",
-  "havaDurumu": "Güneşli",
-  "etkinlik": "Yürüyüş",
-  "mesafeKm": 15,
-  "ekipman": ["Terlik", "Çanta", "Yemek"],
-  "ekip": ["Aziz", "Hamza", "Jamil", "Azra", "Priya"],
-  "detaylar": "Şelalenin üstüne çıkacağız.",
-  "ani": "Daha önce Soner'le gelmiştim, Soner'le yüksek yerlere tırmanmıştık, orada gözüme takılmıştı, 'bunun üstüne çıkabiliriz' diye. Onu gerçekleştirmek için götü boklu tayfayla yola koyulduk, adam eksiğimiz olsa da gittik. Amanoslardan sonra en çok zevk aldığım yürüyüştü, ayak boyumu geçmeyen su terliğimin içinden geçiyordu. Her şeyin sonunda otobüs saatini kaçırdık ama sonra bir adam bulduk, para karşılığında bizi Osmaniye'ye götürdü.",
-  "kapak": "images/faaliyetler/karasu-selalesi-saklicennet-2026/kapak.jpeg",
-  "fotograflar": [
-    "images/faaliyetler/karasu-selalesi-saklicennet-2026/1.jpeg",
-    "images/faaliyetler/karasu-selalesi-saklicennet-2026/2.jpeg",
-    "images/faaliyetler/karasu-selalesi-saklicennet-2026/3.jpeg",
-    "images/faaliyetler/karasu-selalesi-saklicennet-2026/4.jpeg",
-    "images/faaliyetler/karasu-selalesi-saklicennet-2026/5.jpeg"
-  ],
-  "etiketler": ["yürüyüş"],
-  "oneCikan": false
-},
-
+    "id": "sari-su-2026",
+    "rota": "Sarı Su",
+    "tarih": "2026-10-04",
+    "saat": "09:00",
+    "bolge": "Osmaniye/Merkez",
+    "havaDurumu": "Sabah güneşli, dönüşte yağmura yakalandık",
+    "etkinlik": "Yürüyüş",
+    "mesafeKm": 16,
+    "ekipman": [
+      "Powerbank",
+      "Hoparlör",
+      "Yiyecekler"
+    ],
+    "ekip": [
+      "Aziz",
+      "Baran",
+      "Yasemin"
+    ],
+    "detaylar": "OKÜ Trekking'in ilk etkinliği.",
+    "ani": "Kulübün ilk etkinliği olacaktı. Instagram'da paylaşım yapmamıza rağmen kimse katılmadı, sanırım sayfamızın henüz yeni olmasından kaynaklanıyordu. Biz yine de son dakikaya kadar bekledik ama gelen olmadı. Sonunda ben, Yasemin ve Baran olmak üzere üç kişi yola koyulduk. Ben ve Yasemin daha önce Sarı Su'ya birçok kez gitmiştik ama Baran ilk defa gelecekti. Gerçi Baran'ın burayla pek iyi anıları yoktu. Geçen yıl çok yağmur yağdığı için suyun seviyesi oldukça yükselmiş, akıntı da bir hayli kuvvetlenmişti. O zamanki arkadaş grubumuzla karşıya geçmeye çalışırken neredeyse hepimiz suya kapılıyorduk. Bunun sebebi de Baran'dı, kendisi hepimizi alıp götürüyordu. :D Neyse, ben buraya defalarca gitmeme rağmen yolu unutmuşum. Sağ olsun Yasemin yolu hatırlıyordu, en son kulüple geldiğinde öğrendiği rotadan bizi götürdü. Karaçay Kanyonu – Sarı Su rotası gerçekten kolay bir rota değil, başından sonuna kadar zorlu diyebilirim. Özellikle parkurun tamamını düşündüğümde zorluk seviyesini yüksek olarak değerlendiriyorum. Ama bir şekilde rotanın sonuna kadar geldik. Saatin kaç olduğuna pek dikkat etmedik. Zaten üç kişiydik, başka katılan da olmayınca biraz rahat davrandık. Bunun sonucunda araba saatlerini kaçırdık ve yurda yürüyerek dönmek zorunda kaldık. Tam o sırada bir de yağmur başladı. Günün sonunda kendimizi yağmur altında yurda yürürken bulduk, açıkçası günün en komik kısmı da buydu. Böylece kulübün ilk etkinliğini üç kişi de olsa gerçekleştirmiş olduk. Çok kalabalık değildik ama kendi içinde güzel ve unutulmayacak bir gün oldu.",
+    "kapak": "images/faaliyetler/sari-su-2026/kapak.jpeg",
+    "fotograflar": [
+      "images/faaliyetler/sari-su-2026/1.jpeg",
+      "images/faaliyetler/sari-su-2026/2.jpeg",
+      "images/faaliyetler/sari-su-2026/3.jpeg",
+      "images/faaliyetler/sari-su-2026/4.jpeg",
+      "images/faaliyetler/sari-su-2026/5.jpeg"
+    ],
+    "etiketler": [
+      "yürüyüş"
+    ],
+    "oneCikan": false
+  },
   {
-  "id": "arsuz-plaji-2026",
-  "rota": "Arsuz Plajı",
-  "tarih": "2026-06-13",
-  "saat": "09:00",
-  "bolge": "Hatay/Arsuz",
-  "havaDurumu": "Sanki Zeus indi yeryüzüne, o kadar şimşek vardı",
-  "etkinlik": "Kamp",
-  "mesafeKm": 0,
-  "ekipman": ["Çadır", "Mat", "Giysi", "Yemek"],
-  "ekip": ["Aziz", "Baran", "Hamza", "Ayham", "Nana", "Yasemin", "Jamil", "Azra", "Priya"],
-  "detaylar": "Plajda kamp yapacağız.",
-  "ani": "Bizimkilerle kamp yapalım dedik, sahilde hem yüzeriz hem de Amanosları tekrar hatırlarız diye. Ama bir kaç talihsiz şeyle karşılaştık. Hava çok yağmurlu gösteriyordu, o yüzden normalde gidecek olduğumuz Burnaz yerine Arsuz'a gittik. Ama zabıta bize orada kamp yapamayacağımızı söyledi, o yüzden Arsuz'a yakın başka bir yere gittik. Orada çadırları kurduk, takıldık, sonra akşam şimşekler çarpmaya başladı. Baran'la birlikte çadırdan kaçtık, çok komikti.",
-  "kapak": "images/faaliyetler/arsuz-plaji-2026/kapak.jpeg",
-  "fotograflar": [
-    "images/faaliyetler/arsuz-plaji-2026/1.jpeg",
-    "images/faaliyetler/arsuz-plaji-2026/2.jpeg",
-    "images/faaliyetler/arsuz-plaji-2026/3.jpeg"
-  ],
-  "etiketler": ["kamp"],
-  "oneCikan": false
-},
-
+    "id": "kirazli-yaylasi-2026",
+    "rota": "Kirazlı Yaylası",
+    "tarih": "2026-07-07",
+    "saat": "09:00",
+    "bolge": "Ankara/Kızılcahamam",
+    "havaDurumu": "Güneşli",
+    "etkinlik": "Kamp",
+    "mesafeKm": 11.1,
+    "ekipman": [
+      "Çadır",
+      "Mat",
+      "Tüp",
+      "Tencere",
+      "Kıyafetler",
+      "Işıklar"
+    ],
+    "ekip": [
+      "Aziz (tek gittim)"
+    ],
+    "detaylar": "Evde delirmek üzereyim, evi terk ediyorum.",
+    "ani": "Evde kamp yapılacak yerler arıyordum, Google Haritalar'da gezinirken Kızılcahamam'da çok ağaç ve içinde balık olan bir gölet gördüm, o yüzden orayı tercih ettim. Kızılcahamam'da indim, yürümeye başladım, sonra bir köye girdim, ardından tam bir yokuş yürüdüm; haritada düz görünüyordu ama meğer yaylaya çıkıyormuşum, tabii ki dağ çıktım istemeye istemeye. O ağırlıkla Google Haritalar 2 saat 50 dakika diyordu ama bana 6 saat sürdü. Vardıktan sonra golete gittim, o kadar yürümeye değmezdi ama sonunda başardım diye rahat bir nefes aldım. Sonra göletin diğer tarafında bir ayı gördüm, hemen topukladım, her şeyi bırakıp kaçtım. Oradaki çobanlardan cesaret alıp geri dönüp eşyalarımı topladım. Kendi kendime 'ne işim var burada' diyerek eve gitmek istedim ama hava çoktan kararmıştı, valla o an işim bitmişti çünkü yaylada neredeyse kimse yaşamıyordu. Evlerin yanına çadır kurmayı düşündüm ama vazgeçtim, sonra bir cami gördüm, 'burada kalırım' dedim. Tam camiye bakarken bir at beni fark etti, mal mal bakıştık, çitlerin içinde kaldığını düşündüm. Sonra tuvaletimi yapmaya gittim, baktım beni takip ediyor, kaçtım, o da beni kovaladı. Çok yaklaştı, neredeyse altıma kaçıracaktım, aramızda sadece bir çalılık vardı, bağırıp 'git' demeye çalışıyordum ama gitmiyordu. O sırada bir motor sesi duydum, oraya koştum, bir dede çıktı karşıma. 'Dede bu beni kovalıyor, beni kurtar' dedim. İşte Halit Abi'yle tanışmam böyle oldu, çok tatlı bir abiydi. Sonra bana camide kalabileceğimi söyledi, ben de orada kaldım.",
+    "kapak": "images/faaliyetler/kirazli-yaylasi-2026/kapak.jpeg",
+    "fotograflar": [
+      "images/faaliyetler/kirazli-yaylasi-2026/1.jpeg",
+      "images/faaliyetler/kirazli-yaylasi-2026/2.jpeg",
+      "images/faaliyetler/kirazli-yaylasi-2026/3.jpeg",
+      "images/faaliyetler/kirazli-yaylasi-2026/4.jpeg",
+      "images/faaliyetler/kirazli-yaylasi-2026/5.jpeg",
+      "images/faaliyetler/kirazli-yaylasi-2026/6.jpeg",
+      "images/faaliyetler/kirazli-yaylasi-2026/7.jpeg",
+      "images/faaliyetler/kirazli-yaylasi-2026/8.jpeg"
+    ],
+    "etiketler": [
+      "kamp"
+    ],
+    "oneCikan": false
+  },
   {
-  "id": "karacay-selalesi-2026",
-  "rota": "Karaçay Şelalesi",
-  "tarih": "2026-05-25",
-  "saat": "11:00",
-  "bolge": "Osmaniye/Merkez",
-  "havaDurumu": "Güneşli, bulutlu, yağmur gösterdi ama yağmadı",
-  "etkinlik": "Yürüyüş",
-  "mesafeKm": 4,
-  "ekipman": ["Çanta", "Yiyecekler"],
-  "ekip": ["Aziz", "Baran", "Ayham", "Hamza", "Nana", "Yasemin"],
-  "detaylar": "Karaçay parkuru, götü boklularla.",
-  "ani": "Osmaniye'ye geldiğimden beri en az 10 kere gitmişimdir, tek ya da arkadaşlarımla bir çok kez parkuru tamamladık. Hatta bizim zamanımızda orada o tahta yol yoktu. Şimdi oralar çöp götürüyor, keşke eskisi gibi olsa, sadece parkuru tamamlayan gidebilse, daha temiz ve daha özel olurdu. Bu seferde götü boklu tayfayla gidiyorum. Bu yıl çok yağmur yağdığı için su çok fazla akıntılı ve yükselmişti, sudan diğer tarafa geçmek neredeyse imkansızdı. Tabii bizim delilerle oraya geçmeye çalıştık, birbirimize ip bağladık, sıkıca tutunduk ve geçtik ama çok zordu. Baran ölüyordu, az daha bizi de yanında götürüyordu, ucunda ölüm olmadan zevki çıkmıyor. Keşke fotoğrafı olsaydı ama yok, hepimiz sudan birlikte geçmeye çalıştığımız için çekemedik, yapay zeka ile bir görsel oluşturdum o anı için. Birkaç saat mahsur kaldık orada, ben ve Baran nehirden diğer tarafa geçmeye çalışıyorduk ama su daha da yükselmiş ve akıntılıydı, geçemedik. Hava karardı, biz hâlâ oradaydık. Sonra aklıma bir fikir geldi, o yeni yapılan köprüden yukarı doğru tırmandık. Sonra orada bir çift bizi arabalarına almaya kabul etti, bizde bindik. Ben kendimi feda edip Hamza'nın üzerine oturdum.",
-  "kapak": "images/faaliyetler/karacay-selalesi-2026/kapak.jpeg",
-  "fotograflar": [
-    "images/faaliyetler/karacay-selalesi-2026/1.jpeg",
-    "images/faaliyetler/karacay-selalesi-2026/2.jpeg",
-    "images/faaliyetler/karacay-selalesi-2026/3.jpeg",
-    "images/faaliyetler/karacay-selalesi-2026/4.jpeg",
-    "images/faaliyetler/karacay-selalesi-2026/5.jpeg"
-    
-  ],
-  "etiketler": ["yürüyüş"],
-  "oneCikan": false
-},
-
+    "id": "karasu-selalesi-saklicennet-2026",
+    "rota": "Karasu Şelalesi Saklı Cenneti",
+    "tarih": "2026-06-20",
+    "saat": "09:00",
+    "bolge": "Osmaniye/Düziçi",
+    "havaDurumu": "Güneşli",
+    "etkinlik": "Yürüyüş",
+    "mesafeKm": 15,
+    "ekipman": [
+      "Terlik",
+      "Çanta",
+      "Yemek"
+    ],
+    "ekip": [
+      "Aziz",
+      "Hamza",
+      "Jamil",
+      "Azra",
+      "Priya"
+    ],
+    "detaylar": "Şelalenin üstüne çıkacağız.",
+    "ani": "Daha önce Soner'le gelmiştim, Soner'le yüksek yerlere tırmanmıştık, orada gözüme takılmıştı, 'bunun üstüne çıkabiliriz' diye. Onu gerçekleştirmek için götü boklu tayfayla yola koyulduk, adam eksiğimiz olsa da gittik. Amanoslardan sonra en çok zevk aldığım yürüyüştü, ayak boyumu geçmeyen su terliğimin içinden geçiyordu. Her şeyin sonunda otobüs saatini kaçırdık ama sonra bir adam bulduk, para karşılığında bizi Osmaniye'ye götürdü.",
+    "kapak": "images/faaliyetler/karasu-selalesi-saklicennet-2026/kapak.jpeg",
+    "fotograflar": [
+      "images/faaliyetler/karasu-selalesi-saklicennet-2026/1.jpeg",
+      "images/faaliyetler/karasu-selalesi-saklicennet-2026/2.jpeg",
+      "images/faaliyetler/karasu-selalesi-saklicennet-2026/3.jpeg",
+      "images/faaliyetler/karasu-selalesi-saklicennet-2026/4.jpeg",
+      "images/faaliyetler/karasu-selalesi-saklicennet-2026/5.jpeg"
+    ],
+    "etiketler": [
+      "yürüyüş"
+    ],
+    "oneCikan": false
+  },
   {
-  "id": "amanos-daglari-2026-gun3",
-  "rota": "Amanos Dağları 3 Gün",
-  "tarih": "2026-05-03",
-  "saat": "10:00",
-  "bolge": "Osmaniye/Amanoslar",
-  "havaDurumu": "Aralıklı Yağmurlu",
-  "etkinlik": "Kamp",
-  "mesafeKm": 14,
-  "ekipman": ["75 litrelik çanta", "Çadır", "Mat", "Fener", "Uyku tulumu", "Yürüyüş çantası", "3 günlük yiyecek"],
-  "ekip": ["Aziz", "Miraç", "Yılmaz", "Baran", "Ayham", "Hamza", "Yasemin"],
-  "detaylar": "ODAK ve belediyenin düzenlediği Amanos Dağları'ndaki yürüyüş etkinliğinin 3. ve son günü.",
-  "ani": "Son gündü. Bir yandan artık yatağıma kavuşacağım diye bir rahatlık vardı, diğer yandan bu güzelliği son görüşüm diye üzülüyordum. Yürüyüşe sohbetler ve müzikler eşliğinde devam ettik. Yılmaz bana bir hikaye anlattı: 'Halay çeken köpek'. O hikayeyi anlattığım bir video da var, ona bakabilirsiniz. Yürüyüş boyunca böyle hikayeler ve güzel manzaralarla geçti.",
-  "kapak": "images/faaliyetler/amanos-daglari-2026-gun3/kapak.jpeg",
-  "fotograflar": [
-    "images/faaliyetler/amanos-daglari-2026-gun3/1.jpeg",
-    "images/faaliyetler/amanos-daglari-2026-gun3/2.jpeg",
-    "images/faaliyetler/amanos-daglari-2026-gun3/3.jpeg",
-    "images/faaliyetler/amanos-daglari-2026-gun3/4.jpeg",
-    "images/faaliyetler/amanos-daglari-2026-gun3/5.jpeg",
-    "images/faaliyetler/amanos-daglari-2026-gun3/6.jpeg"
-  ],
-  "etiketler": ["kamp"],
-  "oneCikan": false
-},
-  
+    "id": "arsuz-plaji-2026",
+    "rota": "Arsuz Plajı",
+    "tarih": "2026-06-13",
+    "saat": "09:00",
+    "bolge": "Hatay/Arsuz",
+    "havaDurumu": "Sanki Zeus indi yeryüzüne, o kadar şimşek vardı",
+    "etkinlik": "Kamp",
+    "mesafeKm": 0,
+    "ekipman": [
+      "Çadır",
+      "Mat",
+      "Giysi",
+      "Yemek"
+    ],
+    "ekip": [
+      "Aziz",
+      "Baran",
+      "Hamza",
+      "Ayham",
+      "Nana",
+      "Yasemin",
+      "Jamil",
+      "Azra",
+      "Priya"
+    ],
+    "detaylar": "Plajda kamp yapacağız.",
+    "ani": "Bizimkilerle kamp yapalım dedik, sahilde hem yüzeriz hem de Amanosları tekrar hatırlarız diye. Ama bir kaç talihsiz şeyle karşılaştık. Hava çok yağmurlu gösteriyordu, o yüzden normalde gidecek olduğumuz Burnaz yerine Arsuz'a gittik. Ama zabıta bize orada kamp yapamayacağımızı söyledi, o yüzden Arsuz'a yakın başka bir yere gittik. Orada çadırları kurduk, takıldık, sonra akşam şimşekler çarpmaya başladı. Baran'la birlikte çadırdan kaçtık, çok komikti.",
+    "kapak": "images/faaliyetler/arsuz-plaji-2026/kapak.jpeg",
+    "fotograflar": [
+      "images/faaliyetler/arsuz-plaji-2026/1.jpeg",
+      "images/faaliyetler/arsuz-plaji-2026/2.jpeg",
+      "images/faaliyetler/arsuz-plaji-2026/3.jpeg"
+    ],
+    "etiketler": [
+      "kamp"
+    ],
+    "oneCikan": false
+  },
   {
-  "id": "amanos-daglari-2026-gun2",
-  "rota": "Amanos Dağları 2 Gün",
-  "tarih": "2026-05-02",
-  "saat": "10:00",
-  "bolge": "Osmaniye/Amanoslar",
-  "havaDurumu": "Karlı ve çamurlu",
-  "etkinlik": "Kamp",
-  "mesafeKm": 20.62,
-  "ekipman": ["75 litrelik çanta", "Çadır", "Mat", "Fener", "Uyku tulumu", "Yürüyüş çantası", "3 günlük yiyecek"],
-  "ekip": ["Aziz", "Miraç", "Yılmaz", "Baran", "Ayham", "Hamza", "Yasemin"],
-  "detaylar": "ODAK ve belediyenin düzenlediği Amanos Dağları'ndaki yürüyüş etkinliğinin 2. günü.",
-  "ani": "Yine yürüyorduk ama beni asıl şaşırtan kar vardı, hiç karlı bir yerde kamp yapacağımızı düşünmemiştik. Diğer kamp alanı zaten çok soğuktu, burada kesin donardık, hem çamur hem kar vardı, az da değil oldukça fazlaydı. Ama çok eğlenceliydi, o karın ortasında ateş yakmak, sohbet etmek, manzarası da harikaydı.",
-  "kapak": "images/faaliyetler/amanos-daglari-2026-gun2/kapak.jpeg",
-  "fotograflar": [
-    "images/faaliyetler/amanos-daglari-2026-gun2/1.jpeg",
-    "images/faaliyetler/amanos-daglari-2026-gun2/2.jpeg",
-    "images/faaliyetler/amanos-daglari-2026-gun2/3.jpeg",
-    "images/faaliyetler/amanos-daglari-2026-gun2/4.jpeg",
-    "images/faaliyetler/amanos-daglari-2026-gun2/5.jpeg",
-    "images/faaliyetler/amanos-daglari-2026-gun2/6.jpeg",
-    "images/faaliyetler/amanos-daglari-2026-gun2/7.jpeg",
-    "images/faaliyetler/amanos-daglari-2026-gun2/8.jpeg",
-    "images/faaliyetler/amanos-daglari-2026-gun2/9.jpeg",
-    "images/faaliyetler/amanos-daglari-2026-gun2/10.jpeg"
-  ],
-  "etiketler": ["kamp"],
-  "oneCikan": false
-},
-
+    "id": "karacay-selalesi-2026",
+    "rota": "Karaçay Şelalesi",
+    "tarih": "2026-05-25",
+    "saat": "11:00",
+    "bolge": "Osmaniye/Merkez",
+    "havaDurumu": "Güneşli, bulutlu, yağmur gösterdi ama yağmadı",
+    "etkinlik": "Yürüyüş",
+    "mesafeKm": 4,
+    "ekipman": [
+      "Çanta",
+      "Yiyecekler"
+    ],
+    "ekip": [
+      "Aziz",
+      "Baran",
+      "Ayham",
+      "Hamza",
+      "Nana",
+      "Yasemin"
+    ],
+    "detaylar": "Karaçay parkuru, götü boklularla.",
+    "ani": "Osmaniye'ye geldiğimden beri en az 10 kere gitmişimdir, tek ya da arkadaşlarımla bir çok kez parkuru tamamladık. Hatta bizim zamanımızda orada o tahta yol yoktu. Şimdi oralar çöp götürüyor, keşke eskisi gibi olsa, sadece parkuru tamamlayan gidebilse, daha temiz ve daha özel olurdu. Bu seferde götü boklu tayfayla gidiyorum. Bu yıl çok yağmur yağdığı için su çok fazla akıntılı ve yükselmişti, sudan diğer tarafa geçmek neredeyse imkansızdı. Tabii bizim delilerle oraya geçmeye çalıştık, birbirimize ip bağladık, sıkıca tutunduk ve geçtik ama çok zordu. Baran ölüyordu, az daha bizi de yanında götürüyordu, ucunda ölüm olmadan zevki çıkmıyor. Keşke fotoğrafı olsaydı ama yok, hepimiz sudan birlikte geçmeye çalıştığımız için çekemedik, yapay zeka ile bir görsel oluşturdum o anı için. Birkaç saat mahsur kaldık orada, ben ve Baran nehirden diğer tarafa geçmeye çalışıyorduk ama su daha da yükselmiş ve akıntılıydı, geçemedik. Hava karardı, biz hâlâ oradaydık. Sonra aklıma bir fikir geldi, o yeni yapılan köprüden yukarı doğru tırmandık. Sonra orada bir çift bizi arabalarına almaya kabul etti, bizde bindik. Ben kendimi feda edip Hamza'nın üzerine oturdum.",
+    "kapak": "images/faaliyetler/karacay-selalesi-2026/kapak.jpeg",
+    "fotograflar": [
+      "images/faaliyetler/karacay-selalesi-2026/1.jpeg",
+      "images/faaliyetler/karacay-selalesi-2026/2.jpeg",
+      "images/faaliyetler/karacay-selalesi-2026/3.jpeg",
+      "images/faaliyetler/karacay-selalesi-2026/4.jpeg",
+      "images/faaliyetler/karacay-selalesi-2026/5.jpeg"
+    ],
+    "etiketler": [
+      "yürüyüş"
+    ],
+    "oneCikan": false
+  },
   {
-  "id": "amanos-daglari-2026",
-  "rota": "Amanos Dağları 1 Gün",
-  "tarih": "2026-05-01",
-  "saat": "10:00",
-  "bolge": "Osmaniye/Amanoslar",
-  "havaDurumu": "Sabah güneşli, akşama doğru yağmur",
-  "etkinlik": "Kamp",
-  "mesafeKm": 11.62,
-  "ekipman": ["75 litrelik çanta", "Çadır", "Mat", "Fener", "Uyku tulumu", "Yürüyüş çantası", "3 günlük yiyecek"],
-  "ekip": ["Aziz", "Miraç", "Yılmaz", "Baran", "Ayham"],
-  "detaylar": "ODAK ve belediyenin düzenlediği Amanos Dağları'ndaki yürüyüş etkinliğine katılacağız.",
-  "ani": "Bu etkinliği gördüğümde ilk başta kimsenin benimle gelmeyeceğini düşünmüştüm, yine bizimkilere atmıştım ama 'gitmeyiz' demişlerdi, bende unutmuştum. Sonra Baran bana böyle bir etkinlik olduğunu tekrar hatırlattı, bende bizimkilere tekrar sordum. Miraç 'gelirim' deyince çok şaşırdım, sonra diğerlerini de ikna ettik. Redbull standında Filistinli, Erasmus öğrencisi bir arkadaşla tanıştım. Bana 'burada hiçbir şey yok' dedi, ben de ona Osmaniye'nin aslında güzel bir yer olduğunu göstermek istedim ve bizimle kamp yapmak isteyip istemediğini sordum. O da 'ilginç olur' dedi ve bizimle geldi. Amanos yolculuğu gördüğüm en güzel yerdi, tertemiz, elenmemiş, tam doğallığıyla kalmıştı. Yine gitmek istiyorum.",
-  "kapak": "images/faaliyetler/amanos-daglari-2026/kapak.jpeg",
-  "fotograflar": [
-    "images/faaliyetler/amanos-daglari-2026/1.jpeg",
-    "images/faaliyetler/amanos-daglari-2026/2.jpeg",
-    "images/faaliyetler/amanos-daglari-2026/3.jpeg",
-    "images/faaliyetler/amanos-daglari-2026/4.jpeg",
-    "images/faaliyetler/amanos-daglari-2026/5.jpeg",
-    "images/faaliyetler/amanos-daglari-2026/6.jpeg",
-    "images/faaliyetler/amanos-daglari-2026/7.jpeg"
-  ],
-  "etiketler": ["kamp"],
-  "oneCikan": false
-},
-
+    "id": "amanos-daglari-2026-gun3",
+    "rota": "Amanos Dağları 3 Gün",
+    "tarih": "2026-05-03",
+    "saat": "10:00",
+    "bolge": "Osmaniye/Amanoslar",
+    "havaDurumu": "Aralıklı Yağmurlu",
+    "etkinlik": "Kamp",
+    "mesafeKm": 14,
+    "ekipman": [
+      "75 litrelik çanta",
+      "Çadır",
+      "Mat",
+      "Fener",
+      "Uyku tulumu",
+      "Yürüyüş çantası",
+      "3 günlük yiyecek"
+    ],
+    "ekip": [
+      "Aziz",
+      "Miraç",
+      "Yılmaz",
+      "Baran",
+      "Ayham",
+      "Hamza",
+      "Yasemin"
+    ],
+    "detaylar": "ODAK ve belediyenin düzenlediği Amanos Dağları'ndaki yürüyüş etkinliğinin 3. ve son günü.",
+    "ani": "Son gündü. Bir yandan artık yatağıma kavuşacağım diye bir rahatlık vardı, diğer yandan bu güzelliği son görüşüm diye üzülüyordum. Yürüyüşe sohbetler ve müzikler eşliğinde devam ettik. Yılmaz bana bir hikaye anlattı: 'Halay çeken köpek'. O hikayeyi anlattığım bir video da var, ona bakabilirsiniz. Yürüyüş boyunca böyle hikayeler ve güzel manzaralarla geçti.",
+    "kapak": "images/faaliyetler/amanos-daglari-2026-gun3/kapak.jpeg",
+    "fotograflar": [
+      "images/faaliyetler/amanos-daglari-2026-gun3/1.jpeg",
+      "images/faaliyetler/amanos-daglari-2026-gun3/2.jpeg",
+      "images/faaliyetler/amanos-daglari-2026-gun3/3.jpeg",
+      "images/faaliyetler/amanos-daglari-2026-gun3/4.jpeg",
+      "images/faaliyetler/amanos-daglari-2026-gun3/5.jpeg",
+      "images/faaliyetler/amanos-daglari-2026-gun3/6.jpeg"
+    ],
+    "etiketler": [
+      "kamp"
+    ],
+    "oneCikan": false
+  },
   {
-  "id": "savranda-kalesi-mangal-2026",
-  "rota": "Savranda Kalesi",
-  "tarih": "2026-04-25",
-  "saat": "10:00",
-  "bolge": "Osmaniye/Bahçe",
-  "havaDurumu": "Şiddetli rüzgarlı",
-  "etkinlik": "Mangal",
-  "mesafeKm": 6.62,
-  "ekipman": ["Izgara teli", "Çanta", "Yiyecekler"],
-  "ekip": ["Aziz", "Soner", "Baran"],
-  "detaylar": "Mangal yakıp kaleye çıkacağız, ardından yürüyüş yapacağız.",
-  "ani": "Osmaniye'ye geldiğimizden beri hiç mangal yapmamıştık, böyle güzel bir yer bulmuşken mangal yakalım dedik. Hem balık tutmaya çalıştık hem de mangalımızla uğraştık, fazla rüzgarlı olduğu için zor oldu ama Soner Bey sayesinde başardık. Mangaldan sonra kaleye çıkıp biraz gezdik, sonra bu sefer otostop çekmeden yürüyerek yola kadar indik ve otobüse bindik.",
-  "kapak": "images/faaliyetler/savranda-kalesi-mangal-2026/kapak.jpeg",
-  "fotograflar": [
-    "images/faaliyetler/savranda-kalesi-mangal-2026/1.jpeg",
-    "images/faaliyetler/savranda-kalesi-mangal-2026/2.jpeg",
-    "images/faaliyetler/savranda-kalesi-mangal-2026/3.jpeg",
-    "images/faaliyetler/savranda-kalesi-mangal-2026/4.jpeg"
-  ],
-  "etiketler": ["mangal"],
-  "oneCikan": false
-},
- 
-{
-  "id": "savranda-kalesi",
-  "rota": "Savranda Kalesi",
-  "tarih": "2026-04-21",
-  "saat": "09:00",
-  "bolge": "Osmaniye/Bahçe",
-  "havaDurumu": "Güneşli",
-  "etkinlik": "Yürüyüş",
-  "mesafeKm": 3.5,
-  "ekipman": ["Çanta", "Yiyecek"],
-  "ekip": ["Aziz", "Soner", "Baran", "Miraç"],
-  "detaylar": "Güzel bir doğa yolculuğu bizi bekliyor ve bir de sürpriz bir karşılaşma olacak.",
-  "ani": "Yerlileri hariç kimsenin bilmediği o saklı cennete, köylü bir arkadaşımızın rehberliğinde ulaştık. Amanoslar'dan sonra gördüğüm en büyüleyici yer burası oldu. Rotalarda önce sakin bir baraj gölü ve tarihi bir kale karşılıyor sizi. Asıl sürpriz ise bu yıl bol yağış sayesinde coşan, sadece şanslı zamanlarda açılan o yapay şelale. Doğanın en saf halini ve kalabalıktan uzak bir kaçış arayanlar için kelimenin tam anlamıyla bir gizli hazine.",
-  "kapak": "images/faaliyetler/savranda-kalesi/kapak.jpeg",
-  "fotograflar": [
-    "images/faaliyetler/savranda-kalesi/1.jpeg",
-    "images/faaliyetler/savranda-kalesi/2.jpeg",
-    "images/faaliyetler/savranda-kalesi/3.jpeg",
-    "images/faaliyetler/savranda-kalesi/4.jpeg",
-    "images/faaliyetler/savranda-kalesi/5.jpeg"
-  ],
-  "etiketler": ["yürüyüş"],
-  "oneCikan": false
-},
-  
+    "id": "amanos-daglari-2026-gun2",
+    "rota": "Amanos Dağları 2 Gün",
+    "tarih": "2026-05-02",
+    "saat": "10:00",
+    "bolge": "Osmaniye/Amanoslar",
+    "havaDurumu": "Karlı ve çamurlu",
+    "etkinlik": "Kamp",
+    "mesafeKm": 20.62,
+    "ekipman": [
+      "75 litrelik çanta",
+      "Çadır",
+      "Mat",
+      "Fener",
+      "Uyku tulumu",
+      "Yürüyüş çantası",
+      "3 günlük yiyecek"
+    ],
+    "ekip": [
+      "Aziz",
+      "Miraç",
+      "Yılmaz",
+      "Baran",
+      "Ayham",
+      "Hamza",
+      "Yasemin"
+    ],
+    "detaylar": "ODAK ve belediyenin düzenlediği Amanos Dağları'ndaki yürüyüş etkinliğinin 2. günü.",
+    "ani": "Yine yürüyorduk ama beni asıl şaşırtan kar vardı, hiç karlı bir yerde kamp yapacağımızı düşünmemiştik. Diğer kamp alanı zaten çok soğuktu, burada kesin donardık, hem çamur hem kar vardı, az da değil oldukça fazlaydı. Ama çok eğlenceliydi, o karın ortasında ateş yakmak, sohbet etmek, manzarası da harikaydı.",
+    "kapak": "images/faaliyetler/amanos-daglari-2026-gun2/kapak.jpeg",
+    "fotograflar": [
+      "images/faaliyetler/amanos-daglari-2026-gun2/1.jpeg",
+      "images/faaliyetler/amanos-daglari-2026-gun2/2.jpeg",
+      "images/faaliyetler/amanos-daglari-2026-gun2/3.jpeg",
+      "images/faaliyetler/amanos-daglari-2026-gun2/4.jpeg",
+      "images/faaliyetler/amanos-daglari-2026-gun2/5.jpeg",
+      "images/faaliyetler/amanos-daglari-2026-gun2/6.jpeg",
+      "images/faaliyetler/amanos-daglari-2026-gun2/7.jpeg",
+      "images/faaliyetler/amanos-daglari-2026-gun2/8.jpeg",
+      "images/faaliyetler/amanos-daglari-2026-gun2/9.jpeg",
+      "images/faaliyetler/amanos-daglari-2026-gun2/10.jpeg"
+    ],
+    "etiketler": [
+      "kamp"
+    ],
+    "oneCikan": false
+  },
+  {
+    "id": "amanos-daglari-2026",
+    "rota": "Amanos Dağları 1 Gün",
+    "tarih": "2026-05-01",
+    "saat": "10:00",
+    "bolge": "Osmaniye/Amanoslar",
+    "havaDurumu": "Sabah güneşli, akşama doğru yağmur",
+    "etkinlik": "Kamp",
+    "mesafeKm": 11.62,
+    "ekipman": [
+      "75 litrelik çanta",
+      "Çadır",
+      "Mat",
+      "Fener",
+      "Uyku tulumu",
+      "Yürüyüş çantası",
+      "3 günlük yiyecek"
+    ],
+    "ekip": [
+      "Aziz",
+      "Miraç",
+      "Yılmaz",
+      "Baran",
+      "Ayham"
+    ],
+    "detaylar": "ODAK ve belediyenin düzenlediği Amanos Dağları'ndaki yürüyüş etkinliğine katılacağız.",
+    "ani": "Bu etkinliği gördüğümde ilk başta kimsenin benimle gelmeyeceğini düşünmüştüm, yine bizimkilere atmıştım ama 'gitmeyiz' demişlerdi, bende unutmuştum. Sonra Baran bana böyle bir etkinlik olduğunu tekrar hatırlattı, bende bizimkilere tekrar sordum. Miraç 'gelirim' deyince çok şaşırdım, sonra diğerlerini de ikna ettik. Redbull standında Filistinli, Erasmus öğrencisi bir arkadaşla tanıştım. Bana 'burada hiçbir şey yok' dedi, ben de ona Osmaniye'nin aslında güzel bir yer olduğunu göstermek istedim ve bizimle kamp yapmak isteyip istemediğini sordum. O da 'ilginç olur' dedi ve bizimle geldi. Amanos yolculuğu gördüğüm en güzel yerdi, tertemiz, elenmemiş, tam doğallığıyla kalmıştı. Yine gitmek istiyorum.",
+    "kapak": "images/faaliyetler/amanos-daglari-2026/kapak.jpeg",
+    "fotograflar": [
+      "images/faaliyetler/amanos-daglari-2026/1.jpeg",
+      "images/faaliyetler/amanos-daglari-2026/2.jpeg",
+      "images/faaliyetler/amanos-daglari-2026/3.jpeg",
+      "images/faaliyetler/amanos-daglari-2026/4.jpeg",
+      "images/faaliyetler/amanos-daglari-2026/5.jpeg",
+      "images/faaliyetler/amanos-daglari-2026/6.jpeg",
+      "images/faaliyetler/amanos-daglari-2026/7.jpeg"
+    ],
+    "etiketler": [
+      "kamp"
+    ],
+    "oneCikan": false
+  },
+  {
+    "id": "savranda-kalesi-mangal-2026",
+    "rota": "Savranda Kalesi",
+    "tarih": "2026-04-25",
+    "saat": "10:00",
+    "bolge": "Osmaniye/Bahçe",
+    "havaDurumu": "Şiddetli rüzgarlı",
+    "etkinlik": "Mangal",
+    "mesafeKm": 6.62,
+    "ekipman": [
+      "Izgara teli",
+      "Çanta",
+      "Yiyecekler"
+    ],
+    "ekip": [
+      "Aziz",
+      "Soner",
+      "Baran"
+    ],
+    "detaylar": "Mangal yakıp kaleye çıkacağız, ardından yürüyüş yapacağız.",
+    "ani": "Osmaniye'ye geldiğimizden beri hiç mangal yapmamıştık, böyle güzel bir yer bulmuşken mangal yakalım dedik. Hem balık tutmaya çalıştık hem de mangalımızla uğraştık, fazla rüzgarlı olduğu için zor oldu ama Soner Bey sayesinde başardık. Mangaldan sonra kaleye çıkıp biraz gezdik, sonra bu sefer otostop çekmeden yürüyerek yola kadar indik ve otobüse bindik.",
+    "kapak": "images/faaliyetler/savranda-kalesi-mangal-2026/kapak.jpeg",
+    "fotograflar": [
+      "images/faaliyetler/savranda-kalesi-mangal-2026/1.jpeg",
+      "images/faaliyetler/savranda-kalesi-mangal-2026/2.jpeg",
+      "images/faaliyetler/savranda-kalesi-mangal-2026/3.jpeg",
+      "images/faaliyetler/savranda-kalesi-mangal-2026/4.jpeg"
+    ],
+    "etiketler": [
+      "mangal"
+    ],
+    "oneCikan": false
+  },
+  {
+    "id": "savranda-kalesi",
+    "rota": "Savranda Kalesi",
+    "tarih": "2026-04-21",
+    "saat": "09:00",
+    "bolge": "Osmaniye/Bahçe",
+    "havaDurumu": "Güneşli",
+    "etkinlik": "Yürüyüş",
+    "mesafeKm": 3.5,
+    "ekipman": [
+      "Çanta",
+      "Yiyecek"
+    ],
+    "ekip": [
+      "Aziz",
+      "Soner",
+      "Baran",
+      "Miraç"
+    ],
+    "detaylar": "Güzel bir doğa yolculuğu bizi bekliyor ve bir de sürpriz bir karşılaşma olacak.",
+    "ani": "Yerlileri hariç kimsenin bilmediği o saklı cennete, köylü bir arkadaşımızın rehberliğinde ulaştık. Amanoslar'dan sonra gördüğüm en büyüleyici yer burası oldu. Rotalarda önce sakin bir baraj gölü ve tarihi bir kale karşılıyor sizi. Asıl sürpriz ise bu yıl bol yağış sayesinde coşan, sadece şanslı zamanlarda açılan o yapay şelale. Doğanın en saf halini ve kalabalıktan uzak bir kaçış arayanlar için kelimenin tam anlamıyla bir gizli hazine.",
+    "kapak": "images/faaliyetler/savranda-kalesi/kapak.jpeg",
+    "fotograflar": [
+      "images/faaliyetler/savranda-kalesi/1.jpeg",
+      "images/faaliyetler/savranda-kalesi/2.jpeg",
+      "images/faaliyetler/savranda-kalesi/3.jpeg",
+      "images/faaliyetler/savranda-kalesi/4.jpeg",
+      "images/faaliyetler/savranda-kalesi/5.jpeg"
+    ],
+    "etiketler": [
+      "yürüyüş"
+    ],
+    "oneCikan": false
+  },
   {
     "id": "karasu-selalesi-2026",
     "tarih": "2026-04-17",
@@ -318,7 +503,9 @@
     "rota": "Karasu Şelalesi",
     "bolge": "Osmaniye/Düziçi",
     "zorluk": "Orta",
-    "etiketler": ["yürüyüş"],
+    "etiketler": [
+      "yürüyüş"
+    ],
     "mesafeKm": 5.2,
     "ekip": [
       "Ben",
@@ -348,42 +535,44 @@
       }
     ]
   },
- {
-  "id": "yilan-kalesi-2026",
-  "tarih": "2026-03-13",
-  "rota": "Yılan Kalesi",
-  "bolge": "Adana/Ceyhan",
-  "zorluk": "Orta",
-  "ekip": [
-    "Ben (tek gittim)"
-  ],
-  "havaDurumu": "Güneşli, bulutlu",
-  "saat": "09:00",
-  "etkinlik": "Yürüyüş",
-  "mesafeKm": 9.1,
-  "ekipman": [
-    "Çanta",
-    "Termos",
-    "Yiyecekler"
-  ],
-  "kapak": "images/faaliyetler/yilan-kalesi-2026/kapak.jpeg",
-  "detaylar": "Adana - Ceyhan karayolu üzerinden, tabelaları takip ederek ulaşılıyor. Yürüyüş yaklaşık 1.5 saat sürüyor. Rota orta zorlukta, patika kısmen belirgin.",
-  "ani": "Herkesin gittiği o sıradan rotalardan sıkıldıysanız, gerilim, tarih ve keşif dolu bir macera sizi bekliyor. Yılan Kalesi'ni ilk gördüğümde aklımdan tek bir şey geçiyormuş gibi hissettim: Sanki Harry Potter'daki o devasa, gizemli şatolardan birinin tam ortasındayım. Yüzyıllara meydan okuyan o tarihi duvarlar hâlâ dimdik ayakta ve insana adeta başka bir çağda olduğunu fısıldıyor. Asıl heyecan ise kaleye varınca başlıyor. Surlarından içeri adım atmak, kayalara tırmanmak cidden cesaret istiyor. İç kısımlara doğru ilerlemek biraz tehlikeli ama tam da bu yüzden adrenalin tutkunları için biçilmiş kaftan. Sınırlarını zorlamayı sevenler için burası keşfedilmeyi bekleyen vahşi bir cennet. Tüm bu tırmanış ve maceranın ardından kalenin etekleri ise tam piknik yapmalık.",
-  "sonBasvuruTarihi": "",
-  "fotograflar": [
-    {
-      "url": "images/faaliyetler/yilan-kalesi-2026/foto1.jpeg",
-      "aciklama": ""
-    },
-    {
-      "url": "images/faaliyetler/yilan-kalesi-2026/foto2.jpeg",
-      "aciklama": ""
-    },
-    {
-      "url": "images/faaliyetler/yilan-kalesi-2026/foto3.jpeg",
-      "aciklama": ""
-    }
-  ],
-  "etiketler": ["yürüyüş"]
-}
+  {
+    "id": "yilan-kalesi-2026",
+    "tarih": "2026-03-13",
+    "rota": "Yılan Kalesi",
+    "bolge": "Adana/Ceyhan",
+    "zorluk": "Orta",
+    "ekip": [
+      "Ben (tek gittim)"
+    ],
+    "havaDurumu": "Güneşli, bulutlu",
+    "saat": "09:00",
+    "etkinlik": "Yürüyüş",
+    "mesafeKm": 9.1,
+    "ekipman": [
+      "Çanta",
+      "Termos",
+      "Yiyecekler"
+    ],
+    "kapak": "images/faaliyetler/yilan-kalesi-2026/kapak.jpeg",
+    "detaylar": "Adana - Ceyhan karayolu üzerinden, tabelaları takip ederek ulaşılıyor. Yürüyüş yaklaşık 1.5 saat sürüyor. Rota orta zorlukta, patika kısmen belirgin.",
+    "ani": "Herkesin gittiği o sıradan rotalardan sıkıldıysanız, gerilim, tarih ve keşif dolu bir macera sizi bekliyor. Yılan Kalesi'ni ilk gördüğümde aklımdan tek bir şey geçiyormuş gibi hissettim: Sanki Harry Potter'daki o devasa, gizemli şatolardan birinin tam ortasındayım. Yüzyıllara meydan okuyan o tarihi duvarlar hâlâ dimdik ayakta ve insana adeta başka bir çağda olduğunu fısıldıyor. Asıl heyecan ise kaleye varınca başlıyor. Surlarından içeri adım atmak, kayalara tırmanmak cidden cesaret istiyor. İç kısımlara doğru ilerlemek biraz tehlikeli ama tam da bu yüzden adrenalin tutkunları için biçilmiş kaftan. Sınırlarını zorlamayı sevenler için burası keşfedilmeyi bekleyen vahşi bir cennet. Tüm bu tırmanış ve maceranın ardından kalenin etekleri ise tam piknik yapmalık.",
+    "sonBasvuruTarihi": "",
+    "fotograflar": [
+      {
+        "url": "images/faaliyetler/yilan-kalesi-2026/foto1.jpeg",
+        "aciklama": ""
+      },
+      {
+        "url": "images/faaliyetler/yilan-kalesi-2026/foto2.jpeg",
+        "aciklama": ""
+      },
+      {
+        "url": "images/faaliyetler/yilan-kalesi-2026/foto3.jpeg",
+        "aciklama": ""
+      }
+    ],
+    "etiketler": [
+      "yürüyüş"
+    ]
+  }
 ]
