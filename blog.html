@@ -20,6 +20,7 @@
   <!-- Tailwind CDN -->
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="ortak.js"></script>
+  <script src="logo-ifade.js" defer></script>
   <script>
     tailwind.config = {
       theme: {
@@ -54,7 +55,10 @@
     
     <!-- Logo -->
     <a href="index.html" class="flex items-center gap-2">
-      <img src="images/logo.png" alt="DenDen" class="h-12 w-auto">
+      <span class="logo-kafa relative inline-block h-12" data-ifade="huzurlu">
+        <img src="images/logo-ifade/kafa.png" alt="DenDen" class="h-12 w-auto">
+        <img src="images/logo-ifade/goz-normal.png" alt="" aria-hidden="true" class="logo-goz absolute left-0 top-0 h-12 w-auto">
+      </span>
       <span class="text-3xl font-bold">
         <span style="color:#FFFFFF">Den</span><span style="color:#F3701E">Den</span>
       </span>
