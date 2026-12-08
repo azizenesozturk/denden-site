@@ -186,100 +186,127 @@
   const ctx = canvas.getContext('2d');
   ctx.imageSmoothingEnabled = false;
   const zeminY = 415; // zeminin y konumu
-  const karakterResmi = new Image();
-karakterResmi.src = 'images/karakter.png';
+  const dokunmatik = window.matchMedia('(pointer: coarse)').matches;
 
-const agacResmi = new Image();
-agacResmi.src = 'images/agac.png';
+  function resimYukle(adres) {
+    const resim = new Image();
+    resim.src = adres;
+    return resim;
+  }
+  function resimHazir(resim) {
+    return resim.complete && resim.naturalWidth > 0;
+  }
+  // Resim yüklenemezse oyun dursun diye değil, renkli kutu çizilsin diye.
+  function resimCiz(resim, x, y, w, h, yedekRenk) {
+    if (resimHazir(resim)) {
+      ctx.drawImage(resim, Math.round(x), Math.round(y), w, h);
+    } else {
+      ctx.fillStyle = yedekRenk;
+      ctx.fillRect(Math.round(x), Math.round(y), w, h);
+    }
+  }
 
-let agacOrani = 36 / 55; // resim yüklenene kadar geçici oran
-agacResmi.onload = () => {
-  agacOrani = agacResmi.naturalWidth / agacResmi.naturalHeight;
-};
+  const karakterResmi = resimYukle('images/karakter.png'); // 9×10 → 6×
+  const agacResmi = resimYukle('images/agac.png');         // 14×16 → 4×
+  const kalkanResmi = resimYukle('images/kalkan.png');     // 13×15 → 2×
+  const kanatResmi = resimYukle('images/kanat.png');       // 11×10 → 3×
+  const sabahResmi = resimYukle('images/sabah.webp');
+  const geceResmi = resimYukle('images/gece.webp');
 
-const kalkanResmi = new Image();
-kalkanResmi.src = 'images/kalkan.png';
+  const sesZipla = new Audio('sounds/zipla.wav');
+  sesZipla.volume = 0.3;
 
-const kanatResmi = new Image();
-kanatResmi.src = 'images/kanat.png';
+  function sesCal(ses) {
+    ses.currentTime = 0;
+    ses.play().catch(() => {});
+  }
 
-const sesZipla = new Audio('sounds/zipla.wav');
-sesZipla.volume = 0.3;
-
-function sesCal(ses) {
-  ses.currentTime = 0;
-  ses.play().catch(() => {});
-}
-
-const sabahResmi = new Image();
-sabahResmi.src = 'images/sabah.png';
-
-const geceResmi = new Image();
-geceResmi.src = 'images/gece.png';
-
-
-
-
-
+  // FİZİK VE HIZ
+  const yerCekimi = 0.7;
+  const ziplamaGucu = -14;
+  const baslangicHizi = 5.5;
+  const maksimumHiz = 18;
+  const hizKatsayisi = 0.012; // skor arttıkça hız bununla orantılı artar
+  const havadaKalma = 2 * -ziplamaGucu / yerCekimi; // bir zıplamanın kare cinsinden süresi
 
   const karakter = {
     x: 100,
     y: zeminY - 60,
-    w: 50,
+    w: 54,
     h: 60,
     renk: '#F3701E',
     ySpeed: 0,
     ziplamada: false
   };
+  const zeminSeviyesi = zeminY - karakter.h; // karakterin yerde durduğu y konumu
 
-  // AĞAÇLAR (ENGELLER)
-  let agaclar = [];
-  let sonrakiAgacSayaci = 100; // oyun başladıktan sonra biraz bekle
+  // Durum: 'baslangic' | 'oyun' | 'durdu' | 'bitti'
+  let durum = 'baslangic';
+  let skor = 0;
+  let hiz = baslangicHizi;
+  let zeminOffset = 0;
+  let enYuksekSkor = parseInt(localStorage.getItem('enYuksekSkor')) || 0;
+  let yeniRekor = false;
+  let olumZamani = 0;
 
-  function agacOlustur() {
-  const yukseklik = 55;
-  const genislik = yukseklik * agacOrani;
-  agaclar.push({
-    x: canvas.width,
-    y: zeminY - yukseklik,
-    w: genislik,
-    h: yukseklik
-  });
-}
-
-  function agaclariGuncelle(delta) {
-  sonrakiAgacSayaci -= delta;
-  if (sonrakiAgacSayaci <= 0) {
-    agacOlustur();
-    const zorlukFaktoru = Math.max(0.5, 1 - skor / 3000); // skor arttıkça aralık daralır
-    sonrakiAgacSayaci = (60 + Math.random() * 70) * zorlukFaktoru;
+  // Çarpışma kutusu: görünümü değiştirmeden kenarlardan içeri alınır (toplamda ~%15 küçük).
+  function carpismaKutusu(o) {
+    const pw = o.w * 0.075;
+    const ph = o.h * 0.075;
+    return { x: o.x + pw, y: o.y + ph, w: o.w - 2 * pw, h: o.h - 2 * ph };
+  }
+  function kesisir(a, b) {
+    return a.x < b.x + b.w && a.x + a.w > b.x && a.y < b.y + b.h && a.y + a.h > b.y;
   }
 
-  agaclar.forEach(a => a.x -= hiz * delta);
-  agaclar = agaclar.filter(a => a.x + a.w > 0);
-}
+  // AĞAÇLAR (ENGELLER)
+  const agacW = 56;
+  const agacH = 64;
+  let agaclar = [];
+  let sonAgactanBeriMesafe = 0;
+  let sonrakiAgacMesafesi = 600; // oyun başladıktan sonra biraz bekle
+
+  // İki ağaç arası en az: o anki hızda bir zıplamanın yatay mesafesi + 120 px.
+  function yeniAgacAraligi() {
+    const enAz = havadaKalma * hiz + 120;
+    const ekstra = Math.random() * Math.max(120, 500 - skor * 0.2);
+    return agacW + enAz + ekstra;
+  }
+
+  function agaclariGuncelle(delta) {
+    const yol = hiz * delta;
+    sonAgactanBeriMesafe += yol;
+    if (sonAgactanBeriMesafe >= sonrakiAgacMesafesi) {
+      agaclar.push({ x: canvas.width, y: zeminY - agacH, w: agacW, h: agacH });
+      sonAgactanBeriMesafe = 0;
+      sonrakiAgacMesafesi = yeniAgacAraligi();
+    }
+    agaclar.forEach(a => a.x -= yol);
+    agaclar = agaclar.filter(a => a.x + a.w > 0);
+  }
 
   function cizAgaclar() {
-    agaclar.forEach(a => {
-      ctx.drawImage(agacResmi, a.x, a.y, a.w, a.h);
-    });
+    agaclar.forEach(a => resimCiz(agacResmi, a.x, a.y, a.w, a.h, '#2F5D3A'));
   }
 
   // POWER-UP'LAR
+  const powerUpBoyut = { kalkan: { w: 26, h: 30 }, ucma: { w: 33, h: 30 } };
+  const ucmaToplamSure = 200; // kare sayısı, yaklaşık 3-4 saniye
+  const dokunulmazToplamSure = 36; // uçma bitince ~0,6 sn
   let powerUplar = [];
   let sonrakiPowerUpSayaci = 300;
-
   let kalkanAktif = false;
   let ucmaAktif = false;
   let ucmaSuresi = 0;
+  let dokunulmazSure = 0;
 
   function powerUpOlustur() {
     const tip = Math.random() < 0.5 ? 'kalkan' : 'ucma';
     powerUplar.push({
       x: canvas.width,
       y: zeminY - 110 - Math.random() * 50,
-      w: 30,
-      h: 30,
+      w: powerUpBoyut[tip].w,
+      h: powerUpBoyut[tip].h,
       tip: tip
     });
   }
@@ -296,68 +323,66 @@ geceResmi.src = 'images/gece.png';
 
     // Karakterle çarpışma (toplama)
     powerUplar = powerUplar.filter(p => {
-      const carpisti = karakter.x < p.x + p.w &&
-                        karakter.x + karakter.w > p.x &&
-                        karakter.y < p.y + p.h &&
-                        karakter.y + karakter.h > p.y;
-      if (carpisti) {
-        if (p.tip === 'kalkan') {
-          kalkanAktif = true;
-        } else {
-          ucmaAktif = true;
-          ucmaSuresi = 200; // frame sayısı, yaklaşık 3-4 saniye
-        }
-        return false; // toplandı, listeden çıkar
+      if (!kesisir(karakter, p)) return true;
+      if (p.tip === 'kalkan') {
+        kalkanAktif = true;
+      } else {
+        ucmaAktif = true;
+        ucmaSuresi = ucmaToplamSure;
+        dokunulmazSure = 0;
       }
-      return true;
+      return false; // toplandı, listeden çıkar
     });
   }
 
   function cizPowerUplar() {
     powerUplar.forEach(p => {
       const resim = p.tip === 'kalkan' ? kalkanResmi : kanatResmi;
-      ctx.drawImage(resim, p.x, p.y, p.w, p.h);
+      resimCiz(resim, p.x, p.y, p.w, p.h, p.tip === 'kalkan' ? '#6FAEB9' : '#B2E50F');
     });
   }
 
-  function cizPowerUpDurumu() {
-  const donguIndex = Math.floor(skor / 500) % 2;
-  const renk = donguIndex === 0 ? '#2C3E3E' : '#C1AB85';
+  function yaziRengi() {
+    return Math.floor(skor / 500) % 2 === 0 ? '#2C3E3E' : '#C1AB85';
+  }
 
-  ctx.textAlign = 'left';
-  ctx.font = 'bold 13px sans-serif';
-  let y = 25;
-  if (kalkanAktif) {
-    ctx.fillStyle = renk;
-    ctx.fillText('🛡 Kalkan Aktif', 15, y);
-    y += 20;
+  // Sol üst: etkin güçlendirmelerin küçük resimleri (uçmada kalan saniye).
+  function cizPowerUpDurumu() {
+    let x = 15;
+    const y = 12;
+    if (kalkanAktif) {
+      resimCiz(kalkanResmi, x, y, 26, 30, '#6FAEB9');
+      x += 36;
+    }
+    if (ucmaAktif) {
+      resimCiz(kanatResmi, x, y, 33, 30, '#B2E50F');
+      x += 39;
+      ctx.save();
+      ctx.fillStyle = yaziRengi();
+      ctx.font = 'bold 14px sans-serif';
+      ctx.textAlign = 'left';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(Math.ceil(ucmaSuresi / 60) + ' sn', x, y + 15);
+      ctx.restore();
+    }
   }
-  if (ucmaAktif) {
-    ctx.fillStyle = renk;
-    ctx.fillText('🪶 Uçuyorsun', 15, y);
-  }
-}
 
   function cizSkor() {
-  const donguIndex = Math.floor(skor / 500) % 2;
-  ctx.fillStyle = donguIndex === 0 ? '#2C3E3E' : '#C1AB85';
-  ctx.font = 'bold 16px sans-serif';
-  ctx.textAlign = 'right';
-  ctx.fillText('Skor: ' + Math.floor(skor), canvas.width - 15, 25);
-  ctx.fillText('En Yüksek: ' + enYuksekSkor, canvas.width - 15, 45);
-}
+    ctx.save();
+    ctx.fillStyle = yaziRengi();
+    ctx.font = 'bold 16px sans-serif';
+    ctx.textAlign = 'right';
+    ctx.fillText('Skor: ' + Math.floor(skor), canvas.width - 15, 25);
+    ctx.fillText('En Yüksek: ' + enYuksekSkor, canvas.width - 15, 45);
+    ctx.restore();
+  }
 
   function carpismaKontrol() {
-    if (ucmaAktif) return false; // uçarken hiçbir şeye çarpmaz
+    if (ucmaAktif || dokunulmazSure > 0) return false; // uçarken ve hemen sonrasında çarpmaz
 
+    const kk = carpismaKutusu(karakter);
     for (let i = 0; i < agaclar.length; i++) {
-      const a = agaclar[i];
-      if (
-        karakter.x < a.x + a.w &&
-        karakter.x + karakter.w > a.x &&
-        karakter.y < a.y + a.h &&
-        karakter.y + karakter.h > a.y
-      ) {
+      if (kesisir(kk, carpismaKutusu(agaclar[i]))) {
         if (kalkanAktif) {
           kalkanAktif = false; // kalkan bir kere korur, sonra biter
           agaclar.splice(i, 1); // çarpılan ağacı kaldır, tekrar çarpmasın
@@ -369,52 +394,38 @@ geceResmi.src = 'images/gece.png';
     return false;
   }
 
-  const yerCekimi = 0.7;
-  const ziplamaGucu = -14;
-  const zeminSeviyesi = zeminY - 60; // karakterin yerde durduğu y konumu
-
-  // SKOR
-  let skor = 0;
-  let enYuksekSkor = parseInt(localStorage.getItem('enYuksekSkor')) || 0;
-
-  function cizZemin() {
-    ctx.strokeStyle = '#C1AB85';
-    ctx.lineWidth = 2;
-    ctx.beginPath();
-    ctx.moveTo(0, zeminY);
-    ctx.lineTo(canvas.width, zeminY);
-    ctx.stroke();
-  }
-
-  function cizKarakter() {
-    ctx.save();
-    ctx.globalAlpha = 1;
-    if (karakterResmi.complete && karakterResmi.naturalWidth > 0) {
-      ctx.drawImage(karakterResmi, karakter.x, karakter.y, karakter.w, karakter.h);
-    } else {
-      // Resim yüklenmemişse görünmez kalmasın diye yedek çizim
-      ctx.fillStyle = karakter.renk;
-      ctx.fillRect(karakter.x, karakter.y, karakter.w, karakter.h);
-    }
-    ctx.restore();
-
-    if (ucmaAktif) {
-      ctx.strokeStyle = '#B2E50F';
-      ctx.lineWidth = 3;
-      ctx.strokeRect(karakter.x - 3, karakter.y - 3, karakter.w + 6, karakter.h + 6);
-    } else if (kalkanAktif) {
-      ctx.strokeStyle = '#7BA7AF';
-      ctx.lineWidth = 3;
-      ctx.strokeRect(karakter.x - 3, karakter.y - 3, karakter.w + 6, karakter.h + 6);
+  // ARKA PLAN: zeminin üstü yavaş (~%15), altı oyun hızıyla kayar.
+  // Dikiş görünmesin diye resim bir düz, bir aynalı döşenir.
+  function seritCiz(resim, sy, sh, dy, dh, kayma) {
+    const W = canvas.width;
+    const o = kayma % (2 * W);
+    for (let k = 0; k < 3; k++) {
+      const x = Math.floor(-o) + k * W;
+      if (x >= W || x + W <= 0) continue;
+      if (k % 2 === 1) {
+        ctx.save();
+        ctx.translate(x + W, 0);
+        ctx.scale(-1, 1);
+        ctx.drawImage(resim, 0, sy, resim.naturalWidth, sh, 0, dy, W, dh);
+        ctx.restore();
+      } else {
+        ctx.drawImage(resim, 0, sy, resim.naturalWidth, sh, x, dy, W, dh);
+      }
     }
   }
 
-  let zeminOffset = 0;
-let hiz = 5.5;
-const baslangicHizi = 5.5;
-const maksimumHiz = 22;
-const hizKatsayisi = 0.012; // skor arttıkça hız bununla orantılı artar
-let oyunBasladi = false;
+  function cizArkaPlan() {
+    const gece = Math.floor(skor / 500) % 2 === 1;
+    const resim = gece ? geceResmi : sabahResmi;
+    if (!resimHazir(resim)) {
+      ctx.fillStyle = gece ? '#0D131A' : '#DCC9A9';
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      return;
+    }
+    const kesY = resim.naturalHeight * zeminY / canvas.height;
+    seritCiz(resim, 0, kesY, 0, zeminY, zeminOffset * 0.15);
+    seritCiz(resim, kesY, resim.naturalHeight - kesY, zeminY, canvas.height - zeminY, zeminOffset);
+  }
 
   function cizZeminCizgileri() {
     ctx.strokeStyle = 'rgba(193, 171, 133, 0.3)';
@@ -428,6 +439,39 @@ let oyunBasladi = false;
     }
   }
 
+  function cizKarakter() {
+    ctx.save();
+    // Uçma bitince dokunulmazken yanıp söner.
+    if (dokunulmazSure > 0 && Math.floor(performance.now() / 90) % 2 === 0) ctx.globalAlpha = 0.3;
+    resimCiz(karakterResmi, karakter.x, karakter.y, karakter.w, karakter.h, karakter.renk);
+    ctx.restore();
+
+    const ortaX = karakter.x + karakter.w / 2;
+    const ortaY = karakter.y + karakter.h / 2;
+
+    if (kalkanAktif) {
+      ctx.save();
+      ctx.beginPath();
+      ctx.ellipse(ortaX, ortaY, karakter.w / 2 + 12, karakter.h / 2 + 10, 0, 0, Math.PI * 2);
+      ctx.fillStyle = 'rgba(111, 174, 185, 0.25)';
+      ctx.fill();
+      ctx.lineWidth = 2;
+      ctx.strokeStyle = 'rgba(111, 174, 185, 0.7)';
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    if (ucmaAktif) {
+      const barW = karakter.w;
+      const barY = Math.round(karakter.y - 12);
+      const oran = Math.max(0, ucmaSuresi / ucmaToplamSure);
+      ctx.fillStyle = 'rgba(26, 38, 38, 0.6)';
+      ctx.fillRect(Math.round(karakter.x), barY, barW, 4);
+      ctx.fillStyle = '#B2E50F';
+      ctx.fillRect(Math.round(karakter.x), barY, Math.round(barW * oran), 4);
+    }
+  }
+
   function karakterFizik(delta) {
     if (ucmaAktif) {
       karakter.y = zeminSeviyesi - 80 + Math.sin(zeminOffset * 0.1) * 12;
@@ -436,185 +480,213 @@ let oyunBasladi = false;
       ucmaSuresi -= delta;
       if (ucmaSuresi <= 0) {
         ucmaAktif = false;
+        karakter.ziplamada = true; // yere düşsün
+        dokunulmazSure = dokunulmazToplamSure;
       }
-    } else {
-      karakter.ySpeed += yerCekimi * delta;
-      karakter.y += karakter.ySpeed * delta;
+      return;
+    }
 
-      if (karakter.y >= zeminSeviyesi) {
-        karakter.y = zeminSeviyesi;
-        karakter.ySpeed = 0;
-        karakter.ziplamada = false;
+    karakter.ySpeed += yerCekimi * delta;
+    karakter.y += karakter.ySpeed * delta;
+
+    if (karakter.y >= zeminSeviyesi) {
+      karakter.y = zeminSeviyesi;
+      karakter.ySpeed = 0;
+      karakter.ziplamada = false;
+    }
+
+    if (dokunulmazSure > 0) {
+      dokunulmazSure -= delta;
+      // Süre dolduğunda hâlâ bir ağacın içindeyse, ağaçtan çıkana kadar dokunulmaz kal.
+      if (dokunulmazSure <= 0) {
+        const kk = carpismaKutusu(karakter);
+        if (agaclar.some(a => kesisir(kk, carpismaKutusu(a)))) dokunulmazSure = 1;
       }
     }
   }
 
   function ziplat() {
-  if (!karakter.ziplamada) {
-    karakter.ySpeed = ziplamaGucu;
-    karakter.ziplamada = true;
-    sesCal(sesZipla);
+    if (!karakter.ziplamada && !ucmaAktif) {
+      karakter.ySpeed = ziplamaGucu;
+      karakter.ziplamada = true;
+      sesCal(sesZipla);
+    }
   }
-}
 
-  let oyunBitti = false;
+  function ortaYazi(satirlar) {
+    ctx.save();
+    ctx.fillStyle = 'rgba(26, 38, 38, 0.8)';
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    ctx.textAlign = 'center';
+    satirlar.forEach(([metin, font, renk, y]) => {
+      ctx.font = font;
+      ctx.fillStyle = renk;
+      ctx.fillText(metin, canvas.width / 2, canvas.height / 2 + y);
+    });
+    ctx.restore();
+  }
 
   function cizBaslangicEkrani() {
-  ctx.save();
-  ctx.textAlign = 'center';
+    ctx.save();
+    ctx.textAlign = 'center';
+    const kucukEkran = canvas.clientWidth < 500;
+    ctx.font = kucukEkran ? 'bold 13px sans-serif' : 'bold 16px sans-serif';
+    ctx.fillStyle = '#1A2626';
+    ctx.shadowColor = 'rgba(255,255,255,0.4)';
+    ctx.shadowBlur = 4;
+    ctx.fillText(dokunmatik ? 'Başlamak için dokun' : 'Başlamak için tıkla veya BOŞLUK\'a bas', canvas.width / 2, 300);
+    ctx.restore();
+  }
 
-  const kucukEkran = canvas.clientWidth < 500;
-  ctx.font = kucukEkran ? 'bold 13px sans-serif' : 'bold 16px sans-serif';
-  ctx.fillStyle = '#1A2626';
-  ctx.shadowColor = 'rgba(255,255,255,0.4)';
-  ctx.shadowBlur = 4;
-  ctx.fillText('Başlamak için tıkla veya BOŞLUK\'a bas', canvas.width / 2, 300);
+  function cizBitisEkrani() {
+    const satirlar = [
+      ['Oyun Bitti', 'bold 24px sans-serif', '#F3701E', -15],
+      ['Skor: ' + Math.floor(skor) + '  —  Yeniden başlamak için ' + (dokunmatik ? 'dokun' : 'tıkla'), '16px sans-serif', '#FFFFFF', 15]
+    ];
+    if (yeniRekor) satirlar.push(['Yeni rekor!', 'bold 18px sans-serif', '#B2E50F', 45]);
+    ortaYazi(satirlar);
+    // Rekor güncellendikten sonra skor alanı yeniden çizilir.
+    cizSkor();
+  }
 
-  ctx.restore();
-}
+  function cizDurduEkrani() {
+    ortaYazi([['Devam etmek için dokun / Boşluk\'a bas', 'bold 18px sans-serif', '#FFFFFF', 0]]);
+  }
+
+  function oyunuSifirla() {
+    skor = 0;
+    hiz = baslangicHizi;
+    zeminOffset = 0;
+    agaclar = [];
+    sonAgactanBeriMesafe = 0;
+    sonrakiAgacMesafesi = 600;
+    powerUplar = [];
+    sonrakiPowerUpSayaci = 300;
+    kalkanAktif = false;
+    ucmaAktif = false;
+    ucmaSuresi = 0;
+    dokunulmazSure = 0;
+    karakter.y = zeminSeviyesi;
+    karakter.ySpeed = 0;
+    karakter.ziplamada = false;
+    yeniRekor = false;
+  }
 
   function oyunuBaslat() {
-    if (oyunBasladi) return;
-    oyunBasladi = true;
     document.getElementById('baslaIkon').classList.add('hidden');
+    sonZaman = performance.now();
+    durum = 'oyun';
+  }
+
+  function oyunuBitir() {
+    durum = 'bitti';
+    olumZamani = performance.now();
+    if (Math.floor(skor) > enYuksekSkor) {
+      enYuksekSkor = Math.floor(skor);
+      yeniRekor = true;
+      try { localStorage.setItem('enYuksekSkor', enYuksekSkor); } catch (e) {}
+    }
+  }
+
+  // Tıklama, dokunma, ZIPLA ve Boşluk aynı işi yapar.
+  function girdi() {
+    if (durum === 'baslangic') {
+      oyunuBaslat();
+    } else if (durum === 'durdu') {
+      sonZaman = performance.now();
+      durum = 'oyun';
+    } else if (durum === 'bitti') {
+      if (performance.now() - olumZamani < 500) return; // zıplarken yanlışlıkla yeniden başlamasın
+      oyunuSifirla();
+      oyunuBaslat();
+    } else {
+      ziplat();
+    }
   }
 
   let sonZaman = performance.now();
 
   function oyunDongu(simdikiZaman) {
-    if (oyunBitti) return;
-
     if (!simdikiZaman) simdikiZaman = performance.now();
     let delta = (simdikiZaman - sonZaman) / (1000 / 60); // 60 FPS'e göre normalize
-    if (delta > 3) delta = 3; // sekme arkaplana atılıp geri gelince aşırı sıçrama olmasın
+    if (delta > 3) delta = 3; // aşırı sıçrama olmasın
+    if (delta < 0) delta = 0;
     sonZaman = simdikiZaman;
 
+    if (durum === 'oyun') {
+      karakterFizik(delta);
+      agaclariGuncelle(delta);
+      powerUplariGuncelle(delta);
+      skor += 0.15 * delta;
+      hiz = Math.min(baslangicHizi + skor * hizKatsayisi, maksimumHiz);
+      zeminOffset += hiz * delta;
+      if (carpismaKontrol()) oyunuBitir();
+    }
+
     ctx.clearRect(0, 0, canvas.width, canvas.height);
+    cizArkaPlan();
 
-const donguIndex = Math.floor(skor / 500) % 2;
-const aktifArkaPlan = donguIndex === 0 ? sabahResmi : geceResmi;
-
-if (aktifArkaPlan.complete && aktifArkaPlan.naturalWidth > 0) {
-  ctx.drawImage(aktifArkaPlan, 0, 0, canvas.width, canvas.height);
-} else {
-  ctx.fillStyle = donguIndex === 0 ? '#DCC9A9' : '#0D131A';
-  ctx.fillRect(0, 0, canvas.width, canvas.height);
-}
-
-if (!oyunBasladi) {
-  cizBaslangicEkrani();
-  requestAnimationFrame(oyunDongu);
-  return;
-}
-
-if (!oyunBasladi) {
+    if (durum === 'baslangic') {
       cizBaslangicEkrani();
-      requestAnimationFrame(oyunDongu);
-      return;
+    } else {
+      cizZeminCizgileri();
+      cizAgaclar();
+      cizPowerUplar();
+      cizKarakter();
+      cizSkor();
+      cizPowerUpDurumu();
+      if (durum === 'bitti') cizBitisEkrani();
+      else if (durum === 'durdu') cizDurduEkrani();
     }
-    
-    cizZeminCizgileri();
-    karakterFizik(delta);
-    agaclariGuncelle(delta);
-    powerUplariGuncelle(delta);
-    cizAgaclar();
-    cizPowerUplar();
-    cizKarakter();
-    cizSkor();
-    cizPowerUpDurumu();
-
-    skor += 0.15 * delta;
-    hiz = Math.min(baslangicHizi + skor * hizKatsayisi, maksimumHiz);
-
-    if (carpismaKontrol()) {
-      oyunBitti = true;
-
-      if (Math.floor(skor) > enYuksekSkor) {
-        enYuksekSkor = Math.floor(skor);
-        localStorage.setItem('enYuksekSkor', enYuksekSkor);
-      }
-
-      ctx.fillStyle = 'rgba(26, 38, 38, 0.8)';
-ctx.fillRect(0, 0, canvas.width, canvas.height);
-ctx.fillStyle = '#F3701E';
-ctx.font = 'bold 24px sans-serif';
-ctx.textAlign = 'center';
-ctx.fillText('Oyun Bitti', canvas.width / 2, canvas.height / 2 - 15);
-ctx.font = '16px sans-serif';
-ctx.fillStyle = '#FFFFFF';
-ctx.fillText('Skor: ' + Math.floor(skor) + '  —  Yeniden başlamak için tıkla', canvas.width / 2, canvas.height / 2 + 15);
-return;
-    }
-
-    zeminOffset += hiz * delta;
 
     requestAnimationFrame(oyunDongu);
   }
 
-  
-
-  let yuklenenResimSayisi = 0;
-const toplamResimSayisi = 2; // sabahResmi + geceResmi
-
-function resimYuklendi() {
-  yuklenenResimSayisi++;
-  if (yuklenenResimSayisi >= toplamResimSayisi) {
-    oyunDongu();
+  // Arka plan resimleri yüklenince (ya da yüklenemeyince) oyun başlar; yüklenemeyen için renkli zemin çizilir.
+  let bekleyenResim = 2;
+  let donguBasladi = false;
+  function arkaPlanHazir() {
+    bekleyenResim--;
+    if (bekleyenResim <= 0 && !donguBasladi) {
+      donguBasladi = true;
+      sonZaman = performance.now();
+      requestAnimationFrame(oyunDongu);
+    }
   }
-}
+  [sabahResmi, geceResmi].forEach(resim => {
+    if (resim.complete) arkaPlanHazir();
+    else {
+      resim.addEventListener('load', arkaPlanHazir, { once: true });
+      resim.addEventListener('error', arkaPlanHazir, { once: true });
+    }
+  });
 
-if (sabahResmi.complete) resimYuklendi(); else sabahResmi.onload = resimYuklendi;
-if (geceResmi.complete) resimYuklendi(); else geceResmi.onload = resimYuklendi;
+  // Sekme arka plana geçince oyun durur.
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden && durum === 'oyun') durum = 'durdu';
+  });
 
-document.getElementById('baslaIkon').addEventListener('click', () => {
-  oyunuBaslat();
-});
+  document.getElementById('baslaIkon').addEventListener('click', girdi);
+
   // KLAVYE VE DOKUNMA KONTROLÜ
   document.addEventListener('keydown', (e) => {
-    if (e.code === 'Space') {
-      e.preventDefault();
-      if (!oyunBasladi) {
-        oyunuBaslat();
-      } else if (!oyunBitti) {
-        ziplat();
-      }
-    }
+    if (e.code !== 'Space') return;
+    e.preventDefault();
+    if (e.repeat && durum !== 'oyun') return; // basılı tutunca yeniden başlamasın
+    girdi();
   });
 
-  canvas.addEventListener('click', () => {
-    if (oyunBitti) {
-      window.location.reload();
-    } else if (!oyunBasladi) {
-      oyunuBaslat();
-    } else {
-      ziplat();
-    }
-  });
+  canvas.addEventListener('click', girdi);
 
   canvas.addEventListener('touchstart', (e) => {
     e.preventDefault();
-    if (oyunBitti) {
-      window.location.reload();
-    } else if (!oyunBasladi) {
-      oyunuBaslat();
-    } else {
-      ziplat();
-    }
+    girdi();
   });
 
-  const ziplaBtn = document.getElementById('ziplaBtn');
-  ziplaBtn.addEventListener('touchstart', (e) => {
+  document.getElementById('ziplaBtn').addEventListener('touchstart', (e) => {
     e.preventDefault();
-    if (oyunBitti) {
-      window.location.reload();
-    } else if (!oyunBasladi) {
-      oyunuBaslat();
-    } else {
-      ziplat();
-    }
+    girdi();
   });
-
-  
 
 </script>
 
