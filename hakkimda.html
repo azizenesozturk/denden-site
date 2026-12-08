@@ -49,6 +49,12 @@
   window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };
 </script>
 <script defer src="/_vercel/insights/script.js"></script>
+<style>
+  .kaydirma-satir { scrollbar-width: thin; scrollbar-color: #7BA7AF transparent; }
+  .kaydirma-satir::-webkit-scrollbar { height: 6px; }
+  .kaydirma-satir::-webkit-scrollbar-track { background: transparent; }
+  .kaydirma-satir::-webkit-scrollbar-thumb { background: #7BA7AF; border-radius: 9999px; }
+</style>
 </head>
 <body class="bg-bg text-text">
 
@@ -154,7 +160,7 @@
    class="relative group text-text/40 hover:text-accent transition-colors">
   <svg class="w-5 h-5 transition-transform group-hover:rotate-12" xmlns="http://www.w3.org/2000/svg" fill="currentColor" viewBox="0 0 24 24"><path d="M18 22H6V20H18V22ZM9 6H15V4H17V6H22V8H20V20H18V8H6V20H4V8H2V6H7V4H9V6ZM15 4H9V2H15V4Z"/></svg>
   <span class="pointer-events-none absolute right-0 bottom-full mb-2 whitespace-nowrap bg-card text-text text-xs px-3 py-1.5 rounded opacity-0 group-hover:opacity-100 transition-opacity">
-    HOVER_MESAJINI_BURAYA_YAZ
+    Sakın tıklama
   </span>
 </button>
     </div>
@@ -163,9 +169,9 @@
     <div class="text-text leading-relaxed space-y-3">
       <p>Eski soyadım DenDen'di. Yıllarca Aziz Enes DenDen'dim. Sonra bir gün Aziz Enes Öztürk oldum, üstelik bunu hastanede öğrendim. Kaç yıldır taşıdığın bir soyadı hiç benim olmamış gibi gitti. O zamanlar her şey garipti o yüzden DenDen.</p>
 
-      <p id="hakkindaDevam" class="hidden sm:block">Siteyi ilk kurma amacım, benimle birlikte garip yerlere gelip kamp yapmak isteyecek, yollara düşmeyi göze alacak insanları bulmaktı. Zamanla içine başka şeyler de ekledim, daha da kişiselleştirdim ama temel amacı hâlâ bu. Keşfetmeyi seven biriysen, siteye göz atıp iletişim kısmından bana ulaşabilirsin.</p>
+      <p id="hakkindaDevam" class="hidden sm:block">Siteyi ilk kurma amacım, benimle birlikte garip yerlere gelip kamp yapmak isteyecek, yollara düşmeyi göze alacak insanları bulmaktı. Zamanla içine başka şeyler de ekledim, daha da kişiselleştirdim ama temel amacı hâlâ bu. Keşfetmeyi seven biriysen, siteye göz atıp <a href="iletisim.html" class="text-accent underline hover:opacity-80 transition-opacity">iletişim kısmından</a> bana ulaşabilirsin.</p>
 
-      <button id="devamiOkuBtn" onclick="devamiOku()" class="sm:hidden text-sm text-[#027c7d] hover:text-highlight transition-colors">
+      <button id="devamiOkuBtn" onclick="devamiOku()" class="sm:hidden text-sm text-heading hover:text-accent transition-colors">
         <span id="devamiOkuBtnText">Devamını Oku</span>
       </button>
     </div>
@@ -188,11 +194,11 @@
     <div class="mt-14">
       <div class="flex items-center gap-2.5 mb-4">
         <svg class="w-7 h-7 text-muzikRenk shrink-0" xmlns="http://www.w3.org/2000/svg" fill="currentColor" viewBox="0 0 24 24"><path d="M3 7h2v5H3zm4 0h2v13H7zm4-3h2v16h-2zm4 0h2v13h-2zM5 5h2v2H5zm4 15h2v2H9zm4-18h2v2h-2zm4 15h2v2h-2zm2-5h2v5h-2zm2-2h2v2h-2zM1 12h2v2H1z"/></svg>
-        <h2 class="text-muzikRenk text-2xl font-bold leading-none">Müzik</h2>
+        <h2 class="text-heading text-2xl font-bold leading-none">Müzik</h2>
       </div>
 
       <!-- ÖNE ÇIKAN ŞARKI: yatay kart -->
-      <div class="flex gap-4 bg-card rounded-lg overflow-hidden mb-4 border-2 border-muzikRenk">
+      <div class="flex gap-4 bg-card rounded-lg overflow-hidden mb-4 border-2 border-white/10">
         <div class="w-28 sm:w-36 shrink-0 aspect-square bg-bg/50 overflow-hidden">
   <img src="images/adamlar.jpg" alt="Sarılırım Birine" class="w-full h-full object-cover">
 </div>
@@ -200,7 +206,7 @@
   <p class="text-sm text-text/60 truncate">Adamlar</p>
   <p class="text-lg font-medium text-white truncate">Sarılırım Birine</p>
   <button onclick="muzikCal(this)" data-src="audio/sarilirim-birine.m4a"
-    class="mt-3 flex items-center justify-center gap-2 text-sm text-[#027c7d] hover:text-highlight transition-colors w-full">
+    class="mt-3 flex items-center justify-center gap-2 text-sm text-heading hover:text-accent transition-colors w-full">
     <svg class="w-6 h-6 play-icon" xmlns="http://www.w3.org/2000/svg" fill="currentColor" viewBox="0 0 24 24"><path d="M9 5h2v2H9v10h2v2H9v2H7V3h2v2Zm4 12h-2v-2h2v2Zm2-2h-2v-2h2v2Zm2-2h-2v-2h2v2Zm-2-2h-2V9h2v2Zm-2-2h-2V7h2v2Z"/></svg>
     <span class="play-label">Dinliyorum</span>
   </button>
@@ -275,48 +281,51 @@
         </a>
       </div>
 
-      <button type="button" onclick="muzikDahaFazla(this)" class="mt-4 text-sm text-[#027c7d] md:hover:text-highlight transition-colors">
+      <button type="button" onclick="muzikDahaFazla(this)" class="mt-4 text-sm text-heading md:hover:text-accent transition-colors">
   <span id="muzikBtnText">Daha Fazla Göster</span>
 </button>
+    </div>
 
          <!-- FİLM (yatay kaydırmalı) -->
     <div class="mt-14">
       <div class="flex items-center gap-2.5 mb-4">
         <svg class="w-7 h-7 text-filmRenk shrink-0" xmlns="http://www.w3.org/2000/svg" fill="currentColor" viewBox="0 0 24 24"><path d="M20 21H4v-2h16v2ZM4 9h4V7h2v2h6V7h2v2h2V5h2v14h-2v-8H4v8H2V5h2v4Zm16-4h-4v2h-2V5H8v2H6V5H4V3h16v2Z"/></svg>
-        <h2 class="text-filmRenk text-2xl font-bold leading-none">Film</h2>
+        <h2 class="text-heading text-2xl font-bold leading-none">Film</h2>
       </div>
 
-      <div class="flex gap-4 overflow-x-auto pb-2 -mx-4 px-4 sm:-mx-6 sm:px-6 snap-x snap-mandatory">
+      <div class="kaydirma relative -mx-4 sm:-mx-6">
+      <div class="kaydirma-satir flex gap-4 overflow-x-auto pb-2 px-4 sm:px-6 snap-x snap-mandatory">
         <div class="snap-start shrink-0 w-36 bg-card rounded-lg overflow-hidden">
           <div class="aspect-[2/3] bg-bg/50 overflow-hidden">
             <img src="images/izle/3-idiots.jpg" alt="3 Idiots" class="w-full h-full object-cover">
           </div>
-          <div class="p-2.5"><p class="text-sm font-medium text-white truncate">3 Idiots</p></div>
+          <div class="p-2.5"><p class="text-sm font-medium text-white line-clamp-2">3 Idiots</p></div>
         </div>
         <div class="snap-start shrink-0 w-36 bg-card rounded-lg overflow-hidden">
           <div class="aspect-[2/3] bg-bg/50 overflow-hidden">
             <img src="images/izle/logan.jpg" alt="Logan" class="w-full h-full object-cover">
           </div>
-          <div class="p-2.5"><p class="text-sm font-medium text-white truncate">Logan</p></div>
+          <div class="p-2.5"><p class="text-sm font-medium text-white line-clamp-2">Logan</p></div>
         </div>
         <div class="snap-start shrink-0 w-36 bg-card rounded-lg overflow-hidden">
           <div class="aspect-[2/3] bg-bg/50 overflow-hidden">
             <img src="images/izle/spider-verse.jpg" alt="Örümcek Adam: Örümcek Evrenine Geçiş" class="w-full h-full object-cover">
           </div>
-          <div class="p-2.5"><p class="text-sm font-medium text-white truncate">Örümcek Adam: Örümcek Evrenine Geçiş</p></div>
+          <div class="p-2.5"><p class="text-sm font-medium text-white line-clamp-2">Örümcek Adam: Örümcek Evrenine Geçiş</p></div>
         </div>
         <div class="snap-start shrink-0 w-36 bg-card rounded-lg overflow-hidden">
           <div class="aspect-[2/3] bg-bg/50 overflow-hidden">
             <img src="images/izle/harry-potter-melez-prens.jpg" alt="Harry Potter: Melez Prens" class="w-full h-full object-cover">
           </div>
-          <div class="p-2.5"><p class="text-sm font-medium text-white truncate">Harry Potter: Melez Prens</p></div>
+          <div class="p-2.5"><p class="text-sm font-medium text-white line-clamp-2">Harry Potter: Melez Prens</p></div>
         </div>
         <div class="snap-start shrink-0 w-36 bg-card rounded-lg overflow-hidden">
           <div class="aspect-[2/3] bg-bg/50 overflow-hidden">
             <img src="images/izle/9.jpg" alt="9" class="w-full h-full object-cover">
           </div>
-          <div class="p-2.5"><p class="text-sm font-medium text-white truncate">9</p></div>
+          <div class="p-2.5"><p class="text-sm font-medium text-white line-clamp-2">9</p></div>
         </div>
+      </div>
       </div>
     </div>
 
@@ -324,41 +333,42 @@
 <div class="mt-14">
   <div class="flex items-center gap-2.5 mb-4">
     <svg class="w-7 h-7 text-[#f7c8ff] shrink-0" xmlns="http://www.w3.org/2000/svg" fill="currentColor" viewBox="0 0 24 24"><path d="M16 19H4v-2h12v2ZM4 17H2V7h2v10Zm14-8h2V7h2v10h-2v-2h-2v2h-2V7h2v2Zm-2-2H4V5h12v2Z"/></svg>
-    <h2 class="text-[#f7c8ff] text-2xl font-bold leading-none">Dizi</h2>
+    <h2 class="text-heading text-2xl font-bold leading-none">Dizi</h2>
   </div>
-      </div>
 
-      <div class="flex gap-4 overflow-x-auto pb-2 -mx-4 px-4 sm:-mx-6 sm:px-6 snap-x snap-mandatory">
+      <div class="kaydirma relative -mx-4 sm:-mx-6">
+      <div class="kaydirma-satir flex gap-4 overflow-x-auto pb-2 px-4 sm:px-6 snap-x snap-mandatory">
         <div class="snap-start shrink-0 w-36 bg-card rounded-lg overflow-hidden">
           <div class="aspect-[2/3] bg-bg/50 overflow-hidden">
             <img src="images/izle/avatar-son-hava-bukucu.jpg" alt="Avatar: Son Hava Bükücü" class="w-full h-full object-cover">
           </div>
-          <div class="p-2.5"><p class="text-sm font-medium text-white truncate">Avatar: Son Hava Bükücü</p></div>
+          <div class="p-2.5"><p class="text-sm font-medium text-white line-clamp-2">Avatar: Son Hava Bükücü</p></div>
         </div>
         <div class="snap-start shrink-0 w-36 bg-card rounded-lg overflow-hidden">
           <div class="aspect-[2/3] bg-bg/50 overflow-hidden">
             <img src="images/izle/game-of-thrones.jpg" alt="Game of Thrones" class="w-full h-full object-cover">
           </div>
-          <div class="p-2.5"><p class="text-sm font-medium text-white truncate">Game of Thrones</p></div>
+          <div class="p-2.5"><p class="text-sm font-medium text-white line-clamp-2">Game of Thrones</p></div>
         </div>
         <div class="snap-start shrink-0 w-36 bg-card rounded-lg overflow-hidden">
           <div class="aspect-[2/3] bg-bg/50 overflow-hidden">
             <img src="images/izle/how-i-met-your-mother.jpg" alt="How I Met Your Mother" class="w-full h-full object-cover">
           </div>
-          <div class="p-2.5"><p class="text-sm font-medium text-white truncate">How I Met Your Mother</p></div>
+          <div class="p-2.5"><p class="text-sm font-medium text-white line-clamp-2">How I Met Your Mother</p></div>
         </div>
         <div class="snap-start shrink-0 w-36 bg-card rounded-lg overflow-hidden">
           <div class="aspect-[2/3] bg-bg/50 overflow-hidden">
             <img src="images/izle/the-walking-dead.jpg" alt="The Walking Dead" class="w-full h-full object-cover">
           </div>
-          <div class="p-2.5"><p class="text-sm font-medium text-white truncate">The Walking Dead</p></div>
+          <div class="p-2.5"><p class="text-sm font-medium text-white line-clamp-2">The Walking Dead</p></div>
         </div>
         <div class="snap-start shrink-0 w-36 bg-card rounded-lg overflow-hidden">
           <div class="aspect-[2/3] bg-bg/50 overflow-hidden">
             <img src="images/izle/kardes-payi.jpg" alt="Kardeş Payı" class="w-full h-full object-cover">
           </div>
-          <div class="p-2.5"><p class="text-sm font-medium text-white truncate">Kardeş Payı</p></div>
+          <div class="p-2.5"><p class="text-sm font-medium text-white line-clamp-2">Kardeş Payı</p></div>
         </div>
+      </div>
       </div>
     </div>
 
@@ -366,41 +376,42 @@
 <div class="mt-14">
   <div class="flex items-center gap-2.5 mb-4">
     <svg class="w-7 h-7 text-[#dde3f2] shrink-0" xmlns="http://www.w3.org/2000/svg" fill="currentColor" viewBox="0 0 24 24"><path d="M6 22H3v-2h3v2Zm5 0H8v-2h3v2Zm5 0h-3v-2h3v2Zm5 0h-3v-2h3v2Zm-1-4H4v-2h16v2ZM4 16H2V4h2v12Zm18 0h-2V4h2v12ZM20 4H4V2h16v2Z"/></svg>
-    <h2 class="text-[#dde3f2] text-2xl font-bold leading-none">Anime</h2>
+    <h2 class="text-heading text-2xl font-bold leading-none">Anime</h2>
   </div>
-      </div>
 
-      <div class="flex gap-4 overflow-x-auto pb-2 -mx-4 px-4 sm:-mx-6 sm:px-6 snap-x snap-mandatory">
+      <div class="kaydirma relative -mx-4 sm:-mx-6">
+      <div class="kaydirma-satir flex gap-4 overflow-x-auto pb-2 px-4 sm:px-6 snap-x snap-mandatory">
         <div class="snap-start shrink-0 w-36 bg-card rounded-lg overflow-hidden">
           <div class="aspect-[2/3] bg-bg/50 overflow-hidden">
             <img src="images/izle/one-piece.jpg" alt="One Piece" class="w-full h-full object-cover">
           </div>
-          <div class="p-2.5"><p class="text-sm font-medium text-white truncate">One Piece</p></div>
+          <div class="p-2.5"><p class="text-sm font-medium text-white line-clamp-2">One Piece</p></div>
         </div>
         <div class="snap-start shrink-0 w-36 bg-card rounded-lg overflow-hidden">
           <div class="aspect-[2/3] bg-bg/50 overflow-hidden">
             <img src="images/izle/chainsaw-man.jpg" alt="Chainsaw Man" class="w-full h-full object-cover">
           </div>
-          <div class="p-2.5"><p class="text-sm font-medium text-white truncate">Chainsaw Man</p></div>
+          <div class="p-2.5"><p class="text-sm font-medium text-white line-clamp-2">Chainsaw Man</p></div>
         </div>
         <div class="snap-start shrink-0 w-36 bg-card rounded-lg overflow-hidden">
           <div class="aspect-[2/3] bg-bg/50 overflow-hidden">
             <img src="images/izle/hunter-x-hunter.jpg" alt="Hunter x Hunter" class="w-full h-full object-cover">
           </div>
-          <div class="p-2.5"><p class="text-sm font-medium text-white truncate">Hunter x Hunter</p></div>
+          <div class="p-2.5"><p class="text-sm font-medium text-white line-clamp-2">Hunter x Hunter</p></div>
         </div>
         <div class="snap-start shrink-0 w-36 bg-card rounded-lg overflow-hidden">
           <div class="aspect-[2/3] bg-bg/50 overflow-hidden">
             <img src="images/izle/attack-on-titan.jpg" alt="Attack on Titan" class="w-full h-full object-cover">
           </div>
-          <div class="p-2.5"><p class="text-sm font-medium text-white truncate">Attack on Titan</p></div>
+          <div class="p-2.5"><p class="text-sm font-medium text-white line-clamp-2">Attack on Titan</p></div>
         </div>
         <div class="snap-start shrink-0 w-36 bg-card rounded-lg overflow-hidden">
           <div class="aspect-[2/3] bg-bg/50 overflow-hidden">
             <img src="images/izle/one-punch-man.jpg" alt="One Punch Man" class="w-full h-full object-cover">
           </div>
-          <div class="p-2.5"><p class="text-sm font-medium text-white truncate">One Punch Man</p></div>
+          <div class="p-2.5"><p class="text-sm font-medium text-white line-clamp-2">One Punch Man</p></div>
         </div>
+      </div>
       </div>
     </div>
 
@@ -408,40 +419,42 @@
     <div class="mt-14 mb-4">
       <div class="flex items-center gap-2.5 mb-4">
         <svg class="w-7 h-7 text-zor shrink-0" xmlns="http://www.w3.org/2000/svg" fill="currentColor" viewBox="0 0 24 24"><path d="M20 20H4v-2h16v2ZM4 18H2V6h2v12Zm18 0h-2V6h2v12Zm-12-7h2v2h-2v2H8v-2H6v-2h2V9h2v2Zm8 4h-2v-2h2v2Zm-2-4h-2V9h2v2Zm4-5H4V4h16v2Z"/></svg>
-        <h2 class="text-zor text-2xl font-bold leading-none">Oyun</h2>
+        <h2 class="text-heading text-2xl font-bold leading-none">Oyun</h2>
       </div>
 
-      <div class="flex gap-4 overflow-x-auto pb-2 -mx-4 px-4 sm:-mx-6 sm:px-6 snap-x snap-mandatory">
-        <a href="OYUN_LINKI_1" target="_blank" rel="noopener" class="snap-start shrink-0 w-36 bg-card rounded-lg overflow-hidden hover:opacity-80 transition-opacity">
+      <div class="kaydirma relative -mx-4 sm:-mx-6">
+      <div class="kaydirma-satir flex gap-4 overflow-x-auto pb-2 px-4 sm:px-6 snap-x snap-mandatory">
+        <a href="https://www.minecraft.net/tr-tr" target="_blank" rel="noopener" class="snap-start shrink-0 w-36 bg-card rounded-lg overflow-hidden hover:opacity-80 transition-opacity">
           <div class="aspect-[3/4] bg-bg/50 overflow-hidden">
             <img src="images/oyun/minecraft.jpg" alt="Minecraft" class="w-full h-full object-cover">
           </div>
-          <div class="p-2.5"><p class="text-sm font-medium text-white truncate">Minecraft</p></div>
+          <div class="p-2.5"><p class="text-sm font-medium text-white line-clamp-2">Minecraft</p></div>
         </a>
-        <a href="OYUN_LINKI_2" target="_blank" rel="noopener" class="snap-start shrink-0 w-36 bg-card rounded-lg overflow-hidden hover:opacity-80 transition-opacity">
+        <a href="https://store.steampowered.com/search/?term=Terraria" target="_blank" rel="noopener" class="snap-start shrink-0 w-36 bg-card rounded-lg overflow-hidden hover:opacity-80 transition-opacity">
           <div class="aspect-[3/4] bg-bg/50 overflow-hidden">
             <img src="images/oyun/terraria.jpg" alt="Terraria" class="w-full h-full object-cover">
           </div>
-          <div class="p-2.5"><p class="text-sm font-medium text-white truncate">Terraria</p></div>
+          <div class="p-2.5"><p class="text-sm font-medium text-white line-clamp-2">Terraria</p></div>
         </a>
-        <a href="OYUN_LINKI_3" target="_blank" rel="noopener" class="snap-start shrink-0 w-36 bg-card rounded-lg overflow-hidden hover:opacity-80 transition-opacity">
+        <a href="https://store.steampowered.com/search/?term=Don%27t%20Starve%20Together" target="_blank" rel="noopener" class="snap-start shrink-0 w-36 bg-card rounded-lg overflow-hidden hover:opacity-80 transition-opacity">
           <div class="aspect-[3/4] bg-bg/50 overflow-hidden">
             <img src="images/oyun/dont-starve-together.jpg" alt="Don't Starve Together" class="w-full h-full object-cover">
           </div>
-          <div class="p-2.5"><p class="text-sm font-medium text-white truncate">Don't Starve Together</p></div>
+          <div class="p-2.5"><p class="text-sm font-medium text-white line-clamp-2">Don't Starve Together</p></div>
         </a>
-        <a href="OYUN_LINKI_4" target="_blank" rel="noopener" class="snap-start shrink-0 w-36 bg-card rounded-lg overflow-hidden hover:opacity-80 transition-opacity">
+        <a href="https://store.steampowered.com/search/?term=Brawlhalla" target="_blank" rel="noopener" class="snap-start shrink-0 w-36 bg-card rounded-lg overflow-hidden hover:opacity-80 transition-opacity">
           <div class="aspect-[3/4] bg-bg/50 overflow-hidden">
             <img src="images/oyun/brawlhalla.jpg" alt="Brawlhalla" class="w-full h-full object-cover">
           </div>
-          <div class="p-2.5"><p class="text-sm font-medium text-white truncate">Brawlhalla</p></div>
+          <div class="p-2.5"><p class="text-sm font-medium text-white line-clamp-2">Brawlhalla</p></div>
         </a>
-        <a href="OYUN_LINKI_5" target="_blank" rel="noopener" class="snap-start shrink-0 w-36 bg-card rounded-lg overflow-hidden hover:opacity-80 transition-opacity">
+        <a href="https://store.steampowered.com/search/?term=Peak" target="_blank" rel="noopener" class="snap-start shrink-0 w-36 bg-card rounded-lg overflow-hidden hover:opacity-80 transition-opacity">
           <div class="aspect-[3/4] bg-bg/50 overflow-hidden">
             <img src="images/oyun/peak.jpg" alt="Peak" class="w-full h-full object-cover">
           </div>
-          <div class="p-2.5"><p class="text-sm font-medium text-white truncate">Peak</p></div>
+          <div class="p-2.5"><p class="text-sm font-medium text-white line-clamp-2">Peak</p></div>
         </a>
+      </div>
       </div>
     </div>
 
@@ -535,6 +548,46 @@
       icon.innerHTML = '<path d="M9 5h2v2H9v10h2v2H9v2H7V3h2v2Zm4 12h-2v-2h2v2Zm2-2h-2v-2h2v2Zm2-2h-2v-2h2v2Zm-2-2h-2V9h2v2Zm-2-2h-2V7h2v2Z"/>';
     }
   }
+
+// Yatay satırlar: sağ kenarda koyu geçiş (sona gelince kaybolur), bilgisayarda ‹ › düğmeleri.
+  document.querySelectorAll('.kaydirma').forEach(function (kap) {
+    const satir = kap.querySelector('.kaydirma-satir');
+    const golge = document.createElement('div');
+    golge.className = 'pointer-events-none absolute top-0 bottom-2 right-0 w-12 bg-gradient-to-l from-bg to-transparent transition-opacity duration-300';
+    kap.appendChild(golge);
+
+    function dugme(yon) {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.setAttribute('aria-label', yon < 0 ? 'Sola kaydır' : 'Sağa kaydır');
+      b.className = 'hidden md:flex absolute top-1/2 -translate-y-1/2 ' + (yon < 0 ? 'left-1' : 'right-1') +
+        ' w-8 h-8 items-center justify-center rounded-full bg-card/90 text-heading text-xl leading-none shadow-lg hover:text-accent transition';
+      b.textContent = yon < 0 ? '‹' : '›';
+      b.addEventListener('click', function () {
+        const kart = satir.firstElementChild;
+        const adim = kart ? kart.getBoundingClientRect().width + parseFloat(getComputedStyle(satir).columnGap || 16) : 160;
+        satir.scrollBy({ left: yon * adim, behavior: 'smooth' });
+      });
+      kap.appendChild(b);
+      return b;
+    }
+    const sol = dugme(-1);
+    const sag = dugme(1);
+
+    function guncelle() {
+      const basta = satir.scrollLeft <= 2;
+      const sonda = satir.scrollLeft + satir.clientWidth >= satir.scrollWidth - 2;
+      golge.style.opacity = sonda ? '0' : '1';
+      sol.style.opacity = basta ? '0' : '1';
+      sol.style.pointerEvents = basta ? 'none' : '';
+      sag.style.opacity = sonda ? '0' : '1';
+      sag.style.pointerEvents = sonda ? 'none' : '';
+    }
+    satir.addEventListener('scroll', guncelle, { passive: true });
+    window.addEventListener('resize', guncelle);
+    window.addEventListener('load', guncelle);
+    guncelle();
+  });
 
 function copVideoAc() {
     const modal = document.getElementById('copVideoModal');
