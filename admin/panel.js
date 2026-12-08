@@ -18,10 +18,10 @@ const SINIF = {
   girdi: 'w-full bg-bg text-text rounded-lg px-3 py-2.5 text-base border border-white/10 focus:border-accent focus:outline-none',
   etiket: 'block text-heading text-sm font-semibold mb-1',
   ipucu: 'text-text/60 text-xs mt-1',
-  ana: 'bg-accent text-white font-semibold px-4 py-2.5 rounded-lg hover:opacity-90 transition disabled:opacity-60',
+  ana: 'bg-accent text-bg font-semibold px-4 py-2.5 rounded-lg hover:opacity-90 transition disabled:opacity-60',
   ikinci: 'bg-card text-text font-semibold px-4 py-2.5 rounded-lg border border-white/10 hover:bg-card/70 transition disabled:opacity-60',
   kucuk: 'bg-bg/70 text-text text-sm font-semibold px-3 py-2 rounded-lg border border-white/10 hover:border-accent transition',
-  tehlike: 'text-danger text-sm font-semibold px-3 py-2 rounded-lg border border-danger/60 hover:bg-danger/10 transition'
+  tehlike: 'text-danger-yazi text-sm font-semibold px-3 py-2 rounded-lg border border-danger/60 hover:bg-danger/10 transition'
 };
 
 const $ = (id) => document.getElementById(id);
@@ -290,7 +290,7 @@ function sekmeAc(sekme, { zorla = false } = {}) {
   document.querySelectorAll('.sekmeBtn').forEach((btn) => {
     const secili = btn.dataset.sekme === sekme;
     btn.classList.toggle('bg-accent', secili);
-    btn.classList.toggle('text-white', secili);
+    btn.classList.toggle('text-bg', secili);
     btn.classList.toggle('bg-card', !secili);
     btn.classList.toggle('text-text', !secili);
     btn.setAttribute('aria-selected', secili ? 'true' : 'false');
@@ -842,7 +842,7 @@ function duzenleyiciAc(bolum, eski) {
     return sonuc;
   };
 
-  const hataKutusu = h('p', { class: 'hidden text-danger font-semibold text-sm', role: 'alert' });
+  const hataKutusu = h('p', { class: 'hidden text-danger-yazi font-semibold text-sm', role: 'alert' });
   const kaydetDugmesi = h('button', { type: 'submit', class: SINIF.ana + ' flex-1 sm:flex-none sm:min-w-[10rem]', text: 'Kaydet' });
   const vazgec = () => {
     if (d.kirli && !window.confirm('Kaydedilmemiş değişiklikler silinsin mi?')) return;

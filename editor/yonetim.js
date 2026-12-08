@@ -54,7 +54,7 @@ import { cizimCanvas } from './galeri-ortak.js';
   function mesaj(metin, hataMi = false) {
     const el = $('cizimMesaj');
     el.textContent = metin || '';
-    el.classList.toggle('text-danger', hataMi);
+    el.classList.toggle('text-danger-yazi', hataMi);
     el.classList.toggle('text-highlight', !hataMi);
   }
 
@@ -123,7 +123,7 @@ import { cizimCanvas } from './galeri-ortak.js';
     ad.className = 'text-text text-sm font-semibold truncate';
     ad.textContent = cizim.ad || 'İsimsiz';
     kart.appendChild(ad);
-    kart.appendChild(dugme('Galeriden kaldır', 'text-danger text-xs font-semibold border border-danger/60 rounded-lg py-2',
+    kart.appendChild(dugme('Galeriden kaldır', 'text-danger-yazi text-xs font-semibold border border-danger/60 rounded-lg py-2',
       (btn) => islemYap('kaldir', cizim, btn)));
     return kart;
   }

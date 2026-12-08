@@ -230,7 +230,7 @@
           const sayiKey = 'tepkiSayi_' + b.id + '_' + emoji;
           const sayi = parseInt(localStorage.getItem(sayiKey)) || 0;
           const secilmisMi = localStorage.getItem(secimKey) === emoji;
-          return `<button class="tepkiBtn ${secilmisMi ? 'bg-accent text-white' : 'bg-card text-text'} hover:opacity-80 transition rounded-lg px-3 py-2 text-sm" data-emoji="${emoji}">${emoji} <span>${sayi}</span></button>`;
+          return `<button class="tepkiBtn ${secilmisMi ? 'bg-accent text-bg' : 'bg-card text-text'} hover:opacity-80 transition rounded-lg px-3 py-2 text-sm" data-emoji="${emoji}">${emoji} <span>${sayi}</span></button>`;
         }).join('');
 
         tepkiKutusu.querySelectorAll('.tepkiBtn').forEach(btn => {

@@ -89,7 +89,7 @@
 .editor .btn:hover { border-color: var(--border-hover); }
 .editor .btn:active { transform: translateY(1px); }
 .editor .btn:disabled { opacity: 0.6; cursor: default; transform: none; }
-.editor .btn-send { margin-top: 4px; border-color: var(--primary); background: var(--primary); color: #ffffff; }
+.editor .btn-send { margin-top: 4px; border-color: var(--primary); background: var(--primary); color: var(--bg); }
 .editor .btn-send:hover:not(:disabled) { background: #ff8435; border-color: #ff8435; }
 .editor .mini-btn { min-height: 40px; display: inline-flex; align-items: center; justify-content: center; gap: 6px; padding: 0 12px; border: 1px solid var(--border); border-radius: 9px; background: var(--field); color: var(--text); font-size: 12px; font-weight: 700; transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease, transform 0.1s ease; }
 .editor .mini-btn:hover:not(:disabled) { background: var(--panel-2); border-color: var(--border-hover); color: var(--text-strong); }

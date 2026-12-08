@@ -20,7 +20,7 @@
             heading: '#7BA7AF',
             accent: '#F3701E',
             highlight: '#B2E50F',
-            danger: '#C94E44',
+            danger: { DEFAULT: '#C94E44', yazi: '#F08A80' },
             kolay: '#88FF5F',
             orta: '#DBEE00',
             zor: '#ED254E',
@@ -130,13 +130,13 @@
       <label for="girisSifre" class="block text-heading font-semibold">Yönetim şifresi</label>
       <input id="girisSifre" type="password" autocomplete="current-password" class="w-full bg-bg text-text rounded-lg px-4 py-3 text-base border border-white/10 focus:border-accent focus:outline-none">
       <button id="girisBtn" type="submit" class="bg-highlight text-bg font-bold px-6 py-3 rounded-lg w-full">Giriş</button>
-      <p id="girisHata" class="text-danger text-sm font-semibold" role="alert"></p>
+      <p id="girisHata" class="text-danger-yazi text-sm font-semibold" role="alert"></p>
     </form>
 
     <!-- PANEL -->
     <div id="panel" class="hidden">
       <nav class="flex flex-wrap gap-2 mb-6" aria-label="Bölümler">
-        <button type="button" class="sekmeBtn bg-accent text-white px-3 sm:px-4 py-2 rounded-lg font-semibold text-sm sm:text-base whitespace-nowrap" data-sekme="faaliyetler">Faaliyetler</button>
+        <button type="button" class="sekmeBtn bg-accent text-bg px-3 sm:px-4 py-2 rounded-lg font-semibold text-sm sm:text-base whitespace-nowrap" data-sekme="faaliyetler">Faaliyetler</button>
         <button type="button" class="sekmeBtn bg-card text-text px-3 sm:px-4 py-2 rounded-lg font-semibold text-sm sm:text-base whitespace-nowrap" data-sekme="blog">Blog</button>
         <button type="button" class="sekmeBtn bg-card text-text px-3 sm:px-4 py-2 rounded-lg font-semibold text-sm sm:text-base whitespace-nowrap" data-sekme="duyuru">Duyuru</button>
         <button type="button" class="sekmeBtn bg-card text-text px-3 sm:px-4 py-2 rounded-lg font-semibold text-sm sm:text-base whitespace-nowrap" data-sekme="calismalarim">Çalışmalarım</button>
