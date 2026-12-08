@@ -339,7 +339,74 @@
     </div>
   </section>
   
+  <!-- ÇİZİMLER -->
+  <section class="max-w-6xl mx-auto px-6 py-8">
+    <h2 class="text-heading text-2xl font-bold mb-6">Çizimler</h2>
 
+    <div id="sonCizimler" class="grid grid-cols-3 md:grid-cols-6 gap-2 md:gap-4">
+      <p class="text-text col-span-full">Yükleniyor...</p>
+    </div>
+
+    <div class="text-center mt-6">
+      <a href="ciz.html" class="inline-block bg-accent text-white font-semibold px-5 py-2 rounded-lg hover:opacity-90 transition text-sm">
+        Sen de Çiz →
+      </a>
+    </div>
+  </section>
+
+  <script type="module">
+    import { cizimCanvas, tarihYaz } from './editor/galeri-ortak.js';
+
+    const kutu = document.getElementById('sonCizimler');
+    const DAMA = "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='2' height='2' shape-rendering='crispEdges'%3E%3Crect width='2' height='2' fill='%23ffffff'/%3E%3Crect width='1' height='1' fill='%23e3e7ee'/%3E%3Crect x='1' y='1' width='1' height='1' fill='%23e3e7ee'/%3E%3C/svg%3E\")";
+
+    function mesaj(metin) {
+      const p = document.createElement('p');
+      p.className = 'text-text col-span-full';
+      p.textContent = metin;
+      kutu.replaceChildren(p);
+    }
+
+    function kart(cizim) {
+      const ad = cizim.ad || 'İsimsiz';
+      const tarih = tarihYaz(cizim.tarih);
+      const link = document.createElement('a');
+      link.href = 'ciz.html#galeri';
+      link.title = tarih ? ad + ' · ' + tarih : ad;
+      link.className = 'bg-card rounded-xl p-1.5 md:p-3 flex flex-col gap-1 md:gap-2 min-w-0 hover:bg-card/70 transition';
+
+      const resim = document.createElement('div');
+      resim.className = 'aspect-square rounded-lg overflow-hidden';
+      resim.style.backgroundColor = '#ffffff';
+      resim.style.backgroundImage = DAMA;
+      resim.style.backgroundSize = 'calc(100% / 16) calc(100% / 16)';
+      const canvas = cizimCanvas(cizim, 'block w-full h-full');
+      canvas.style.imageRendering = 'pixelated';
+      resim.appendChild(canvas);
+
+      const isim = document.createElement('span');
+      isim.className = 'text-heading text-[11px] md:text-sm font-bold truncate';
+      isim.textContent = ad;
+
+      link.append(resim, isim);
+      return link;
+    }
+
+    fetch('/api/galeri')
+      .then((yanit) => (yanit.ok ? yanit.json() : Promise.reject(new Error('HTTP ' + yanit.status))))
+      .then((veri) => {
+        const cizimler = (veri && Array.isArray(veri.cizimler) ? veri.cizimler : []).slice(0, 6);
+        if (!cizimler.length) {
+          mesaj('Henüz çizim yok. İlk çizen sen ol!');
+          return;
+        }
+        kutu.replaceChildren(...cizimler.map(kart));
+      })
+      .catch((hata) => {
+        console.error('Çizimler yüklenemedi:', hata);
+        mesaj('Çizimler şu an yüklenemedi.');
+      });
+  </script>
   
   
 
