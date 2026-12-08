@@ -5,55 +5,22 @@
 //
 // Vercel > Settings > Environment Variables:
 //   YONETIM_SIFRESI  en az 8 karakterlik, kendi belirlediğin şifre
-import { createHash, timingSafeEqual } from 'node:crypto';
 import {
-  cevap, hata, ipAdresi, blobAyarli, ID_KALIBI, GALERI_MAX,
+  cevap, hata, blobAyarli, ID_KALIBI, GALERI_MAX,
   yayindakiler, yayindakileriGuncelle, bekleyenleriListele, bekleyeniOku, bekleyeniSil
 } from './_ortak.js';
-
-const SIFRE_MIN = 8;
-const HATA_PENCERE_MS = 15 * 60 * 1000;
-const HATA_LIMIT = 10;
-const hataliDenemeler = new Map(); // ip -> hatalı deneme zamanları
-
-function sifreDogru(gelen, beklenen) {
-  // Karşılaştırma süresi şifreye göre değişmesin diye özetler karşılaştırılır.
-  const a = createHash('sha256').update(String(gelen)).digest();
-  const b = createHash('sha256').update(String(beklenen)).digest();
-  return timingSafeEqual(a, b);
-}
-
-function cokHataVar(ip, simdi = Date.now()) {
-  const liste = (hataliDenemeler.get(ip) || []).filter((zaman) => simdi - zaman < HATA_PENCERE_MS);
-  hataliDenemeler.set(ip, liste);
-  return liste.length >= HATA_LIMIT;
-}
-
-function hataKaydet(ip) {
-  const liste = hataliDenemeler.get(ip) || [];
-  liste.push(Date.now());
-  hataliDenemeler.set(ip, liste);
-}
+import { sifreAyarli, sifreAyarsizHatasi, yetkiHatasi } from './_yetki.js';
 
 async function yonetim(istek) {
   if (istek.method !== 'GET' && istek.method !== 'POST') {
     return hata(405, 'Desteklenmeyen istek.', { Allow: 'GET, POST' });
   }
-  const sifre = process.env.YONETIM_SIFRESI || '';
-  if (sifre.length < SIFRE_MIN) {
-    return hata(500, "Yönetim şifresi ayarlanmamış. Vercel'de YONETIM_SIFRESI ekle (en az 8 karakter).");
-  }
+  if (!sifreAyarli()) return sifreAyarsizHatasi();
   if (!blobAyarli()) {
     return hata(500, "Çizim deposu bağlı değil. Vercel'de Storage > Blob oluşturup projeye bağla.");
   }
-
-  const ip = ipAdresi(istek);
-  if (cokHataVar(ip)) return hata(429, 'Çok fazla hatalı deneme. 15 dakika sonra tekrar dene.');
-  const gelen = (istek.headers.get('authorization') || '').replace(/^Bearer\s+/i, '');
-  if (!gelen || !sifreDogru(gelen, sifre)) {
-    hataKaydet(ip);
-    return hata(401, 'Şifre yanlış.');
-  }
+  const yetkiYok = yetkiHatasi(istek);
+  if (yetkiYok) return yetkiYok;
 
   try {
     if (istek.method === 'GET') {

@@ -3,7 +3,8 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>DenDen</title>
+  <title>DenDen · Yönetim</title>
+  <meta name="robots" content="noindex, nofollow">
    <link rel="icon" type="image/x-icon" href="favicon.ico">
 
   <!-- Tailwind CDN -->
@@ -28,6 +29,18 @@
       }
     }
   </script>
+  <style>
+    /* Blog yazısı önizlemesi (yönetim panelinde) */
+    .md-onizleme h1, .md-onizleme h2 { color: #7BA7AF; font-size: 1.35rem; font-weight: 700; margin: 1.2rem 0 .6rem; }
+    .md-onizleme h3 { color: #7BA7AF; font-size: 1.1rem; font-weight: 700; margin: 1rem 0 .5rem; }
+    .md-onizleme p { margin: .7rem 0; }
+    .md-onizleme img { max-width: 100%; border-radius: .6rem; margin: .8rem 0; }
+    .md-onizleme a { color: #F3701E; text-decoration: underline; }
+    .md-onizleme ul { list-style: disc; padding-left: 1.4rem; }
+    .md-onizleme ol { list-style: decimal; padding-left: 1.4rem; }
+    .md-onizleme blockquote { border-left: 3px solid #F3701E; padding-left: .9rem; opacity: .85; }
+    .md-onizleme code { background: rgba(0,0,0,.3); padding: .1rem .3rem; border-radius: .3rem; }
+  </style>
 </head>
 <body class="bg-bg text-text">
 
@@ -106,102 +119,59 @@
 </div>
 
 <main>
-  <section class="max-w-4xl mx-auto px-6 py-12">
-    <h1 class="text-heading text-3xl font-bold mb-6">İçerik Yönetimi</h1>
-
-    <div class="flex gap-3 mb-8 flex-wrap">
-      <button class="tabBtn bg-accent text-white px-4 py-2 rounded-lg font-semibold" data-tab="faaliyet">Faaliyet</button>
-      <button class="tabBtn bg-card text-text px-4 py-2 rounded-lg font-semibold" data-tab="blog">Blog</button>
-      <button class="tabBtn bg-card text-text px-4 py-2 rounded-lg font-semibold" data-tab="duyuru">Duyuru</button>
-      <button class="tabBtn bg-card text-text px-4 py-2 rounded-lg font-semibold" data-tab="calisma">Çalışmalarım</button>
-      <button class="tabBtn bg-card text-text px-4 py-2 rounded-lg font-semibold" data-tab="cizim">Çizimler</button>
+  <section class="max-w-4xl mx-auto px-4 sm:px-6 py-8 sm:py-12">
+    <div class="flex items-center justify-between gap-3 mb-6">
+      <h1 class="text-heading text-2xl sm:text-3xl font-bold">Yönetim Paneli</h1>
+      <button id="cikisBtn" type="button" class="hidden bg-card text-text px-4 py-2 rounded-lg font-semibold text-sm border border-white/10">Çıkış</button>
     </div>
 
-    <!-- FAALİYET FORMU -->
-    <div id="tab-faaliyet" class="space-y-3">
-      <input id="f_id" placeholder="ID (örn: yilan-kalesi-2026, boşluksuz-küçük harf-tire ile)" class="w-full bg-card text-text rounded-lg px-4 py-3">
-      <input id="f_tarih" type="date" class="w-full bg-card text-text rounded-lg px-4 py-3">
-      <input id="f_saat" placeholder="Saat (örn: 09:00, opsiyonel)" class="w-full bg-card text-text rounded-lg px-4 py-3">
-      <input id="f_rota" placeholder="Rota / Zirve Adı" class="w-full bg-card text-text rounded-lg px-4 py-3">
-      <input id="f_bolge" placeholder="Bölge (örn: Adana/Ceyhan)" class="w-full bg-card text-text rounded-lg px-4 py-3">
-      <select id="f_zorluk" class="w-full bg-card text-text rounded-lg px-4 py-3">
-        <option value="Kolay">Kolay</option>
-        <option value="Orta" selected>Orta</option>
-        <option value="Zor">Zor</option>
-      </select>
-      <input id="f_ekip" placeholder="Ekip (virgülle ayır: Ben, Arkadaşım)" class="w-full bg-card text-text rounded-lg px-4 py-3">
-      <input id="f_hava" placeholder="Hava Durumu" class="w-full bg-card text-text rounded-lg px-4 py-3">
-      <input id="f_ekipman" placeholder="Ekipman (virgülle ayır: Kask, İp)" class="w-full bg-card text-text rounded-lg px-4 py-3">
-      <input id="f_klasor" placeholder="Fotoğraf klasörü adı (örn: yilan-kalesi-2026)" class="w-full bg-card text-text rounded-lg px-4 py-3">
-      <input id="f_fotosayisi" type="number" placeholder="Kaç foto var (foto1, foto2... otomatik adlandırılır)" value="3" class="w-full bg-card text-text rounded-lg px-4 py-3">
-      <textarea id="f_detaylar" placeholder="Detaylar (nasıl gidilir, süre vb.)" rows="2" class="w-full bg-card text-text rounded-lg px-4 py-3"></textarea>
-      <textarea id="f_ani" placeholder="Anılarım" rows="4" class="w-full bg-card text-text rounded-lg px-4 py-3"></textarea>
-      <input id="f_sonbasvuru" type="date" placeholder="Son başvuru tarihi (opsiyonel)" class="w-full bg-card text-text rounded-lg px-4 py-3">
-      <button onclick="faaliyetOlustur()" class="bg-highlight text-bg font-bold px-6 py-3 rounded-lg w-full">Faaliyeti Oluştur ve İndir</button>
-    </div>
+    <!-- GİRİŞ -->
+    <form id="girisFormu" class="bg-card rounded-xl p-5 sm:p-6 space-y-3 max-w-sm">
+      <label for="girisSifre" class="block text-heading font-semibold">Yönetim şifresi</label>
+      <input id="girisSifre" type="password" autocomplete="current-password" class="w-full bg-bg text-text rounded-lg px-4 py-3 text-base border border-white/10 focus:border-accent focus:outline-none">
+      <button id="girisBtn" type="submit" class="bg-highlight text-bg font-bold px-6 py-3 rounded-lg w-full">Giriş</button>
+      <p id="girisHata" class="text-danger text-sm font-semibold" role="alert"></p>
+    </form>
 
-    <!-- BLOG FORMU -->
-    <div id="tab-blog" class="space-y-3 hidden">
-      <input id="b_id" placeholder="ID (örn: kariyerim-3-yil)" class="w-full bg-card text-text rounded-lg px-4 py-3">
-      <input id="b_tarih" type="date" class="w-full bg-card text-text rounded-lg px-4 py-3">
-      <input id="b_kategori" placeholder="Kategori (örn: Yazılım, Düşünceler)" class="w-full bg-card text-text rounded-lg px-4 py-3">
-      <input id="b_baslik" placeholder="Başlık" class="w-full bg-card text-text rounded-lg px-4 py-3">
-      <input id="b_ozet" placeholder="Kısa özet" class="w-full bg-card text-text rounded-lg px-4 py-3">
-      <input id="b_kapak" placeholder="Kapak görsel yolu (örn: images/blog/kapak.jpg)" class="w-full bg-card text-text rounded-lg px-4 py-3">
-      <textarea id="b_icerik" placeholder="İçerik (Markdown desteklenir: ![açıklama](resim-yolu))" rows="6" class="w-full bg-card text-text rounded-lg px-4 py-3"></textarea>
-      <button onclick="blogOlustur()" class="bg-highlight text-bg font-bold px-6 py-3 rounded-lg w-full">Blog Yazısını Oluştur ve İndir</button>
-    </div>
+    <!-- PANEL -->
+    <div id="panel" class="hidden">
+      <nav class="flex flex-wrap gap-2 mb-6" aria-label="Bölümler">
+        <button type="button" class="sekmeBtn bg-accent text-white px-3 sm:px-4 py-2 rounded-lg font-semibold text-sm sm:text-base whitespace-nowrap" data-sekme="faaliyetler">Faaliyetler</button>
+        <button type="button" class="sekmeBtn bg-card text-text px-3 sm:px-4 py-2 rounded-lg font-semibold text-sm sm:text-base whitespace-nowrap" data-sekme="blog">Blog</button>
+        <button type="button" class="sekmeBtn bg-card text-text px-3 sm:px-4 py-2 rounded-lg font-semibold text-sm sm:text-base whitespace-nowrap" data-sekme="duyuru">Duyuru</button>
+        <button type="button" class="sekmeBtn bg-card text-text px-3 sm:px-4 py-2 rounded-lg font-semibold text-sm sm:text-base whitespace-nowrap" data-sekme="calismalarim">Çalışmalarım</button>
+        <button type="button" class="sekmeBtn bg-card text-text px-3 sm:px-4 py-2 rounded-lg font-semibold text-sm sm:text-base whitespace-nowrap" data-sekme="cizim">Çizimler</button>
+      </nav>
 
-    <!-- DUYURU FORMU -->
-    <div id="tab-duyuru" class="space-y-3 hidden">
-      <input id="d_tarih" type="date" class="w-full bg-card text-text rounded-lg px-4 py-3">
-      <input id="d_baslik" placeholder="Duyuru Başlığı" class="w-full bg-card text-text rounded-lg px-4 py-3">
-      <textarea id="d_metin" placeholder="Duyuru Metni" rows="3" class="w-full bg-card text-text rounded-lg px-4 py-3"></textarea>
-      <button onclick="duyuruOlustur()" class="bg-highlight text-bg font-bold px-6 py-3 rounded-lg w-full">Duyuruyu Oluştur ve İndir</button>
-    </div>
+      <div id="bolum-faaliyetler" class="scroll-mt-28"></div>
+      <div id="bolum-blog" class="hidden scroll-mt-28"></div>
+      <div id="bolum-duyuru" class="hidden scroll-mt-28"></div>
+      <div id="bolum-calismalarim" class="hidden scroll-mt-28"></div>
 
-    <!-- ÇALIŞMALARIM FORMU -->
-    <div id="tab-calisma" class="space-y-3 hidden">
-      <input id="c_ad" placeholder="Proje Adı" class="w-full bg-card text-text rounded-lg px-4 py-3">
-      <input id="c_kisaaciklama" placeholder="Kısa Açıklama (1 cümle)" class="w-full bg-card text-text rounded-lg px-4 py-3">
-      <textarea id="c_aciklama" placeholder="Detaylı Açıklama" rows="3" class="w-full bg-card text-text rounded-lg px-4 py-3"></textarea>
-      <input id="c_link" placeholder="Proje Linki (https://...)" class="w-full bg-card text-text rounded-lg px-4 py-3">
-      <button onclick="calismaOlustur()" class="bg-highlight text-bg font-bold px-6 py-3 rounded-lg w-full">Projeyi Oluştur ve İndir</button>
-    </div>
-
-    <!-- ÇİZİMLER: ziyaretçi çizimlerini onayla (galeri) -->
-    <div id="tab-cizim" class="hidden">
-      <form id="cizimGiris" class="space-y-3 max-w-sm">
-        <p class="text-text text-sm">Ziyaretçilerin gönderdiği çizimleri onaylamak için yönetim şifreni gir.</p>
-        <input id="cizimSifre" type="password" autocomplete="current-password" placeholder="Yönetim şifresi" class="w-full bg-card text-text rounded-lg px-4 py-3">
-        <button id="cizimGirisBtn" type="submit" class="bg-highlight text-bg font-bold px-6 py-3 rounded-lg w-full">Giriş</button>
-        <p id="cizimGirisHata" class="text-danger text-sm font-semibold" role="alert"></p>
-      </form>
-
-      <div id="cizimPanel" class="hidden space-y-8">
-        <div class="flex items-center justify-between gap-3 flex-wrap">
-          <p id="cizimOzet" class="text-text text-sm"></p>
-          <div class="flex gap-2">
+      <!-- ÇİZİMLER: ziyaretçi çizimlerini onayla (galeri) -->
+      <div id="bolum-cizim" class="hidden scroll-mt-28">
+        <div id="cizimPanel" class="space-y-8">
+          <div class="flex items-center justify-between gap-3 flex-wrap">
+            <p id="cizimOzet" class="text-text text-sm"></p>
             <button id="cizimYenile" type="button" class="bg-card text-text px-4 py-2 rounded-lg font-semibold">Yenile</button>
-            <button id="cizimCikis" type="button" class="bg-card text-text px-4 py-2 rounded-lg font-semibold">Çıkış</button>
           </div>
+          <p id="cizimMesaj" class="text-sm font-semibold" role="status" aria-live="polite"></p>
+          <section>
+            <h2 class="text-heading text-xl font-bold mb-3">Onay bekleyenler</h2>
+            <div id="bekleyenListe" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+          </section>
+          <section>
+            <h2 class="text-heading text-xl font-bold mb-1">Galeride</h2>
+            <p class="text-text/70 text-xs mb-3">Yayınladığın çizim galeride 1-2 dakika içinde görünür.</p>
+            <div id="yayindaListe" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3"></div>
+          </section>
         </div>
-        <p id="cizimMesaj" class="text-sm font-semibold" role="status" aria-live="polite"></p>
-        <section>
-          <h2 class="text-heading text-xl font-bold mb-3">Onay bekleyenler</h2>
-          <div id="bekleyenListe" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
-        </section>
-        <section>
-          <h2 class="text-heading text-xl font-bold mb-1">Galeride</h2>
-          <p class="text-text/70 text-xs mb-3">Yayınladığın çizim galeride 1-2 dakika içinde görünür.</p>
-          <div id="yayindaListe" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3"></div>
-        </section>
       </div>
     </div>
-
-    <p id="adminMesaj" class="text-highlight font-semibold mt-4"></p>
   </section>
 </main>
+
+<div id="bildirim" class="hidden" role="status" aria-live="polite"></div>
 
 <footer class="bg-card mt-16">
   <div class="max-w-7xl mx-auto px-6 py-10 flex items-center justify-center">
@@ -223,8 +193,6 @@
 </footer>
 
 <script>
-
-  
   const menuAcBtn = document.getElementById('menuAcBtn');
   const menuKapatBtn = document.getElementById('menuKapatBtn');
   const mobilMenu = document.getElementById('mobilMenu');
@@ -238,100 +206,8 @@
     mobilMenu.classList.add('hidden');
     mobilMenu.classList.remove('flex');
   });
-
-  document.querySelectorAll('.tabBtn').forEach(btn => {
-    btn.addEventListener('click', () => {
-      document.querySelectorAll('.tabBtn').forEach(b => { b.classList.remove('bg-accent','text-white'); b.classList.add('bg-card','text-text'); });
-      btn.classList.remove('bg-card','text-text'); btn.classList.add('bg-accent','text-white');
-      ['faaliyet','blog','duyuru','calisma','cizim'].forEach(t => document.getElementById('tab-'+t).classList.add('hidden'));
-      document.getElementById('tab-'+btn.dataset.tab).classList.remove('hidden');
-    });
-  });
-
-  function indir(dosyaAdi, veri) {
-    const blob = new Blob([JSON.stringify(veri, null, 2)], { type: 'application/json' });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url; a.download = dosyaAdi;
-    a.click();
-    URL.revokeObjectURL(url);
-    document.getElementById('adminMesaj').textContent = `${dosyaAdi} indirildi. data/ klasörüne sürükleyip üzerine yaz.`;
-  }
-
-  function faaliyetOlustur() {
-    const klasor = document.getElementById('f_klasor').value.trim();
-    const fotoSayisi = parseInt(document.getElementById('f_fotosayisi').value) || 0;
-    const fotograflar = [];
-    for (let i = 1; i <= fotoSayisi; i++) {
-      fotograflar.push({ url: `images/faaliyetler/${klasor}/foto${i}.jpeg`, aciklama: "" });
-    }
-
-    const yeniKayit = {
-      id: document.getElementById('f_id').value.trim(),
-      tarih: document.getElementById('f_tarih').value,
-      saat: document.getElementById('f_saat').value,
-      rota: document.getElementById('f_rota').value,
-      bolge: document.getElementById('f_bolge').value,
-      zorluk: document.getElementById('f_zorluk').value,
-      ekip: document.getElementById('f_ekip').value.split(',').map(s => s.trim()).filter(Boolean),
-      havaDurumu: document.getElementById('f_hava').value,
-      ekipman: document.getElementById('f_ekipman').value.split(',').map(s => s.trim()).filter(Boolean),
-      kapak: `images/faaliyetler/${klasor}/kapak.jpeg`,
-      detaylar: document.getElementById('f_detaylar').value,
-      ani: document.getElementById('f_ani').value,
-      sonBasvuruTarihi: document.getElementById('f_sonbasvuru').value || "",
-      fotograflar: fotograflar
-    };
-
-    fetch('data/faaliyetler.json').then(r => r.json()).then(mevcut => {
-      mevcut.unshift(yeniKayit);
-      indir('faaliyetler.json', mevcut);
-    }).catch(() => indir('faaliyetler.json', [yeniKayit]));
-  }
-
-  function blogOlustur() {
-    const yeniKayit = {
-      id: document.getElementById('b_id').value.trim(),
-      tarih: document.getElementById('b_tarih').value,
-      kategori: document.getElementById('b_kategori').value,
-      baslik: document.getElementById('b_baslik').value,
-      ozet: document.getElementById('b_ozet').value,
-      kapak: document.getElementById('b_kapak').value,
-      icerik: document.getElementById('b_icerik').value
-    };
-
-    fetch('data/blog.json').then(r => r.json()).then(mevcut => {
-      mevcut.unshift(yeniKayit);
-      indir('blog.json', mevcut);
-    }).catch(() => indir('blog.json', [yeniKayit]));
-  }
-
-  function duyuruOlustur() {
-    const yeniKayit = {
-      tarih: document.getElementById('d_tarih').value,
-      baslik: document.getElementById('d_baslik').value,
-      metin: document.getElementById('d_metin').value
-    };
-
-    fetch('data/duyuru.json').then(r => r.json()).then(mevcut => {
-      mevcut.unshift(yeniKayit);
-      indir('duyuru.json', mevcut);
-    }).catch(() => indir('duyuru.json', [yeniKayit]));
-  }
-  function calismaOlustur() {
-    const yeniKayit = {
-      ad: document.getElementById('c_ad').value,
-      kisaAciklama: document.getElementById('c_kisaaciklama').value,
-      aciklama: document.getElementById('c_aciklama').value,
-      link: document.getElementById('c_link').value
-    };
-
-    fetch('data/calismalarim.json').then(r => r.json()).then(mevcut => {
-      mevcut.unshift(yeniKayit);
-      indir('calismalarim.json', mevcut);
-    }).catch(() => indir('calismalarim.json', [yeniKayit]));
-  }
 </script>
+<script type="module" src="admin/panel.js"></script>
 <script type="module" src="editor/yonetim.js"></script>
 
 </body>

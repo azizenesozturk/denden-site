@@ -1,5 +1,5 @@
 // admin.html "Çizimler" sekmesi: onay bekleyen çizimleri yayınla ya da sil,
-// galeridekileri kaldır. Şifre yalnızca bu sekme açıkken tarayıcıda tutulur.
+// galeridekileri kaldır. Giriş ve çıkış admin/panel.js'te; şifre o oturumda saklanır.
 import { cizimCanvas } from './galeri-ortak.js';
 
 (() => {
@@ -9,33 +9,30 @@ import { cizimCanvas } from './galeri-ortak.js';
   const ANAHTAR = 'dendenYonetimSifresi';
   const DAMA = "background-color:#fff;background-image:url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='2' height='2' shape-rendering='crispEdges'%3E%3Crect width='2' height='2' fill='%23ffffff'/%3E%3Crect width='1' height='1' fill='%23e3e7ee'/%3E%3Crect x='1' y='1' width='1' height='1' fill='%23e3e7ee'/%3E%3C/svg%3E\");background-size:6.25% 6.25%";
   const $ = (id) => document.getElementById(id);
-  const girisFormu = $('cizimGiris');
-  if (!girisFormu) return;
+  if (!$('cizimPanel')) return;
 
-  let sifre = '';
-  try {
-    sifre = sessionStorage.getItem(ANAHTAR) || '';
-  } catch (error) {
-    sifre = '';
-  }
+  let sonSifre = '';
   let veri = { bekleyenler: [], yayinda: [] };
-  let acildi = false;
+  let yuklendi = false;
+  let yukleniyor = false;
 
-  function sifreSakla(deger) {
-    sifre = deger;
+  function sifre() {
     try {
-      if (deger) sessionStorage.setItem(ANAHTAR, deger);
-      else sessionStorage.removeItem(ANAHTAR);
+      return sessionStorage.getItem(ANAHTAR) || sonSifre;
     } catch (error) {
-      // Depolama kapalıysa şifre yalnızca bu sayfada kalır.
+      return sonSifre;
     }
+  }
+
+  function oturumDustu() {
+    document.dispatchEvent(new CustomEvent('yonetim:oturum-dustu'));
   }
 
   async function istek(yontem, govde) {
     const yanit = await fetch(API, {
       method: yontem,
       headers: {
-        Authorization: 'Bearer ' + sifre,
+        Authorization: 'Bearer ' + sifre(),
         ...(govde ? { 'Content-Type': 'application/json' } : {})
       },
       body: govde ? JSON.stringify(govde) : undefined
@@ -59,18 +56,6 @@ import { cizimCanvas } from './galeri-ortak.js';
     el.textContent = metin || '';
     el.classList.toggle('text-danger', hataMi);
     el.classList.toggle('text-highlight', !hataMi);
-  }
-
-  function girisGoster(hataMetni) {
-    $('cizimPanel').classList.add('hidden');
-    girisFormu.classList.remove('hidden');
-    $('cizimGirisHata').textContent = hataMetni || '';
-  }
-
-  function panelGoster() {
-    girisFormu.classList.add('hidden');
-    $('cizimPanel').classList.remove('hidden');
-    $('cizimGirisHata').textContent = '';
   }
 
   function zamanYaz(iso) {
@@ -164,28 +149,29 @@ import { cizimCanvas } from './galeri-ortak.js';
   }
 
   async function yukle() {
+    if (yukleniyor) return;
+    yukleniyor = true;
     const yenile = $('cizimYenile');
     yenile.disabled = true;
+    if (!yuklendi) $('cizimOzet').textContent = 'Yükleniyor…';
     try {
       const sonuc = await istek('GET');
       veri = {
         bekleyenler: Array.isArray(sonuc.bekleyenler) ? sonuc.bekleyenler : [],
         yayinda: Array.isArray(sonuc.yayinda) ? sonuc.yayinda : []
       };
-      panelGoster();
+      yuklendi = true;
+      mesaj('');
       listeleriCiz();
-      return true;
     } catch (error) {
       if (error.durum === 401 || error.durum === 429) {
-        sifreSakla('');
-        girisGoster(error.message);
-      } else if (!$('cizimPanel').classList.contains('hidden')) {
-        mesaj(error.message, true);
-      } else {
-        girisGoster(error.message);
+        oturumDustu();
+        return;
       }
-      return false;
+      if (!yuklendi) $('cizimOzet').textContent = '';
+      mesaj(error.message, true);
     } finally {
+      yukleniyor = false;
       yenile.disabled = false;
     }
   }
@@ -215,53 +201,37 @@ import { cizimCanvas } from './galeri-ortak.js';
       btn.disabled = false;
       btn.textContent = eski;
       if (error.durum === 401) {
-        sifreSakla('');
-        girisGoster('Oturum düştü, şifreni tekrar gir.');
+        oturumDustu();
         return;
       }
       mesaj(error.message, true);
     }
   }
 
-  girisFormu.addEventListener('submit', async (event) => {
-    event.preventDefault();
-    const girilen = $('cizimSifre').value;
-    if (!girilen) {
-      $('cizimGirisHata').textContent = 'Şifreni yaz.';
-      return;
-    }
-    const btn = $('cizimGirisBtn');
-    btn.disabled = true;
-    btn.textContent = 'Kontrol ediliyor…';
-    sifreSakla(girilen);
-    const basarili = await yukle();
-    btn.disabled = false;
-    btn.textContent = 'Giriş';
-    if (basarili) {
-      $('cizimSifre').value = '';
-      mesaj('');
-    }
-  });
-
   $('cizimYenile').addEventListener('click', () => {
     mesaj('');
     yukle();
   });
 
-  $('cizimCikis').addEventListener('click', () => {
-    sifreSakla('');
+  // Panel bu sekmeyi açınca (ya da giriş yapılınca sekme zaten açıksa) liste ilk kez getirilir.
+  function oturumAcildi(event) {
+    if (event.detail && event.detail.sifre) sonSifre = event.detail.sifre;
+  }
+  document.addEventListener('yonetim:cizimler', (event) => {
+    oturumAcildi(event);
+    if (!yuklendi) yukle();
+  });
+  document.addEventListener('yonetim:giris', (event) => {
+    oturumAcildi(event);
+    if (!yuklendi && !$('bolum-cizim').classList.contains('hidden')) yukle();
+  });
+  document.addEventListener('yonetim:cikis', () => {
+    sonSifre = '';
+    yuklendi = false;
     veri = { bekleyenler: [], yayinda: [] };
-    girisGoster('');
+    $('bekleyenListe').innerHTML = '';
+    $('yayindaListe').innerHTML = '';
+    $('cizimOzet').textContent = '';
+    mesaj('');
   });
-
-  // Sekme ilk açıldığında kayıtlı şifre varsa listeyi getir.
-  const sekme = document.querySelector('.tabBtn[data-tab="cizim"]');
-  sekme.addEventListener('click', () => {
-    if (acildi) return;
-    acildi = true;
-    if (sifre) yukle();
-  });
-
-  // E-postadaki bağlantı (admin.html#cizimler) bu sekmeyi doğrudan açar.
-  if (window.location.hash === '#cizimler') sekme.click();
 })();

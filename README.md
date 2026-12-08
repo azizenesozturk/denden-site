@@ -26,6 +26,7 @@ Sunucuyla uğraşmamak için sadece HTML, CSS ve JavaScript ile (statik/sunucusu
 - Veri yönetimi için JSON dosyaları
 - Sunucusuz mimari — statik site olarak Vercel üzerinde barındırılıyor
 - Çiz sayfası için Vercel Functions (`api/`), çizimleri saklamak için Vercel Blob, isteğe bağlı e-posta bildirimi için [Resend](https://resend.com)
+- Yönetim paneli (`admin.html`): içerik telefondan eklenir, değişiklikler GitHub API ile depoya commit olarak yazılır
 
 ## Çiz sayfası ayarı
 
@@ -40,6 +41,19 @@ Değişken ekledikten sonra siteyi yeniden yayınla (Redeploy).
 Akış: ziyaretçi çizip gönderir → çizim onay bekleyenlere düşer → Çizimler sekmesinden **Yayınla** → Çiz sayfasındaki galeride görünür. Notlar galeride görünmez, yalnızca yönetim sekmesinde (ve e-postada) okunur.
 
 Editör dosyaları `editor/` klasöründe; oyundaki piksel editöründen uyarlandı.
+
+## Yönetim paneli
+
+`admin.html` (şifre: `YONETIM_SIFRESI`) ile Faaliyet, Blog, Duyuru ve Çalışmalarım kayıtları eklenir, düzenlenir, silinir; ziyaretçi çizimleri onaylanır. Fotoğraflar telefonda küçültülüp (uzun kenar 2000 px) yüklenir.
+
+Her kayıt `data/*.json` dosyasına ve `images/...` klasörüne **tek commit** olarak yazılır; Vercel bu commit'i görüp siteyi 1-2 dakikada günceller. Kod: `admin/` (panel) ve `api/icerik.js` (sunucu).
+
+Kurulum (bir kere):
+
+1. GitHub → [yeni fine-grained token](https://github.com/settings/personal-access-tokens/new): **Repository access → Only select repositories → denden-site**, **Permissions → Contents → Read and write**.
+2. Vercel → **Settings → Environment Variables**'a `GITHUB_TOKEN` olarak ekle, sonra **Redeploy**.
+
+Not: Panelden kayıt yaptıktan sonra bilgisayarda çalışmaya başlamadan önce `git pull` yap; yoksa `git push` reddedilir.
 
 ## İletişim
 
