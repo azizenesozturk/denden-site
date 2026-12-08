@@ -101,6 +101,10 @@
       }
     }
   </script>
+<style>
+  /* Açılış ekranı bu girişte oynamayacaksa (bkz. <body> başındaki script) hiç görünmesin */
+  .splash-yok #splashEkrani { display: none !important; }
+</style>
 <script>
   window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };
 </script>
@@ -108,9 +112,30 @@
 </head>
 <body class="bg-bg text-text">
 
+<script>
+  // AÇILIŞ EKRANI — OYNASIN MI? (splash çizilmeden önce karar verilir)
+  // Oynar: adres çubuğu, yer imi, dış bağlantı, yenileme; navigation bilgisi yoksa da.
+  // Oynamaz: sitenin başka bir sayfasından gelince ve geri/ileri tuşuyla dönünce.
+  (function () {
+    var oyna = true;
+    try {
+      var gezinme = performance.getEntriesByType('navigation')[0];
+      var tur = gezinme && gezinme.type;
+      if (tur === 'back_forward') {
+        oyna = false;
+      } else if (tur === 'navigate' && document.referrer) {
+        oyna = new URL(document.referrer).origin !== location.origin;
+      }
+    } catch (e) {
+      oyna = true;
+    }
+    if (!oyna) document.documentElement.classList.add('splash-yok');
+  })();
+</script>
+
 <!-- AÇILIŞ EKRANI (SPLASH) -->
 <div id="splashEkrani" class="fixed inset-0 z-[100] flex items-center justify-center" style="background-color: #1D2725;">
-  <video id="splashVideo" class="max-w-xs md:max-w-md" autoplay muted playsinline>
+  <video id="splashVideo" class="max-w-xs md:max-w-md" autoplay muted playsinline preload="auto">
   <source src="images/logo-intro.mp4" type="video/mp4">
 </video>
 </div>
@@ -460,46 +485,82 @@
 
 <script>
 
-  // AÇILIŞ EKRANI — SADECE İLK GİRİŞTE (SESSION BAŞINA BİR KERE)
+  // AÇILIŞ EKRANI — her girişte (oynayıp oynamayacağına <body> başındaki script karar verir)
   const splash = document.getElementById('splashEkrani');
   const splashVideo = document.getElementById('splashVideo');
+  let splashKaldirildi = false;
+  let baslamaZamanlayici = null;
+  let bitisZamanlayici = null;
 
-  if (sessionStorage.getItem('splashGosterildi')) {
-    // Daha önce gösterildiyse direkt gizle
-    splash.style.display = 'none';
+  // Tek sefer çalışır; 0.5 sn'de soluklaşarak kalkar.
+  function splashKaldir({ hemen = false } = {}) {
+    if (splashKaldirildi) return;
+    splashKaldirildi = true;
+    clearTimeout(baslamaZamanlayici);
+    clearTimeout(bitisZamanlayici);
+    splash.style.pointerEvents = 'none';
+    const bitir = () => {
+      splash.style.display = 'none';
+      splashVideo.pause();
+    };
+    if (hemen) return bitir();
+    splash.style.transition = 'opacity 0.5s';
+    splash.style.opacity = '0';
+    setTimeout(bitir, 500);
+  }
+
+  // Otomatik oynatma engellenirse (ör. iPhone Düşük Güç Modu) video yerine logo kısa süre görünür.
+  function logoGoster() {
+    if (splashKaldirildi) return;
+    clearTimeout(baslamaZamanlayici);
+    splashVideo.style.display = 'none';
+    const logo = document.createElement('img');
+    logo.src = 'images/logo.png';
+    logo.alt = 'DenDen';
+    logo.style.cssText = 'width: min(40vw, 200px); height: auto; opacity: 0; transition: opacity 0.6s ease;';
+    splash.appendChild(logo);
+    requestAnimationFrame(() => requestAnimationFrame(() => { logo.style.opacity = '1'; }));
+    setTimeout(() => splashKaldir(), 1200);
+  }
+
+  function oynamayaBasladi() {
+    clearTimeout(baslamaZamanlayici);
+    if (bitisZamanlayici || splashKaldirildi) return;
+    const sure = Number.isFinite(splashVideo.duration) && splashVideo.duration > 0 ? splashVideo.duration : 4;
+    bitisZamanlayici = setTimeout(() => splashKaldir(), (sure + 1) * 1000);
+  }
+
+  if (document.documentElement.classList.contains('splash-yok')) {
+    splashKaldir({ hemen: true });
   } else {
-    sessionStorage.setItem('splashGosterildi', 'true');
+    // 4 sn içinde oynamaya başlamazsa kalksın.
+    baslamaZamanlayici = setTimeout(() => splashKaldir(), 4000);
 
-    const splashKaldir = () => {
-      splash.style.transition = 'opacity 0.5s';
-      splash.style.opacity = '0';
-      setTimeout(() => { splash.style.display = 'none'; }, 500);
-    };
+    splashVideo.addEventListener('playing', oynamayaBasladi);
+    splashVideo.addEventListener('ended', () => splashKaldir());
+    splashVideo.addEventListener('error', () => splashKaldir());
+    splashVideo.querySelectorAll('source').forEach((kaynak) => kaynak.addEventListener('error', () => splashKaldir()));
+    splash.addEventListener('click', () => splashKaldir());
 
-    let splashKaldirildi = false;
-    const guvenliKaldir = () => {
-      if (splashKaldirildi) return;
-      splashKaldirildi = true;
+    if (splashVideo.error) {
       splashKaldir();
-    };
-
-    // Video oynatmayı garanti altına al
-    const oynatDene = () => {
-      const promise = splashVideo.play();
-      if (promise !== undefined) {
-        promise.catch(() => {
-          // Tarayıcı otomatik oynatmayı engellediyse, hemen splash'i kaldır
-          guvenliKaldir();
+    } else if (splashVideo.ended) {
+      splashKaldir();
+    } else {
+      if (!splashVideo.paused && splashVideo.currentTime > 0) oynamayaBasladi();
+      const oynatma = splashVideo.play();
+      if (oynatma && typeof oynatma.catch === 'function') {
+        oynatma.catch(() => {
+          if (!splashKaldirildi && splashVideo.paused) logoGoster();
         });
       }
-    };
-    oynatDene();
-
-    splashVideo.addEventListener('ended', guvenliKaldir);
-
-    // Video hiç oynamazsa/yüklenmezse yine de takılıp kalmasın diye yedek zamanlayıcı
-    setTimeout(guvenliKaldir, 5000);
+    }
   }
+
+  // Geri/ileri önbelleğinden dönülünce açılış ekranı görünmesin.
+  window.addEventListener('pageshow', (event) => {
+    if (event.persisted) splashKaldir({ hemen: true });
+  });
 
 // ANASAYFA — İSTATİSTİKLERİ HESAPLA VE GÖSTER
   Promise.all([
