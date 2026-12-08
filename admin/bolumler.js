@@ -99,7 +99,7 @@ export const BOLUMLER = [
       { anahtar: 'bolge', tur: 'metin', etiket: 'Bölge', yerTutucu: 'örn. Osmaniye/Merkez', yarim: true },
       { anahtar: 'etkinlik', tur: 'metin', etiket: 'Etkinlik', yarim: true, oneriler: ['Kamp', 'Yürüyüş', 'Yüzme', 'Mangal', 'Tırmanış'] },
       { anahtar: 'mesafeKm', tur: 'sayi', etiket: 'Mesafe (km)', yarim: true, bos: 0 },
-      { anahtar: 'zirveM', tur: 'sayi', etiket: 'Zirve yüksekliği (m)', yarim: true, bos: 0, ipucu: 'Rotada çıktığın en yüksek nokta. Bilmiyorsan boş bırak.' },
+      { anahtar: 'zirveM', tur: 'sayi', etiket: 'Zirve yüksekliği (m)', yarim: true, bos: 0, tamSayi: true, dogrula: (v) => (v < 0 || v > 9000 ? 'Zirve yüksekliği metre olarak 0–9000 arası olmalı.' : ''), ipucu: 'Metre olarak, örn. 2238' },
       { anahtar: 'havaDurumu', tur: 'metin', etiket: 'Hava durumu', yarim: true },
       { anahtar: 'etiketler', tur: 'etiketler', etiket: 'Etiket', secenekler: FAALIYET_ETIKETLERI, ekYerTutucu: 'Ek etiketler: dağcılık, tırmanış' },
       { anahtar: 'ekip', tur: 'liste', etiket: 'Ekip', yerTutucu: 'Ben, Yasemin, Hamza', ipucu: 'Virgülle ayır.' },

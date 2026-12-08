@@ -481,15 +481,28 @@ const ALAN_TURLERI = {
     return basitAlan(alan, alanKutusu(alan, id, girdi, oneriler), girdi, () => girdi.value.trim());
   },
 
+  // tamSayi: Türkçe yazım — nokta ve boşluk binlik ayırıcı, virgül ondalık; sonuç tam sayıya yuvarlanır.
   sayi(d, alan, id, deger) {
-    const girdi = h('input', { id, type: 'text', inputmode: 'decimal', class: SINIF.girdi, value: deger === undefined || deger === null ? '' : String(deger) });
+    let gosterim = deger === undefined || deger === null ? '' : String(deger);
+    if (alan.tamSayi && typeof deger === 'number' && Number.isFinite(deger)) {
+      gosterim = deger.toLocaleString('tr-TR', { maximumFractionDigits: 0 });
+    }
+    const girdi = h('input', { id, type: 'text', inputmode: 'decimal',class: SINIF.girdi, value: gosterim });
     const oku = () => {
-      const metin = girdi.value.trim().replace(',', '.');
+      let metin = girdi.value.trim();
       if (!metin) return alan.bos ?? '';
-      return Number(metin);
+      if (alan.tamSayi) {
+        metin = metin.replace(/[.\s]/g, '').replace(',', '.');
+        return metin ? Math.round(Number(metin)) : NaN;
+      }
+      return Number(metin.replace(',', '.'));
     };
     return basitAlan(alan, alanKutusu(alan, id, girdi), girdi, oku, {
-      dogrula: () => (Number.isNaN(oku()) ? `"${alan.etiket}" bir sayı olmalı.` : '')
+      dogrula: () => {
+        const v = oku();
+        if (Number.isNaN(v)) return `"${alan.etiket}" bir sayı olmalı.`;
+        return alan.dogrula ? alan.dogrula(v) || '' : '';
+      }
     });
   },
 
