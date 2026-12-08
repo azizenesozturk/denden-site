@@ -4,7 +4,8 @@
 //
 // Vercel > Settings > Environment Variables:
 //   ISTATISTIK_TOKEN      Vercel erişim anahtarı (Account Settings > Tokens)
-//   ISTATISTIK_PROJE_ID   prj_ ile başlayan proje kimliği
+//   ISTATISTIK_PROJE_ID   isteğe bağlı: prj_ ile başlayan proje kimliği; yoksa Vercel'in verdiği
+//                         VERCEL_PROJECT_ID (bu sitenin kendi projesi) kullanılır
 //   ISTATISTIK_EKIP       ekip kısa adı (API'ye slug olarak gider)
 //
 // Belge: https://vercel.com/docs/analytics/web-analytics-api
@@ -43,7 +44,7 @@ function sayi(deger) {
 async function sorgu(yol, parametreler) {
   const adres = new URL(API + '/' + yol);
   const tum = {
-    projectId: process.env.ISTATISTIK_PROJE_ID,
+    projectId: process.env.ISTATISTIK_PROJE_ID || process.env.VERCEL_PROJECT_ID,
     slug: process.env.ISTATISTIK_EKIP,
     ...parametreler
   };
@@ -99,9 +100,12 @@ async function istatistik(istek) {
   const yetkiYok = yetkiHatasi(istek);
   if (yetkiYok) return yetkiYok;
 
-  const { ISTATISTIK_TOKEN, ISTATISTIK_PROJE_ID, ISTATISTIK_EKIP } = process.env;
-  if (!ISTATISTIK_TOKEN || !ISTATISTIK_PROJE_ID || !ISTATISTIK_EKIP) {
-    return hata(500, "İstatistik ayarı eksik. Vercel'de ISTATISTIK_TOKEN, ISTATISTIK_PROJE_ID ve ISTATISTIK_EKIP ekle.");
+  const eksikler = [];
+  if (!process.env.ISTATISTIK_TOKEN) eksikler.push('ISTATISTIK_TOKEN');
+  if (!process.env.ISTATISTIK_PROJE_ID && !process.env.VERCEL_PROJECT_ID) eksikler.push('ISTATISTIK_PROJE_ID');
+  if (!process.env.ISTATISTIK_EKIP) eksikler.push('ISTATISTIK_EKIP');
+  if (eksikler.length) {
+    return hata(500, 'İstatistik ayarı eksik: ' + eksikler.join(', ') + ". Vercel'de ekleyip yeniden yayınla.");
   }
 
   const bugun = bugunTurkiye();
