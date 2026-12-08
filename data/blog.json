@@ -1,5 +1,15 @@
 [
-
-
-  
+  {
+    "id": "bok",
+    "tarih": "2026-12-08",
+    "saat": "22:51",
+    "kategori": "Böcek",
+    "baslik": "bok",
+    "ozet": "lahmacun",
+    "kapak": "images/blog/bok/kapak.jpeg",
+    "icerik": "Bir dağcılık kulübü için web sitesi yapmak istiyordum. Ama onlara hazırlamadan önce kendimi denemek istedim. Bu fikirle yola çıkıp önce kendime bir site yaptım: DenDen.\n\n## Neden bu kadar sade?\n\nSunucuyla uğraşmamak için siteyi sadece HTML, CSS ve JavaScript ile yazdım. Faaliyetler, blog yazıları ve duyurular küçük JSON dosyalarında duruyor; sayfa açılınca bunları okuyup kendini dolduruyor. Bu yolun güzel yanları:\n\n- Barındırması ücretsiz ve hızlı.\n- Çökecek bir sunucu yok.\n- Her değişiklik GitHub'da kayıtlı, istersem geri alabiliyorum.\n\nİlk başta siteyi GitHub Pages'te yayınladım ama adreste GitHub kullanıcı adım yazıyordu. Sonra Vercel'e taşıdım ve **denden.vercel.app** adresini aldım.\n\n## Elle doldurmak yorucuydu\n\nHer yeni faaliyet için bilgisayarı açıp JSON dosyasını düzenlemem, fotoğrafları klasörlere tek tek koymam gerekiyordu. Kamptan dönünce telefondan hemen yazmak istiyordum. O yüzden kendime küçük bir yönetim paneli yaptım. Artık faaliyetleri, fotoğrafları ve bu yazıyı telefondan ekleyebiliyorum.\n\n## Çiz sayfası\n\nHenüz yayınlamadığım oyunum Pixel Duel için bir piksel editörü yazmıştım. Onu siteye taşıdım: ziyaretçiler 32×32'lik bir tuvale bir şey çizip bana gönderebiliyor, beğendiklerimi galeride yayınlıyorum. Sen de bir şey çizmek istersen [Çiz sayfasına](ciz.html) uğra.\n\n## Sırada ne var?\n\nKulüp sitesini de aynı altyapıyla kurmayı planlıyorum. O zamana kadar burada rotalarımı, gördüğüm böcekleri ve üzerine düşündüklerimi yazmaya devam edeceğim.",
+    "etiketler": [
+      "böcek"
+    ]
+  }
 ]
