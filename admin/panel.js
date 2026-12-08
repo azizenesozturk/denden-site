@@ -8,7 +8,7 @@ import { fotoHazirla, base64Yap } from './foto.js';
 const API = '/api/icerik';
 const OTURUM = 'dendenYonetimSifresi';
 const SEKME = 'dendenYonetimSekme';
-const SEKMELER = [...BOLUMLER.map((b) => b.anahtar), 'cizim'];
+const SEKMELER = [...BOLUMLER.map((b) => b.anahtar), 'cizim', 'istatistik'];
 const ID_KALIBI = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 const ES_ZAMANLI_YUKLEME = 2;
 const MARKED = 'https://cdn.jsdelivr.net/npm/marked/marked.min.js';
@@ -297,6 +297,7 @@ function sekmeAc(sekme, { zorla = false } = {}) {
   });
   SEKMELER.forEach((ad) => $('bolum-' + ad).classList.toggle('hidden', ad !== sekme));
   if (sekme === 'cizim') document.dispatchEvent(new CustomEvent('yonetim:cizimler', { detail: { sifre: durum.sifre } }));
+  if (sekme === 'istatistik') document.dispatchEvent(new CustomEvent('yonetim:istatistik', { detail: { sifre: durum.sifre } }));
 }
 
 // ---------------------------------------------------------------- liste
