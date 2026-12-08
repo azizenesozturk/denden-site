@@ -167,27 +167,7 @@
 
     <!-- HAKKIMDA METNİ -->
     <div class="text-text leading-relaxed space-y-3">
-      <p>Eski soyadım DenDen'di. Yıllarca Aziz Enes DenDen'dim. Sonra bir gün Aziz Enes Öztürk oldum, üstelik bunu hastanede öğrendim. Kaç yıldır taşıdığın bir soyadı hiç benim olmamış gibi gitti. O zamanlar her şey garipti o yüzden DenDen.</p>
-
-      <p id="hakkindaDevam" class="hidden sm:block">Siteyi ilk kurma amacım, benimle birlikte garip yerlere gelip kamp yapmak isteyecek, yollara düşmeyi göze alacak insanları bulmaktı. Zamanla içine başka şeyler de ekledim, daha da kişiselleştirdim ama temel amacı hâlâ bu. Keşfetmeyi seven biriysen, siteye göz atıp <a href="iletisim.html" class="text-accent underline hover:opacity-80 transition-opacity">iletişim kısmından</a> bana ulaşabilirsin.</p>
-
-      <button id="devamiOkuBtn" onclick="devamiOku()" class="sm:hidden text-sm text-heading hover:text-accent transition-colors">
-        <span id="devamiOkuBtnText">Devamını Oku</span>
-      </button>
-    </div>
-    <!-- OKUL / BÖLÜM + ÇÖP İKONU -->
-    <div id="okulBolum" class="hidden sm:flex sm:flex-row sm:flex-wrap sm:items-center gap-2 sm:gap-x-6 mt-5 pt-5 border-t border-highlight/20">
-      <div class="flex items-center gap-2 text-sm">
-        <svg class="w-4 h-4 text-heading shrink-0" xmlns="http://www.w3.org/2000/svg" fill="currentColor" viewBox="0 0 24 24"><path d="M11 18v2h2v-2h-2Zm-8 2H1V10h2v10Zm20 0h-2V10h2v10ZM7 19H5v-2h2v2Zm12 0h-2v-2h2v2ZM7 15H5v-2h2v2Zm12 0h-2v-2h2v2Zm-6-1h-2v-2h2v2Zm-2-2H9v-2h2v2Zm4 0h-2v-2h2v2Zm-8-2H3V8h4v2Zm6 0h-2V8h2v2Zm8 0h-4V8h4v2ZM9 8H7V6h2v2Zm8 0h-2V6h2v2Zm-6-2H9V4h2v2Zm4 0h-2V4h2v2Zm-2-2h-2V2h2v2Zm2 16h6v2H3v-2h6v-4h6v4Z"/></svg>
-        <span>Osmaniye Korkut Ata Üniversitesi</span>
-      </div>
-
-      <div class="flex items-center gap-2 text-sm">
-        <svg class="w-4 h-4 text-heading shrink-0" xmlns="http://www.w3.org/2000/svg" fill="currentColor" viewBox="0 0 24 24"><path d="M5 21H3V4h2v17Zm4 0H7V8h2v13Zm4 0h-2V6h2v15Zm8 0h-2v-5h2v5Zm-2-5h-2v-5h2v5Zm-2-5h-2V6h2v5Z"/></svg>
-        <span>Yönetim Bilişim Sistemleri</span>
-      </div>
-
-      
+      <p>Ben Aziz. Bu siteyi benimle garip yerlere gidip kamp yapmayı, yollara düşmeyi göze alacak insanları bulmak için kurdum. Zamanla içine başka şeyler de ekledim ama amacı hâlâ bu. Keşfetmeyi seviyorsan <a href="iletisim.html" class="text-accent underline hover:opacity-80 transition-opacity">iletişim kısmından</a> bana yaz.</p>
     </div>
 
         <!-- MÜZİK -->
@@ -505,19 +485,6 @@
     mobilMenu.classList.add('hidden');
     mobilMenu.classList.remove('flex');
   });
-
-  function devamiOku() {
-    const devam = document.getElementById('hakkindaDevam');
-    const okul = document.getElementById('okulBolum');
-    const btnText = document.getElementById('devamiOkuBtnText');
-    const acik = !devam.classList.contains('hidden');
-
-    devam.classList.toggle('hidden', acik);
-    okul.classList.toggle('hidden', acik);
-    okul.classList.toggle('flex', !acik);
-
-    btnText.textContent = acik ? 'Devamını Oku' : 'Daha Az Göster';
-  }
 
   function muzikDahaFazla(btn) {
     const extras = document.querySelectorAll('.muzik-extra');
