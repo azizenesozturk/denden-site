@@ -8,6 +8,7 @@
 
   <!-- Tailwind CDN -->
   <script src="https://cdn.tailwindcss.com"></script>
+  <script src="ortak.js"></script>
   <script>
     tailwind.config = {
       theme: {
@@ -236,7 +237,7 @@
             <svg class="text-highlight shrink-0 mt-1 w-4 h-4 sm:w-[22px] sm:h-[22px]" viewBox="0 0 24 24" fill="currentColor"><path d="M19 22H5v-2h14v2ZM5 8h14V6h2v14h-2V10H5v10H3V6h2v2Zm4 10H7v-2h2v2Zm4 0h-2v-2h2v2Zm-4-4H7v-2h2v2Zm4 0h-2v-2h2v2Zm4 0h-2v-2h2v2ZM9 4h6V2h2v2h2v2H5V4h2V2h2v2Z"/></svg>
             <div class="min-w-0">
               <p class="text-heading text-xs sm:text-sm font-semibold truncate">Tarih</p>
-              <p class="text-text text-xs sm:text-sm break-words">${f.tarih}</p>
+              <p class="text-text text-xs sm:text-sm break-words">${tarihYaz(f.tarih)}</p>
             </div>
           </div>
 

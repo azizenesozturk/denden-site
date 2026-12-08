@@ -7,7 +7,7 @@ import { cizimCanvas } from './galeri-ortak.js';
 
   const API = '/api/yonetim';
   const ANAHTAR = 'dendenYonetimSifresi';
-  const DAMA = "background-color:#fff;background-image:url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='2' height='2' shape-rendering='crispEdges'%3E%3Crect width='2' height='2' fill='%23ffffff'/%3E%3Crect width='1' height='1' fill='%23e3e7ee'/%3E%3Crect x='1' y='1' width='1' height='1' fill='%23e3e7ee'/%3E%3C/svg%3E\");background-size:6.25% 6.25%";
+  const DAMA = "background-color:#E9E1CF";
   const $ = (id) => document.getElementById(id);
   if (!$('cizimPanel')) return;
 

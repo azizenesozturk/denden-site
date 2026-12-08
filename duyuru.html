@@ -8,6 +8,7 @@
 
   <!-- Tailwind CDN -->
   <script src="https://cdn.tailwindcss.com"></script>
+  <script src="ortak.js"></script>
   <script>
     tailwind.config = {
       theme: {
@@ -165,21 +166,25 @@
 
       const container = document.getElementById('duyuruIcerik');
 
+      const simdi = new Date();
+      const bugun = `${simdi.getFullYear()}-${String(simdi.getMonth() + 1).padStart(2, '0')}-${String(simdi.getDate()).padStart(2, '0')}`;
+      const guncelMi = String(guncel.tarih || '').slice(0, 10) >= bugun;
+
       let html = `
-  <div class="bg-card border-2 border-highlight rounded-xl p-6 mb-10">
+  <div class="bg-card border border-highlight/40 rounded-xl p-6 mb-10">
     <div class="flex items-start justify-between gap-3 mb-1">
       <h2 class="text-heading text-2xl font-bold">${guncel.baslik}</h2>
-      <span class="bg-accent text-bg text-xs font-semibold px-3 py-1 rounded-full shrink-0">GÜNCEL</span>
+      ${guncelMi ? '<span class="bg-accent text-bg text-xs font-semibold px-3 py-1 rounded-full shrink-0">GÜNCEL</span>' : ''}
     </div>
     <p class="text-text mb-2">${guncel.metin}</p>
-    <div class="flex flex-wrap items-center gap-3 text-highlight text-sm">
+    <div class="flex flex-wrap items-center gap-3 text-text text-sm">
       <span class="flex items-center gap-1">
-        <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M19 22H5v-2h14v2ZM5 8h14V6h2v14h-2V10H5v10H3V6h2v2Zm4 10H7v-2h2v2Zm4 0h-2v-2h2v2Zm-4-4H7v-2h2v2Zm4 0h-2v-2h2v2Zm4 0h-2v-2h2v2ZM9 4h6V2h2v2h2v2H5V4h2V2h2v2Z"/></svg>
-        ${guncel.tarih}
+        <svg class="text-highlight" width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M19 22H5v-2h14v2ZM5 8h14V6h2v14h-2V10H5v10H3V6h2v2Zm4 10H7v-2h2v2Zm4 0h-2v-2h2v2Zm-4-4H7v-2h2v2Zm4 0h-2v-2h2v2Zm4 0h-2v-2h2v2ZM9 4h6V2h2v2h2v2H5V4h2V2h2v2Z"/></svg>
+        ${tarihYaz(guncel.tarih)}
       </span>
       ${guncel.saat ? `
       <span class="flex items-center gap-1">
-        <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M18 22H6v-2h12v2ZM6 20H4v-2h2v2Zm14 0h-2v-2h2v2ZM4 18H2V6h2v12Zm18 0h-2V6h2v12Zm-5-1h-2v-2h2v2Zm-2-2h-2v-2h2v2Zm-2-2h-2V6h2v7ZM6 6H4V4h2v2Zm14 0h-2V4h2v2Zm-2-2H6V2h12v2Z"/></svg>
+        <svg class="text-highlight" width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M18 22H6v-2h12v2ZM6 20H4v-2h2v2Zm14 0h-2v-2h2v2ZM4 18H2V6h2v12Zm18 0h-2V6h2v12Zm-5-1h-2v-2h2v2Zm-2-2h-2v-2h2v2Zm-2-2h-2V6h2v7ZM6 6H4V4h2v2Zm14 0h-2V4h2v2Zm-2-2H6V2h12v2Z"/></svg>
         ${guncel.saat}
       </span>
       ` : ''}
@@ -195,14 +200,14 @@ if (eskiler.length > 0) {
       <div class="bg-card/50 rounded-lg p-4">
         <h4 class="text-heading font-semibold mb-1">${d.baslik}</h4>
         <p class="text-text text-sm mb-2">${d.metin}</p>
-        <div class="flex flex-wrap items-center gap-3 text-highlight text-xs">
+        <div class="flex flex-wrap items-center gap-3 text-text text-xs">
           <span class="flex items-center gap-1">
-            <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><path d="M19 22H5v-2h14v2ZM5 8h14V6h2v14h-2V10H5v10H3V6h2v2Zm4 10H7v-2h2v2Zm4 0h-2v-2h2v2Zm-4-4H7v-2h2v2Zm4 0h-2v-2h2v2Zm4 0h-2v-2h2v2ZM9 4h6V2h2v2h2v2H5V4h2V2h2v2Z"/></svg>
-            ${d.tarih}
+            <svg class="text-highlight" width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><path d="M19 22H5v-2h14v2ZM5 8h14V6h2v14h-2V10H5v10H3V6h2v2Zm4 10H7v-2h2v2Zm4 0h-2v-2h2v2Zm-4-4H7v-2h2v2Zm4 0h-2v-2h2v2Zm4 0h-2v-2h2v2ZM9 4h6V2h2v2h2v2H5V4h2V2h2v2Z"/></svg>
+            ${tarihYaz(d.tarih)}
           </span>
           ${d.saat ? `
           <span class="flex items-center gap-1">
-            <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><path d="M18 22H6v-2h12v2ZM6 20H4v-2h2v2Zm14 0h-2v-2h2v2ZM4 18H2V6h2v12Zm18 0h-2V6h2v12Zm-5-1h-2v-2h2v2Zm-2-2h-2v-2h2v2Zm-2-2h-2V6h2v7ZM6 6H4V4h2v2Zm14 0h-2V4h2v2Zm-2-2H6V2h12v2Z"/></svg>
+            <svg class="text-highlight" width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><path d="M18 22H6v-2h12v2ZM6 20H4v-2h2v2Zm14 0h-2v-2h2v2ZM4 18H2V6h2v12Zm18 0h-2V6h2v12Zm-5-1h-2v-2h2v2Zm-2-2h-2v-2h2v2Zm-2-2h-2V6h2v7ZM6 6H4V4h2v2Zm14 0h-2V4h2v2Zm-2-2H6V2h12v2Z"/></svg>
             ${d.saat}
           </span>
           ` : ''}

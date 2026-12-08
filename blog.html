@@ -8,6 +8,7 @@
 
   <!-- Tailwind CDN -->
   <script src="https://cdn.tailwindcss.com"></script>
+  <script src="ortak.js"></script>
   <script>
     tailwind.config = {
       theme: {
@@ -255,11 +256,11 @@ kart.innerHTML = `
     ${kategoriEtiket}
   </span>
 </div>
-    <p class="text-highlight text-[10px] sm:text-xs flex items-center gap-1 mb-2">
-      <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M19 22H5v-2h14v2ZM5 8h14V6h2v14h-2V10H5v10H3V6h2v2Zm4 10H7v-2h2v2Zm4 0h-2v-2h2v2Zm-4-4H7v-2h2v2Zm4 0h-2v-2h2v2Zm4 0h-2v-2h2v2ZM9 4h6V2h2v2h2v2H5V4h2V2h2v2Z"/></svg>
-      ${item.tarih}
+    <p class="text-text text-[10px] sm:text-xs flex items-center gap-1 mb-2">
+      <svg class="text-highlight" width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M19 22H5v-2h14v2ZM5 8h14V6h2v14h-2V10H5v10H3V6h2v2Zm4 10H7v-2h2v2Zm4 0h-2v-2h2v2Zm-4-4H7v-2h2v2Zm4 0h-2v-2h2v2Zm4 0h-2v-2h2v2ZM9 4h6V2h2v2h2v2H5V4h2V2h2v2Z"/></svg>
+      ${tarihYaz(item.tarih)}
       ${item.saat ? `
-      <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" class="ml-1"><path d="M18 22H6v-2h12v2ZM6 20H4v-2h2v2Zm14 0h-2v-2h2v2ZM4 18H2V6h2v12Zm18 0h-2V6h2v12Zm-5-1h-2v-2h2v2Zm-2-2h-2v-2h2v2Zm-2-2h-2V6h2v7ZM6 6H4V4h2v2Zm14 0h-2V4h2v2Zm-2-2H6V2h12v2Z"/></svg>
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" class="ml-1 text-highlight"><path d="M18 22H6v-2h12v2ZM6 20H4v-2h2v2Zm14 0h-2v-2h2v2ZM4 18H2V6h2v12Zm18 0h-2V6h2v12Zm-5-1h-2v-2h2v2Zm-2-2h-2v-2h2v2Zm-2-2h-2V6h2v7ZM6 6H4V4h2v2Zm14 0h-2V4h2v2Zm-2-2H6V2h12v2Z"/></svg>
       ${item.saat}` : ''}
     </p>
     <p class="text-text text-[11px] sm:text-sm mb-2 sm:mb-3 line-clamp-2 sm:line-clamp-none">${item.ozet}</p>

@@ -8,6 +8,7 @@
 
   <!-- Tailwind CDN -->
   <script src="https://cdn.tailwindcss.com"></script>
+  <script src="ortak.js"></script>
   <script>
     // ANASAYFA — SON FAALİYETİ ÇEK VE GÖSTER
   fetch('data/faaliyetler.json')
@@ -43,18 +44,18 @@
   <h3 class="text-heading text-xl font-bold">${f.rota}</h3>
   ${etiketMeta ? `<span style="background-color:${etiketMeta.renk};color:${etiketMeta.textRenk}" class="text-xs font-semibold px-3 py-1 rounded-full shrink-0 flex items-center gap-1 -mt-2">${etiketMeta.icon}${etiketMeta.ad}</span>` : ''}
 </div>
-            <div class="flex flex-wrap items-center gap-x-3 gap-y-1 text-highlight text-xs sm:text-sm mb-1">
+            <div class="flex flex-wrap items-center gap-x-3 gap-y-1 text-text text-xs sm:text-sm mb-1">
   <span class="flex items-center gap-1">
-    <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M13 23h-2v-2h2v2Zm-2-2H9v-2h2v2Zm4 0h-2v-2h2v2Zm-6-2H7v-2h2v2Zm8 0h-2v-2h2v2ZM7 17H5v-3h2v3Zm12 0h-2v-3h2v3ZM5 14H3V6h2v8Zm9 0h-4v-2h4v2Zm7 0h-2V6h2v8Zm-11-2H8V8h2v4Zm6 0h-2V8h2v4Zm-2-4h-4V6h4v2ZM7 6H5V4h2v2Zm12 0h-2V4h2v2Zm-2-2H7V2h10v2Z"/></svg>
+    <svg class="text-highlight" width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M13 23h-2v-2h2v2Zm-2-2H9v-2h2v2Zm4 0h-2v-2h2v2Zm-6-2H7v-2h2v2Zm8 0h-2v-2h2v2ZM7 17H5v-3h2v3Zm12 0h-2v-3h2v3ZM5 14H3V6h2v8Zm9 0h-4v-2h4v2Zm7 0h-2V6h2v8Zm-11-2H8V8h2v4Zm6 0h-2V8h2v4Zm-2-4h-4V6h4v2ZM7 6H5V4h2v2Zm12 0h-2V4h2v2Zm-2-2H7V2h10v2Z"/></svg>
     ${f.bolge}
   </span>
   <span class="flex items-center gap-1">
-    <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M19 22H5v-2h14v2ZM5 8h14V6h2v14h-2V10H5v10H3V6h2v2Zm4 10H7v-2h2v2Zm4 0h-2v-2h2v2Zm-4-4H7v-2h2v2Zm4 0h-2v-2h2v2Zm4 0h-2v-2h2v2ZM9 4h6V2h2v2h2v2H5V4h2V2h2v2Z"/></svg>
-    ${f.tarih}
+    <svg class="text-highlight" width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M19 22H5v-2h14v2ZM5 8h14V6h2v14h-2V10H5v10H3V6h2v2Zm4 10H7v-2h2v2Zm4 0h-2v-2h2v2Zm-4-4H7v-2h2v2Zm4 0h-2v-2h2v2Zm4 0h-2v-2h2v2ZM9 4h6V2h2v2h2v2H5V4h2V2h2v2Z"/></svg>
+    ${tarihYaz(f.tarih)}
   </span>
   ${f.saat ? `
   <span class="flex items-center gap-1">
-    <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M18 22H6v-2h12v2ZM6 20H4v-2h2v2Zm14 0h-2v-2h2v2ZM4 18H2V6h2v12Zm18 0h-2V6h2v12Zm-5-1h-2v-2h2v2Zm-2-2h-2v-2h2v2Zm-2-2h-2V6h2v7ZM6 6H4V4h2v2Zm14 0h-2V4h2v2Zm-2-2H6V2h12v2Z"/></svg>
+    <svg class="text-highlight" width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M18 22H6v-2h12v2ZM6 20H4v-2h2v2Zm14 0h-2v-2h2v2ZM4 18H2V6h2v12Zm18 0h-2V6h2v12Zm-5-1h-2v-2h2v2Zm-2-2h-2v-2h2v2Zm-2-2h-2V6h2v7ZM6 6H4V4h2v2Zm14 0h-2V4h2v2Zm-2-2H6V2h12v2Z"/></svg>
     ${f.saat}
   </span>
   ` : ''}
@@ -192,7 +193,7 @@
     <!-- Metin (overlay yok, gölgeyle okunur) -->
     <div class="absolute inset-0 flex items-start justify-start pointer-events-none">
       <div class="text-left px-4 py-4 md:px-16 md:py-12 max-w-[75%] md:max-w-xl">
-        <h1 class="text-2xl md:text-5xl font-bold mb-1 md:mb-3" style="color: #7BA7AF; text-shadow: 0 2px 10px rgba(0,0,0,0.8), 0 1px 3px rgba(0,0,0,0.9);">
+        <h1 class="text-2xl md:text-5xl font-bold mb-1 md:mb-3" style="color: #F3E9D2; text-shadow: 0 2px 10px rgba(0,0,0,0.8), 0 1px 3px rgba(0,0,0,0.9);">
           Hoş geldin ;)
         </h1>
         <p class="text-sm md:text-lg" style="color: #D2B17F; text-shadow: 0 2px 8px rgba(0,0,0,0.8), 0 1px 3px rgba(0,0,0,0.9);">
@@ -299,7 +300,7 @@
   <!-- DUYURU -->
 <section class="max-w-6xl mx-auto px-3 md:px-6 py-8">
   <h2 class="text-heading text-2xl font-bold mb-4">Duyuru</h2>
-  <div id="anasayfaDuyuruBlok" class="bg-card border-2 border-highlight rounded-xl p-6">
+  <div id="anasayfaDuyuruBlok" class="bg-card border border-highlight/40 rounded-xl p-6">
     <p class="text-text">Yükleniyor...</p>
   </div>
 </section>
@@ -330,7 +331,7 @@
   <section class="max-w-6xl mx-auto px-6 py-8">
     <h2 class="text-heading text-2xl font-bold mb-6">Çalışmalarım</h2>
 
-        <div id="sonCalismalar" class="grid grid-cols-3 gap-2 md:gap-6"></div>
+        <div id="sonCalismalar" class="grid grid-cols-2 md:grid-cols-4 gap-3 md:gap-6"></div>
 
     <div class="text-center mt-6">
       <a href="calismalarim.html" class="inline-block bg-accent text-bg font-semibold px-5 py-2 rounded-lg hover:opacity-90 transition text-sm">
@@ -358,7 +359,6 @@
     import { cizimCanvas, tarihYaz } from './editor/galeri-ortak.js';
 
     const kutu = document.getElementById('sonCizimler');
-    const DAMA = "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='2' height='2' shape-rendering='crispEdges'%3E%3Crect width='2' height='2' fill='%23ffffff'/%3E%3Crect width='1' height='1' fill='%23e3e7ee'/%3E%3Crect x='1' y='1' width='1' height='1' fill='%23e3e7ee'/%3E%3C/svg%3E\")";
 
     function mesaj(metin) {
       const p = document.createElement('p');
@@ -377,9 +377,7 @@
 
       const resim = document.createElement('div');
       resim.className = 'aspect-square rounded-lg overflow-hidden';
-      resim.style.backgroundColor = '#ffffff';
-      resim.style.backgroundImage = DAMA;
-      resim.style.backgroundSize = 'calc(100% / 16) calc(100% / 16)';
+      resim.style.backgroundColor = '#E9E1CF';
       const canvas = cizimCanvas(cizim, 'block w-full h-full');
       canvas.style.imageRendering = 'pixelated';
       resim.appendChild(canvas);
@@ -516,6 +514,10 @@ document.getElementById('istatistikCalisma').textContent = calismalar.length;
         return;
       }
 
+      const simdi = new Date();
+      const bugun = `${simdi.getFullYear()}-${String(simdi.getMonth() + 1).padStart(2, '0')}-${String(simdi.getDate()).padStart(2, '0')}`;
+      const guncelMi = String(guncel.tarih || '').slice(0, 10) >= bugun;
+
       container.innerHTML = `
   <a href="duyuru.html" class="block hover:opacity-90 transition">
     <div class="flex items-start justify-between gap-3 mb-1">
@@ -523,17 +525,17 @@ document.getElementById('istatistikCalisma').textContent = calismalar.length;
         <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" class="shrink-0 text-highlight"><path d="M8 16v4h2v-4H8Zm14 4h-4v-2h2V4h-2V2h4v18Zm-4-2h-2v-2h2v2ZM4 14h4V8H4v6Zm14-8h-2V4h2v2Zm-6 16H6v-6H2V6h14v2h-6v6h6v2h-4v6Z"/></svg>
         ${guncel.baslik}
       </h3>
-      <span class="bg-accent text-bg text-xs font-semibold px-3 py-1 rounded-full shrink-0">GÜNCEL</span>
+      ${guncelMi ? '<span class="bg-accent text-bg text-xs font-semibold px-3 py-1 rounded-full shrink-0">GÜNCEL</span>' : ''}
     </div>
     <p class="text-text text-sm mb-2">${guncel.metin}</p>
-    <div class="flex flex-wrap items-center gap-3 text-highlight text-sm">
+    <div class="flex flex-wrap items-center gap-3 text-text text-sm">
   <span class="flex items-center gap-1">
-    <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M19 22H5v-2h14v2ZM5 8h14V6h2v14h-2V10H5v10H3V6h2v2Zm4 10H7v-2h2v2Zm4 0h-2v-2h2v2Zm-4-4H7v-2h2v2Zm4 0h-2v-2h2v2Zm4 0h-2v-2h2v2ZM9 4h6V2h2v2h2v2H5V4h2V2h2v2Z"/></svg>
-    ${guncel.tarih}
+    <svg class="text-highlight" width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M19 22H5v-2h14v2ZM5 8h14V6h2v14h-2V10H5v10H3V6h2v2Zm4 10H7v-2h2v2Zm4 0h-2v-2h2v2Zm-4-4H7v-2h2v2Zm4 0h-2v-2h2v2Zm4 0h-2v-2h2v2ZM9 4h6V2h2v2h2v2H5V4h2V2h2v2Z"/></svg>
+    ${tarihYaz(guncel.tarih)}
   </span>
   ${guncel.saat ? `
   <span class="flex items-center gap-1">
-    <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M18 22H6v-2h12v2ZM6 20H4v-2h2v2Zm14 0h-2v-2h2v2ZM4 18H2V6h2v12Zm18 0h-2V6h2v12Zm-5-1h-2v-2h2v2Zm-2-2h-2v-2h2v2Zm-2-2h-2V6h2v7ZM6 6H4V4h2v2Zm14 0h-2V4h2v2Zm-2-2H6V2h12v2Z"/></svg>
+    <svg class="text-highlight" width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M18 22H6v-2h12v2ZM6 20H4v-2h2v2Zm14 0h-2v-2h2v2ZM4 18H2V6h2v12Zm18 0h-2V6h2v12Zm-5-1h-2v-2h2v2Zm-2-2h-2v-2h2v2Zm-2-2h-2V6h2v7ZM6 6H4V4h2v2Zm14 0h-2V4h2v2Zm-2-2H6V2h12v2Z"/></svg>
     ${guncel.saat}
   </span>
   ` : ''}
@@ -582,11 +584,11 @@ tumIcerik.forEach(item => {
           ${item.kategori}
         </span>
       </div>
-      <p class="text-highlight text-[10px] md:text-xs flex items-center gap-1 mb-1.5 md:mb-2">
-        <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><path d="M19 22H5v-2h14v2ZM5 8h14V6h2v14h-2V10H5v10H3V6h2v2Zm4 10H7v-2h2v2Zm4 0h-2v-2h2v2Zm-4-4H7v-2h2v2Zm4 0h-2v-2h2v2Zm4 0h-2v-2h2v2ZM9 4h6V2h2v2h2v2H5V4h2V2h2v2Z"/></svg>
-        ${item.tarih}
+      <p class="text-text text-[10px] md:text-xs flex items-center gap-1 mb-1.5 md:mb-2">
+        <svg class="text-highlight" width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><path d="M19 22H5v-2h14v2ZM5 8h14V6h2v14h-2V10H5v10H3V6h2v2Zm4 10H7v-2h2v2Zm4 0h-2v-2h2v2Zm-4-4H7v-2h2v2Zm4 0h-2v-2h2v2Zm4 0h-2v-2h2v2ZM9 4h6V2h2v2h2v2H5V4h2V2h2v2Z"/></svg>
+        ${tarihYaz(item.tarih)}
         ${item.saat ? `
-        <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor" class="ml-1"><path d="M18 22H6v-2h12v2ZM6 20H4v-2h2v2Zm14 0h-2v-2h2v2ZM4 18H2V6h2v12Zm18 0h-2V6h2v12Zm-5-1h-2v-2h2v2Zm-2-2h-2v-2h2v2Zm-2-2h-2V6h2v7ZM6 6H4V4h2v2Zm14 0h-2V4h2v2Zm-2-2H6V2h12v2Z"/></svg>
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor" class="ml-1 text-highlight"><path d="M18 22H6v-2h12v2ZM6 20H4v-2h2v2Zm14 0h-2v-2h2v2ZM4 18H2V6h2v12Zm18 0h-2V6h2v12Zm-5-1h-2v-2h2v2Zm-2-2h-2v-2h2v2Zm-2-2h-2V6h2v7ZM6 6H4V4h2v2Zm14 0h-2V4h2v2Zm-2-2H6V2h12v2Z"/></svg>
         ${item.saat}` : ''}
       </p>
       <p class="text-text text-[10px] md:text-sm mb-1.5 md:mb-2 line-clamp-2 md:line-clamp-none">${item.ozet}</p>
@@ -606,7 +608,7 @@ tumIcerik.forEach(item => {
       const container = document.getElementById('sonCalismalar');
       container.innerHTML = '';
 
-      const gosterilecekler = calismalar.slice(0, 3);
+      const gosterilecekler = calismalar.slice(0, 4);
 
       if (gosterilecekler.length === 0) {
         container.innerHTML = '<p class="text-text">Henüz çalışma eklenmedi.</p>';
@@ -617,39 +619,20 @@ tumIcerik.forEach(item => {
         const kart = document.createElement('a');
         kart.href = p.link;
         kart.target = '_blank';
-                kart.className = 'bg-card rounded-xl p-2.5 md:p-5 flex flex-col hover:bg-card/70 transition group';
+                kart.className = 'bg-card rounded-xl p-3 md:p-5 flex flex-col hover:bg-card/70 transition group';
         kart.innerHTML = `
-          <h3 class="text-heading text-[11px] md:text-lg font-bold mb-1 truncate">${p.ad}</h3>
-          <p class="text-text text-[9px] md:text-sm font-semibold mb-2 md:mb-4 line-clamp-2 md:line-clamp-none">${p.kisaAciklama}</p>
+          <h3 class="text-heading text-sm md:text-lg font-bold mb-1 truncate">${p.ad}</h3>
+          <p class="text-text text-xs md:text-sm font-semibold mb-2 md:mb-4 line-clamp-2 md:line-clamp-none">${p.kisaAciklama}</p>
           <div class="rounded-lg overflow-hidden bg-bg/50 aspect-video mb-2 md:mb-4">
             <img src="${p.gorsel || ''}" alt="${p.ad}" class="w-full h-full object-cover object-top group-hover:scale-105 transition duration-300" onerror="this.style.display='none'">
           </div>
-          <span class="text-accent text-[9px] md:text-sm font-semibold mt-auto">İncele →</span>
+          <span class="text-accent text-xs md:text-sm font-semibold mt-auto">İncele →</span>
         `;
         container.appendChild(kart);
       });
     })
     .catch(err => console.error('Çalışmalar yüklenemedi:', err));
 
-  // ANASAYFA — GÜNCEL DUYURUYU ÇEK VE GÖSTER
-  fetch('data/duyuru.json')
-    .then(response => response.json())
-    .then(duyurular => {
-      duyurular.sort((a, b) => new Date(b.tarih) - new Date(a.tarih));
-      const guncel = duyurular[0];
-      const container = document.getElementById('anasayfaDuyuru');
-
-      if (!guncel) {
-        container.innerHTML = '<p class="text-text text-xs">Henüz duyuru yok.</p>';
-        return;
-      }
-
-      container.innerHTML = `
-        <span class="text-accent text-xs font-semibold">GÜNCEL:</span>
-        <p class="text-text text-xs mt-1">${guncel.baslik}</p>
-      `;
-    })
-    .catch(err => console.error('Duyuru yüklenemedi:', err));
   const menuAcBtn = document.getElementById('menuAcBtn');
   const menuKapatBtn = document.getElementById('menuKapatBtn');
   const mobilMenu = document.getElementById('mobilMenu');
