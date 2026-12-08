@@ -17,6 +17,7 @@ Sunucuyla uğraşmamak için sadece HTML, CSS ve JavaScript ile (statik/sunucusu
 - **Duyuru** — Güncel duyurular
 - **Çalışmalarım** — Yazılım projelerim
 - **Oyun** — Basit bir tarayıcı oyunu
+- **Çiz** — Ziyaretçilerin 32x32 piksel çizim yapıp gönderebildiği sayfa; onayladığım çizimler sayfanın altındaki galeride görünür
 - **Bağış** — Destek olmak isteyenler için (yakında)
 
 ## Teknoloji
@@ -24,6 +25,21 @@ Sunucuyla uğraşmamak için sadece HTML, CSS ve JavaScript ile (statik/sunucusu
 - HTML, CSS (Tailwind CDN), Vanilla JavaScript
 - Veri yönetimi için JSON dosyaları
 - Sunucusuz mimari — statik site olarak Vercel üzerinde barındırılıyor
+- Çiz sayfası için Vercel Functions (`api/`), çizimleri saklamak için Vercel Blob, isteğe bağlı e-posta bildirimi için [Resend](https://resend.com)
+
+## Çiz sayfası ayarı
+
+Vercel projesinde:
+
+1. **Storage → Create → Blob** ile erişimi **Private** olan bir depo oluşturup projeye bağla. `BLOB_READ_WRITE_TOKEN` kendiliğinden eklenir.
+2. **Settings → Environment Variables**'a `YONETIM_SIFRESI` ekle (en az 8 karakter). Çizimleri `admin.html` → **Çizimler** sekmesinde bu şifreyle onaylarsın.
+3. İsteğe bağlı: yeni çizimler e-postayla da gelsin istersen `RESEND_API_KEY` ekle (Resend hesabı denden131345@gmail.com ile açılmalı; `CIZIM_ALICI` ile adres değiştirilebilir).
+
+Değişken ekledikten sonra siteyi yeniden yayınla (Redeploy).
+
+Akış: ziyaretçi çizip gönderir → çizim onay bekleyenlere düşer → Çizimler sekmesinden **Yayınla** → Çiz sayfasındaki galeride görünür. Notlar galeride görünmez, yalnızca yönetim sekmesinde (ve e-postada) okunur.
+
+Editör dosyaları `editor/` klasöründe; oyundaki piksel editöründen uyarlandı.
 
 ## İletişim
 

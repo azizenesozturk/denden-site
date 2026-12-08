@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>DenDen</title>
+  <meta name="description" content="DenDen'e piksel çizim gönder: 32x32 tuvalde çiz, adını yaz, gönder.">
+   <link rel="icon" type="image/x-icon" href="favicon.ico">
+
+  <!-- Tailwind CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            bg: '#1A2626',
+            card: '#2C3E3E',
+            text: '#C1AB85',
+            heading: '#7BA7AF',
+            accent: '#F3701E',
+            highlight: '#B2E50F',
+            danger: '#C94E44',
+            kolay: '#88FF5F',
+            orta: '#DBEE00',
+            zor: '#ED254E',
+          }
+        }
+      }
+    }
+  </script>
+
+  <!-- Piksel editör -->
+  <link rel="stylesheet" href="editor/editor.css">
+</head>
+<body class="bg-bg text-text ciz-sayfasi">
+
+  <header class="bg-card sticky top-0 z-50 shadow-lg">
+  <div class="max-w-7xl mx-auto px-6 py-4 flex items-center justify-between">
+    
+    <!-- Logo -->
+    <a href="index.html" class="flex items-center gap-2">
+      <img src="images/logo.png" alt="DenDen" class="h-12 w-auto">
+      <span class="text-3xl font-bold">
+        <span style="color:#FFFFFF">Den</span><span style="color:#F3701E">Den</span>
+      </span>
+    </a>
+
+    <!-- Masaüstü Menü (mobilde gizli) -->
+    <nav class="hidden lg:flex items-center gap-3 xl:gap-6 whitespace-nowrap">
+      <a href="index.html" class="text-text hover:text-accent transition">Ana Sayfa</a>
+      <a href="faaliyetler.html" class="text-text hover:text-accent transition">Faaliyetler</a>
+      <a href="duyuru.html" class="text-text hover:text-accent transition">Duyuru</a>
+      <a href="blog.html" class="text-text hover:text-accent transition">Blog</a>
+      <a href="calismalarim.html" class="text-text hover:text-accent transition">Çalışmalarım</a>
+      <a href="oyun.html" class="text-text hover:text-accent transition">Oyun</a>
+      <a href="ciz.html" class="text-text hover:text-accent transition">Çiz</a>
+      <a href="bagis.html" class="text-text hover:text-accent transition">Bağış</a>
+      <a href="hakkimda.html" class="text-text hover:text-accent transition">Hakkımda</a>
+      <a href="iletisim.html" class="text-text hover:text-accent transition">İletişim</a>
+    </nav>
+
+    <!-- Masaüstü Sosyal İkonlar -->
+    <div class="hidden lg:flex items-center gap-4 ml-4">
+      <a href="https://www.instagram.com/denden_map?igsh=NjNlenZxNm04djBu&igsi=NjNlenZxNm04djBu" target="_blank" class="text-text hover:text-accent transition">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M12 16C14.2091 16 16 14.2091 16 12C16 9.79086 14.2091 8 12 8C9.79086 8 8 9.79086 8 12C8 14.2091 9.79086 16 12 16Z" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M3 16V8C3 5.23858 5.23858 3 8 3H16C18.7614 3 21 5.23858 21 8V16C21 18.7614 18.7614 21 16 21H8C5.23858 21 3 18.7614 3 16Z" stroke="currentColor" stroke-width="1.5"/><path d="M17.5 6.51L17.51 6.49889" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </a>
+      <a href="https://www.youtube.com/@dendentime" target="_blank" class="text-text hover:text-accent transition">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M14 12L10.5 14V10L14 12Z" fill="currentColor" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M2 12.7075V11.2924C2 8.39705 2 6.94939 2.90549 6.01792C3.81099 5.08645 5.23656 5.04613 8.08769 4.96549C9.43873 4.92728 10.8188 4.8999 12 4.8999C13.1812 4.8999 14.5613 4.92728 15.9123 4.96549C18.7634 5.04613 20.189 5.08645 21.0945 6.01792C22 6.94939 22 8.39705 22 11.2924V12.7075C22 15.6028 22 17.0505 21.0945 17.9819C20.189 18.9134 18.7635 18.9537 15.9124 19.0344C14.5613 19.0726 13.1812 19.1 12 19.1C10.8188 19.1 9.43867 19.0726 8.0876 19.0344C5.23651 18.9537 3.81097 18.9134 2.90548 17.9819C2 17.0505 2 15.6028 2 12.7075Z" stroke="currentColor" stroke-width="1.5"/></svg>
+      </a>
+    </div>
+
+    <!-- Mobil Hamburger Butonu -->
+    <button id="menuAcBtn" class="lg:hidden text-text">
+      <svg width="28" height="28" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M3 5H21" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M3 12H21" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M3 19H21" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </button>
+
+  </div>
+</header>
+
+<!-- MOBİL TAM EKRAN MENÜ (başlangıçta gizli) -->
+<div id="mobilMenu" class="hidden fixed inset-0 bg-bg z-50 flex-col">
+  <div class="flex justify-end p-6">
+    <button id="menuKapatBtn" class="text-text">
+  <svg width="28" height="28" xmlns="http://www.w3.org/2000/svg" fill="currentColor" viewBox="0 0 24 24"><path d="M7 19H5v-2h2v2Zm12 0h-2v-2h2v2ZM9 15v2H7v-2h2Zm8 2h-2v-2h2v2Zm-6-2H9v-2h2v2Zm4 0h-2v-2h2v2Zm-2-2h-2v-2h2v2Zm-2-2H9V9h2v2Zm4 0h-2V9h2v2ZM9 9H7V7h2v2Zm8 0h-2V7h2v2ZM7 7H5V5h2v2Zm12 0h-2V5h2v2Z"/></svg>
+</button>
+  </div>
+
+  <!-- Sosyal İkonlar -->
+  <div class="flex justify-center gap-6 mb-8">
+    <a href="https://www.instagram.com/denden_map?igsh=NjNlenZxNm04djBu&igsi=NjNlenZxNm04djBu" target="_blank" class="text-text">
+  <svg width="26" height="26" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M12 16C14.2091 16 16 14.2091 16 12C16 9.79086 14.2091 8 12 8C9.79086 8 8 9.79086 8 12C8 14.2091 9.79086 16 12 16Z" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M3 16V8C3 5.23858 5.23858 3 8 3H16C18.7614 3 21 5.23858 21 8V16C21 18.7614 18.7614 21 16 21H8C5.23858 21 3 18.7614 3 16Z" stroke="currentColor" stroke-width="1.5"/><path d="M17.5 6.51L17.51 6.49889" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+</a>
+<a href="https://www.youtube.com/@dendentime" target="_blank" class="text-text">
+  <svg width="26" height="26" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M14 12L10.5 14V10L14 12Z" fill="currentColor" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M2 12.7075V11.2924C2 8.39705 2 6.94939 2.90549 6.01792C3.81099 5.08645 5.23656 5.04613 8.08769 4.96549C9.43873 4.92728 10.8188 4.8999 12 4.8999C13.1812 4.8999 14.5613 4.92728 15.9123 4.96549C18.7634 5.04613 20.189 5.08645 21.0945 6.01792C22 6.94939 22 8.39705 22 11.2924V12.7075C22 15.6028 22 17.0505 21.0945 17.9819C20.189 18.9134 18.7635 18.9537 15.9124 19.0344C14.5613 19.0726 13.1812 19.1 12 19.1C10.8188 19.1 9.43867 19.0726 8.0876 19.0344C5.23651 18.9537 3.81097 18.9134 2.90548 17.9819C2 17.0505 2 15.6028 2 12.7075Z" stroke="currentColor" stroke-width="1.5"/></svg>
+</a>
+  </div>
+
+  <!-- Menü Linkleri -->
+  <nav class="flex flex-col items-center gap-6 text-xl">
+    <a href="index.html" class="text-text hover:text-accent transition">Ana Sayfa</a>
+    <a href="faaliyetler.html" class="text-text hover:text-accent transition">Faaliyetler</a>
+    <a href="duyuru.html" class="text-text hover:text-accent transition">Duyuru</a>
+    <a href="blog.html" class="text-text hover:text-accent transition">Blog</a>
+    <a href="calismalarim.html" class="text-text hover:text-accent transition">Çalışmalarım</a>
+    <a href="oyun.html" class="text-text hover:text-accent transition">Oyun</a>
+    <a href="ciz.html" class="text-text hover:text-accent transition">Çiz</a>
+    <a href="bagis.html" class="text-text hover:text-accent transition">Bağış</a>
+    <a href="hakkimda.html" class="text-text hover:text-accent transition">Hakkımda</a>
+    <a href="iletisim.html" class="text-text hover:text-accent transition">İletişim</a>
+  </nav>
+</div>
+
+<main>
+
+  <!-- BAŞLIK -->
+  <section class="max-w-7xl mx-auto px-3 md:px-6 pt-6 md:pt-10 pb-4 md:pb-6">
+    <h1 class="text-heading text-3xl md:text-4xl font-bold mb-2 text-center">Çiz</h1>
+    <p class="text-text text-center text-sm md:text-base">Piksel piksel bir şey çiz, adını yaz ve bana gönder. Ne çizeceğin sana kalmış.</p>
+  </section>
+
+  <!-- PİKSEL EDİTÖR -->
+  <section class="max-w-7xl mx-auto px-3 md:px-6">
+    <div class="editor" id="editor">
+      <div class="workspace">
+
+        <!-- ARAÇLAR -->
+        <section class="panel tools-panel" aria-label="Araçlar">
+          <h2 class="section-title">Araçlar</h2>
+          <div class="tool-grid" id="toolGrid"></div>
+          <div class="size-row" id="sizeRow">
+            <span class="size-label" id="sizeLabel">Boyut</span>
+            <div class="size-grid" id="sizeGrid" role="group" aria-labelledby="sizeLabel"></div>
+          </div>
+          <div class="history-grid">
+            <button class="history-btn" id="undoBtn" type="button" title="Geri al (Ctrl+Z)" aria-label="Geri al"><span class="label">Geri</span></button>
+            <button class="history-btn" id="redoBtn" type="button" title="İleri al (Ctrl+Y)" aria-label="İleri al"><span class="label">İleri</span></button>
+            <button class="history-btn danger" id="clearBtn" type="button" title="Tuvali temizle" aria-label="Tuvali temizle"><span class="label">Temizle</span></button>
+          </div>
+        </section>
+
+        <!-- TUVAL -->
+        <section class="panel canvas-panel" aria-label="Çizim tuvali">
+          <div class="canvas-stage" id="canvasStage">
+            <div class="canvas-wrap grid-on" id="canvasWrap">
+              <canvas id="pixelCanvas" width="32" height="32" aria-label="32 x 32 piksel çizim alanı"></canvas>
+            </div>
+          </div>
+          <div class="zoom-bar" id="zoomBar">
+            <button class="icon-btn" id="zoomOutBtn" type="button" title="Uzaklaştır (-)" aria-label="Uzaklaştır"></button>
+            <span class="zoom-label" id="zoomLabel">16x</span>
+            <button class="icon-btn" id="zoomInBtn" type="button" title="Yakınlaştır (+)" aria-label="Yakınlaştır"></button>
+            <button class="icon-btn" id="fitBtn" type="button" title="Tuvali sığdır (0)">Sığdır</button>
+            <button class="icon-btn toggle-btn active" id="gridBtn" type="button" title="Izgara" aria-label="Izgara" aria-pressed="true"><span class="toggle-label">Izgara</span></button>
+            <button class="icon-btn board-btn" id="boardBtn" type="button" title="Zemin: açık" aria-label="Zemin: açık" aria-pressed="false"><span class="board-label toggle-label">Zemin: açık</span></button>
+            <button class="icon-btn jump-send" id="jumpSendBtn" type="button" title="Gönder bölümüne git"><span>Gönder</span></button>
+          </div>
+        </section>
+
+        <!-- RENKLER -->
+        <div class="right-column" id="rightColumn">
+          <div class="selected-color-bar" id="selectedColorBar" aria-label="Seçili renk">
+            <span class="bar-title">Seçili renk</span>
+            <div class="bar-row">
+              <span class="selected-swatch" id="selectedSwatch"></span>
+              <input class="hex-input" id="hexInput" type="text" maxlength="7" value="#111318" spellcheck="false" autocomplete="off" aria-label="Hex renk kodu (#RRGGBB)">
+              <label class="color-picker" title="Renk seç">
+                <input id="colorPicker" type="color" value="#111318" aria-label="Renk seçici">
+              </label>
+              <button class="icon-btn" id="quickEyedropperBtn" type="button" title="Damlalık (I)" aria-label="Damlalık"></button>
+            </div>
+            <div class="recent-row" id="recentSection">
+              <span class="bar-title">Son kullanılanlar</span>
+              <div class="color-grid" id="recentGrid"></div>
+            </div>
+          </div>
+
+          <aside class="panel right-panel" id="rightPanel" aria-label="Renk paleti">
+            <h3 class="section-title palette-title">Palet</h3>
+            <div class="palette" id="palette"></div>
+          </aside>
+        </div>
+
+        <!-- GÖNDER -->
+        <section class="panel send-panel" id="sendPanel" aria-label="Gönder">
+          <h2 class="section-title">Gönder</h2>
+          <form class="send-form" id="sendForm" novalidate>
+            <label class="field-label" for="nameInput">Adın</label>
+            <input class="name-input" id="nameInput" name="ad" type="text" maxlength="40" placeholder="Adın ya da takma adın" autocomplete="nickname" required>
+            <label class="field-label" for="noteInput">Not</label>
+            <textarea class="note-input" id="noteInput" name="not" maxlength="300" rows="3" placeholder="Ne çizdin, bana söylemek istediğin bir şey var mı?"></textarea>
+            <div class="hp" aria-hidden="true">
+              <label for="webInput">Web siteniz</label>
+              <input id="webInput" name="web" type="text" tabindex="-1" autocomplete="off">
+            </div>
+            <button class="btn btn-send" id="sendBtn" type="submit">Gönder</button>
+            <button class="mini-btn" id="downloadBtn" type="button">PNG olarak indir</button>
+            <p class="form-status" id="formStatus" role="status" aria-live="polite"></p>
+            <p class="draft-note">Onaylarsam çizimin ve adın aşağıdaki galeride herkese görünür; notunu sadece ben okurum.</p>
+            <p class="draft-note">Çizimin bu tarayıcıda otomatik saklanır, sayfayı kapatsan da kaybolmaz.</p>
+          </form>
+          <div class="sent-box" id="sentBox" hidden>
+            <p class="sent-title" id="sentTitle">Çizimin bana ulaştı!</p>
+            <p class="sent-text" id="sentText">Teşekkürler. İstersen yeni bir çizime başla.</p>
+            <div class="sent-actions">
+              <button class="btn btn-send" id="newDrawingBtn" type="button">Yeni çizim</button>
+              <button class="btn" id="sentCloseBtn" type="button">Kapat</button>
+            </div>
+          </div>
+        </section>
+
+      </div>
+
+      <p class="hint">
+        <span class="hint-mouse">Sürükleyerek çiz • Kovayla alan doldur • Ctrl + tekerlek: yakınlaştır • Space + sürükle ya da sağ/orta tuş: kaydır • Kısayollar: B fırça, E silgi, G kova, I damlalık</span>
+        <span class="hint-touch">Tek parmakla çiz • İki parmakla yakınlaştır ve kaydır • Bitince aşağıdan adını yazıp gönder</span>
+      </p>
+
+      <div class="toast" id="toast" role="status" aria-live="polite"></div>
+      <div class="undo-toast" id="undoToast" role="status" aria-live="polite" hidden>
+        <span id="undoToastText"></span>
+        <button class="undo-btn" id="undoToastBtn" type="button">Geri al</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- GALERİ -->
+  <section class="galeri max-w-7xl mx-auto px-3 md:px-6 pt-12 md:pt-16" id="galeri" aria-labelledby="galeriBaslik">
+    <h2 class="text-heading text-2xl md:text-3xl font-bold mb-2 text-center" id="galeriBaslik">Galeri</h2>
+    <p class="text-text text-center text-sm md:text-base mb-6 md:mb-8">Ziyaretçilerin çizimleri. Gönderdiğin çizim onaylanınca burada görünür.</p>
+    <div class="galeri-liste" id="galeriListe"></div>
+    <p class="galeri-durum" id="galeriDurum" role="status" aria-live="polite"></p>
+    <div class="galeri-alt">
+      <button class="galeri-daha" id="galeriDahaFazla" type="button" hidden>Daha fazla göster</button>
+    </div>
+  </section>
+
+</main>
+
+<footer class="bg-card mt-16">
+  <div class="max-w-7xl mx-auto px-6 py-10 flex items-center justify-center">
+
+    <!-- Hızlı Linkler -->
+    <nav class="flex flex-wrap justify-center gap-4 text-sm">
+      <a href="index.html" class="text-text hover:text-accent transition">Ana Sayfa</a>
+      <a href="faaliyetler.html" class="text-text hover:text-accent transition">Faaliyetler</a>
+      <a href="blog.html" class="text-text hover:text-accent transition">Blog</a>
+      <a href="iletisim.html" class="text-text hover:text-accent transition">İletişim</a>
+    </nav>
+
+  </div>
+
+  <!-- Telif Hakkı -->
+  <div class="text-center text-text/60 text-xs pb-6">
+    © 2026 DenDen. Tüm hakları saklıdır.
+  </div>
+</footer>
+
+<script>
+  const menuAcBtn = document.getElementById('menuAcBtn');
+  const menuKapatBtn = document.getElementById('menuKapatBtn');
+  const mobilMenu = document.getElementById('mobilMenu');
+
+  menuAcBtn.addEventListener('click', () => {
+    mobilMenu.classList.remove('hidden');
+    mobilMenu.classList.add('flex');
+  });
+
+  menuKapatBtn.addEventListener('click', () => {
+    mobilMenu.classList.add('hidden');
+    mobilMenu.classList.remove('flex');
+  });
+</script>
+<script type="module" src="editor/editor.js"></script>
+<script type="module" src="editor/galeri.js"></script>
+
+</body>
+</html>

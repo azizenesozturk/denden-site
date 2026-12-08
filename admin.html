@@ -41,20 +41,21 @@
     </a>
 
     <!-- Masaüstü Menü (mobilde gizli) -->
-    <nav class="hidden md:flex items-center gap-6">
+    <nav class="hidden lg:flex items-center gap-3 xl:gap-6 whitespace-nowrap">
       <a href="index.html" class="text-text hover:text-accent transition">Ana Sayfa</a>
       <a href="faaliyetler.html" class="text-text hover:text-accent transition">Faaliyetler</a>
       <a href="duyuru.html" class="text-text hover:text-accent transition">Duyuru</a>
       <a href="blog.html" class="text-text hover:text-accent transition">Blog</a>
       <a href="calismalarim.html" class="text-text hover:text-accent transition">Çalışmalarım</a>
       <a href="oyun.html" class="text-text hover:text-accent transition">Oyun</a>
+      <a href="ciz.html" class="text-text hover:text-accent transition">Çiz</a>
       <a href="bagis.html" class="text-text hover:text-accent transition">Bağış</a>
       <a href="hakkimda.html" class="text-text hover:text-accent transition">Hakkımda</a>
       <a href="iletisim.html" class="text-text hover:text-accent transition">İletişim</a>
     </nav>
 
     <!-- Masaüstü Sosyal İkonlar -->
-    <div class="hidden md:flex items-center gap-4">
+    <div class="hidden lg:flex items-center gap-4 ml-4">
       <a href="https://www.instagram.com/denden_n_?igsh=NjNlenZxNm04djBu" target="_blank" class="text-text hover:text-accent transition">
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M12 16C14.2091 16 16 14.2091 16 12C16 9.79086 14.2091 8 12 8C9.79086 8 8 9.79086 8 12C8 14.2091 9.79086 16 12 16Z" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M3 16V8C3 5.23858 5.23858 3 8 3H16C18.7614 3 21 5.23858 21 8V16C21 18.7614 18.7614 21 16 21H8C5.23858 21 3 18.7614 3 16Z" stroke="currentColor" stroke-width="1.5"/><path d="M17.5 6.51L17.51 6.49889" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
       </a>
@@ -64,7 +65,7 @@
     </div>
 
     <!-- Mobil Hamburger Butonu -->
-    <button id="menuAcBtn" class="md:hidden text-text">
+    <button id="menuAcBtn" class="lg:hidden text-text">
       <svg width="28" height="28" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M3 5H21" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M3 12H21" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M3 19H21" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
     </button>
 
@@ -97,6 +98,7 @@
     <a href="blog.html" class="text-text hover:text-accent transition">Blog</a>
     <a href="calismalarim.html" class="text-text hover:text-accent transition">Çalışmalarım</a>
     <a href="oyun.html" class="text-text hover:text-accent transition">Oyun</a>
+    <a href="ciz.html" class="text-text hover:text-accent transition">Çiz</a>
     <a href="bagis.html" class="text-text hover:text-accent transition">Bağış</a>
     <a href="hakkimda.html" class="text-text hover:text-accent transition">Hakkımda</a>
     <a href="iletisim.html" class="text-text hover:text-accent transition">İletişim</a>
@@ -112,6 +114,7 @@
       <button class="tabBtn bg-card text-text px-4 py-2 rounded-lg font-semibold" data-tab="blog">Blog</button>
       <button class="tabBtn bg-card text-text px-4 py-2 rounded-lg font-semibold" data-tab="duyuru">Duyuru</button>
       <button class="tabBtn bg-card text-text px-4 py-2 rounded-lg font-semibold" data-tab="calisma">Çalışmalarım</button>
+      <button class="tabBtn bg-card text-text px-4 py-2 rounded-lg font-semibold" data-tab="cizim">Çizimler</button>
     </div>
 
     <!-- FAALİYET FORMU -->
@@ -166,6 +169,36 @@
       <button onclick="calismaOlustur()" class="bg-highlight text-bg font-bold px-6 py-3 rounded-lg w-full">Projeyi Oluştur ve İndir</button>
     </div>
 
+    <!-- ÇİZİMLER: ziyaretçi çizimlerini onayla (galeri) -->
+    <div id="tab-cizim" class="hidden">
+      <form id="cizimGiris" class="space-y-3 max-w-sm">
+        <p class="text-text text-sm">Ziyaretçilerin gönderdiği çizimleri onaylamak için yönetim şifreni gir.</p>
+        <input id="cizimSifre" type="password" autocomplete="current-password" placeholder="Yönetim şifresi" class="w-full bg-card text-text rounded-lg px-4 py-3">
+        <button id="cizimGirisBtn" type="submit" class="bg-highlight text-bg font-bold px-6 py-3 rounded-lg w-full">Giriş</button>
+        <p id="cizimGirisHata" class="text-danger text-sm font-semibold" role="alert"></p>
+      </form>
+
+      <div id="cizimPanel" class="hidden space-y-8">
+        <div class="flex items-center justify-between gap-3 flex-wrap">
+          <p id="cizimOzet" class="text-text text-sm"></p>
+          <div class="flex gap-2">
+            <button id="cizimYenile" type="button" class="bg-card text-text px-4 py-2 rounded-lg font-semibold">Yenile</button>
+            <button id="cizimCikis" type="button" class="bg-card text-text px-4 py-2 rounded-lg font-semibold">Çıkış</button>
+          </div>
+        </div>
+        <p id="cizimMesaj" class="text-sm font-semibold" role="status" aria-live="polite"></p>
+        <section>
+          <h2 class="text-heading text-xl font-bold mb-3">Onay bekleyenler</h2>
+          <div id="bekleyenListe" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+        </section>
+        <section>
+          <h2 class="text-heading text-xl font-bold mb-1">Galeride</h2>
+          <p class="text-text/70 text-xs mb-3">Yayınladığın çizim galeride 1-2 dakika içinde görünür.</p>
+          <div id="yayindaListe" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3"></div>
+        </section>
+      </div>
+    </div>
+
     <p id="adminMesaj" class="text-highlight font-semibold mt-4"></p>
   </section>
 </main>
@@ -210,7 +243,7 @@
     btn.addEventListener('click', () => {
       document.querySelectorAll('.tabBtn').forEach(b => { b.classList.remove('bg-accent','text-white'); b.classList.add('bg-card','text-text'); });
       btn.classList.remove('bg-card','text-text'); btn.classList.add('bg-accent','text-white');
-      ['faaliyet','blog','duyuru','calisma'].forEach(t => document.getElementById('tab-'+t).classList.add('hidden'));
+      ['faaliyet','blog','duyuru','calisma','cizim'].forEach(t => document.getElementById('tab-'+t).classList.add('hidden'));
       document.getElementById('tab-'+btn.dataset.tab).classList.remove('hidden');
     });
   });
@@ -299,6 +332,7 @@
     }).catch(() => indir('calismalarim.json', [yeniKayit]));
   }
 </script>
+<script type="module" src="editor/yonetim.js"></script>
 
 </body>
 </html>
