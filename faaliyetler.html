@@ -111,6 +111,23 @@
 
 <main>
 
+    <!-- HARİTA (Macera Zamanı) -->
+  <section class="max-w-6xl mx-auto px-0 md:px-6 pt-8">
+    <div class="relative rounded-none md:rounded-xl overflow-hidden border border-highlight/40">
+      <iframe 
+        src="https://ozturkazizenes.pythonanywhere.com/" 
+        class="w-full h-[350px] md:h-[600px]" 
+        style="border:0; touch-action: none;"
+        loading="lazy"
+        title="Macera Zamanı Haritası">
+      </iframe>
+      <!-- Telefonda örtü: sayfa kaydırılırken harita parmağı yakalamasın -->
+      <button type="button" onclick="this.classList.add('hidden')" class="absolute inset-0 flex md:hidden items-center justify-center bg-bg/40 text-text font-semibold">
+        Haritayı kullanmak için dokun
+      </button>
+    </div>
+  </section>
+
   <!-- HERO: BAŞLIK + ETİKET FİLTRELERİ -->
       <section class="max-w-6xl mx-auto px-0 md:px-6 pt-8 pb-6 md:pb-8">
     <div class="relative md:rounded-xl overflow-hidden h-[280px] md:h-[380px]">
@@ -155,24 +172,6 @@
   <section class="max-w-6xl mx-auto px-3 md:px-6 pt-2 pb-16">
     <div id="faaliyetGrid" class="grid grid-cols-1 gap-4 md:gap-6"></div>
       <!-- Faaliyet kartları JS tarafından buraya doldurulacak -->
-  </section>
-
-    <!-- HARİTA (Macera Zamanı) -->
-  <section class="max-w-6xl mx-auto px-0 md:px-6 pt-8">
-    <h2 class="text-heading text-2xl font-bold mb-4 px-3 md:px-0">Haritada Rotalarım</h2>
-    <div class="relative rounded-none md:rounded-xl overflow-hidden border border-highlight/40">
-      <iframe 
-        src="https://ozturkazizenes.pythonanywhere.com/" 
-        class="w-full h-[350px] md:h-[600px]" 
-        style="border:0; touch-action: none;"
-        loading="lazy"
-        title="Macera Zamanı Haritası">
-      </iframe>
-      <!-- Telefonda örtü: sayfa kaydırılırken harita parmağı yakalamasın -->
-      <button type="button" onclick="this.classList.add('hidden')" class="absolute inset-0 flex md:hidden items-center justify-center bg-bg/40 text-text font-semibold">
-        Haritayı kullanmak için dokun
-      </button>
-    </div>
   </section>
 
 </main>
