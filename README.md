@@ -18,7 +18,6 @@ Sunucuyla uğraşmamak için sadece HTML, CSS ve JavaScript ile (statik/sunucusu
 - **Çalışmalarım** — Yazılım projelerim
 - **Oyun** — Basit bir tarayıcı oyunu
 - **Çiz** — Ziyaretçilerin 32x32 piksel çizim yapıp gönderebildiği sayfa; onayladığım çizimler sayfanın altındaki galeride görünür
-- **Bağış** — Destek olmak isteyenler için (yakında)
 
 ## Teknoloji
 
