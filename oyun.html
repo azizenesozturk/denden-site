@@ -206,10 +206,17 @@
     }
   }
 
-  const karakterResmi = resimYukle('images/karakter.png'); // 9×10 → 6×
-  const agacResmi = resimYukle('images/agac.png');         // 14×16 → 4×
-  const kalkanResmi = resimYukle('images/kalkan.png');     // 13×15 → 2×
-  const kanatResmi = resimYukle('images/kanat.png');       // 11×10 → 3×
+  const karakterResmi = resimYukle('images/karakter.png');        // 9×10 → 6×
+  const agacResmi = resimYukle('images/agac.png');                // 14×16 → 4×
+  const kayaResmi = resimYukle('images/oyun/kaya.png');           // 16×8 → 4×
+  const kartalResimleri = [
+    resimYukle('images/oyun/kartal1.png'),                        // 16×10 → 4×
+    resimYukle('images/oyun/kartal2.png')
+  ];
+  const kalkanResmi = resimYukle('images/kalkan.png');            // 13×15 → 2×
+  const kanatResmi = resimYukle('images/kanat.png');              // 11×10 → 3×
+  const ciftZiplaResmi = resimYukle('images/oyun/cift-zipla.png'); // 12×12 → 3×
+  const cicekResmi = resimYukle('images/oyun/cicek.png');         // 9×11 → 3×
   const sabahResmi = resimYukle('images/sabah.webp');
   const geceResmi = resimYukle('images/gece.webp');
 
@@ -221,9 +228,36 @@
     ses.play().catch(() => {});
   }
 
+  // Çiçek toplama sesi: dosya yerine Web Audio ile kısa iki notalı bir çın.
+  let sesBaglami = null;
+  function sesBaglaminiHazirla() {
+    if (sesBaglami) return;
+    const Baglam = window.AudioContext || window.webkitAudioContext;
+    if (Baglam) { try { sesBaglami = new Baglam(); } catch (e) {} }
+  }
+  function toplamaSesi() {
+    if (!sesBaglami) return;
+    try {
+      if (sesBaglami.state === 'suspended') sesBaglami.resume();
+      const t = sesBaglami.currentTime;
+      [[880, 0], [1320, 0.08]].forEach(([frekans, gecikme]) => {
+        const osc = sesBaglami.createOscillator();
+        const kazanc = sesBaglami.createGain();
+        osc.type = 'square';
+        osc.frequency.value = frekans;
+        kazanc.gain.setValueAtTime(0.06, t + gecikme);
+        kazanc.gain.exponentialRampToValueAtTime(0.001, t + gecikme + 0.12);
+        osc.connect(kazanc).connect(sesBaglami.destination);
+        osc.start(t + gecikme);
+        osc.stop(t + gecikme + 0.13);
+      });
+    } catch (e) {}
+  }
+
   // FİZİK VE HIZ
   const yerCekimi = 0.7;
   const ziplamaGucu = -14;
+  const ikinciZiplamaGucu = -11.5; // çift zıplamada ikinci zıplama biraz daha zayıf
   const baslangicHizi = 5.5;
   const maksimumHiz = 18;
   const hizKatsayisi = 0.012; // skor arttıkça hız bununla orantılı artar
@@ -242,7 +276,7 @@
 
   // Durum: 'baslangic' | 'oyun' | 'durdu' | 'bitti'
   let durum = 'baslangic';
-  let skor = 0;
+  let skor = 0; // metre (rakım)
   let hiz = baslangicHizi;
   let zeminOffset = 0;
   let enYuksekSkor = parseInt(localStorage.getItem('enYuksekSkor')) || 0;
@@ -259,63 +293,134 @@
     return a.x < b.x + b.w && a.x + a.w > b.x && a.y < b.y + b.h && a.y + a.h > b.y;
   }
 
-  // AĞAÇLAR (ENGELLER)
-  const agacW = 56;
-  const agacH = 64;
-  let agaclar = [];
-  let sonAgactanBeriMesafe = 0;
-  let sonrakiAgacMesafesi = 600; // oyun başladıktan sonra biraz bekle
+  // Yeni bir parça, ekrandan çıkana kadar mevcut bir parçayla üst üste gelir mi?
+  // Her parça hiz × carpan ile sola kayar; kartal yerden hızlı olduğu için ileridekilere yetişebilir.
+  function ileridecakisir(yeni, mevcutlar, pay = 40) {
+    return mevcutlar.some(o => {
+      if (yeni.y >= o.y + o.h + 10 || o.y >= yeni.y + yeni.h + 10) return false; // dikeyde ayrı
+      const yc = yeni.carpan || 1;
+      const oc = o.carpan || 1;
+      const sure = Math.min((yeni.x + yeni.w) / yc, (o.x + o.w) / oc); // hiz'e bölünmüş süre
+      const d0 = yeni.x - o.x;
+      const d1 = d0 - (yc - oc) * sure;
+      const enAz = Math.min(d0, d1);
+      const enCok = Math.max(d0, d1);
+      return enCok > -yeni.w - pay && enAz < o.w + pay;
+    });
+  }
 
-  // İki ağaç arası en az: o anki hızda bir zıplamanın yatay mesafesi + 120 px.
-  function yeniAgacAraligi() {
-    const enAz = havadaKalma * hiz + 120;
+  // ENGELLER: ağaç, kaya (300 m'den sonra), kartal (600 m'den sonra)
+  const ENGEL = {
+    agac: { w: 56, h: 64 },
+    kaya: { w: 64, h: 32 },
+    kartal: { w: 64, h: 40 }
+  };
+  const kartalCarpani = 1.25; // kartal yerden biraz hızlı uçar
+  // Ayakta duran karakterin başının ~20 px üstü
+  const kartalY = zeminSeviyesi - 20 - ENGEL.kartal.h;
+  let engeller = [];
+  let sonEngeldenBeriMesafe = 0;
+  let sonrakiEngelMesafesi = 600; // oyun başladıktan sonra biraz bekle
+
+  // İki engel arası en az: o anki hızda bir zıplamanın yatay mesafesi + 120 px.
+  // Kartalın önünde ve arkasında biraz daha pay bırakılır.
+  function yeniEngelAraligi(tip) {
+    const enAz = havadaKalma * hiz + 120 + (tip === 'kartal' ? 60 : 0);
     const ekstra = Math.random() * Math.max(120, 500 - skor * 0.2);
-    return agacW + enAz + ekstra;
+    return ENGEL[tip].w + enAz + ekstra;
   }
 
-  function agaclariGuncelle(delta) {
-    const yol = hiz * delta;
-    sonAgactanBeriMesafe += yol;
-    if (sonAgactanBeriMesafe >= sonrakiAgacMesafesi) {
-      agaclar.push({ x: canvas.width, y: zeminY - agacH, w: agacW, h: agacH });
-      sonAgactanBeriMesafe = 0;
-      sonrakiAgacMesafesi = yeniAgacAraligi();
+  function engelOlustur(tip) {
+    const { w, h } = ENGEL[tip];
+    if (tip === 'kartal') {
+      // Kartal, şu an doğan bir yer engeliyle aynı anda karaktere varacak kadar sağda (ekran dışında) doğar;
+      // böylece yer engelleri arasındaki boşluk kuralı kartala da uyar.
+      const x = karakter.x + kartalCarpani * (canvas.width - karakter.x);
+      return { tip, x, y: kartalY, w, h, carpan: kartalCarpani, kare: 0 };
     }
-    agaclar.forEach(a => a.x -= yol);
-    agaclar = agaclar.filter(a => a.x + a.w > 0);
+    return { tip, x: canvas.width, y: zeminY - h, w, h, carpan: 1 };
   }
 
-  function cizAgaclar() {
-    agaclar.forEach(a => resimCiz(agacResmi, a.x, a.y, a.w, a.h, '#2F5D3A'));
+  let bekleyenTip = null; // sıradaki engelin türü, eşik geçilince bir kez seçilir
+
+  function engelleriGuncelle(delta) {
+    const yol = hiz * delta;
+    sonEngeldenBeriMesafe += yol;
+    if (sonEngeldenBeriMesafe >= sonrakiEngelMesafesi && !bekleyenTip) {
+      const kartalOlabilir = skor >= 600 && !engeller.some(e => e.tip === 'kartal');
+      if (kartalOlabilir && Math.random() < 0.2) bekleyenTip = 'kartal';
+      else if (skor >= 300 && Math.random() < 0.3) bekleyenTip = 'kaya';
+      else bekleyenTip = 'agac';
+    }
+    // Kartalın önünde de arkasındaki kadar fazladan pay olsun.
+    const gereken = sonrakiEngelMesafesi + (bekleyenTip === 'kartal' ? 60 : 0);
+    if (bekleyenTip && sonEngeldenBeriMesafe >= gereken) {
+      let tip = bekleyenTip;
+      let yeni = engelOlustur(tip);
+      const digerleri = [...powerUplar, ...cicekler];
+      if (tip === 'kartal' && ileridecakisir(yeni, digerleri)) {
+        tip = 'agac';
+        yeni = engelOlustur(tip);
+      }
+      // Çakışırsa bir sonraki kareye ertelenir (boşluk yalnızca büyür).
+      if (!ileridecakisir(yeni, digerleri)) {
+        engeller.push(yeni);
+        bekleyenTip = null;
+        sonEngeldenBeriMesafe = 0;
+        sonrakiEngelMesafesi = yeniEngelAraligi(tip);
+      }
+    }
+    engeller.forEach(e => {
+      e.x -= yol * e.carpan;
+      if (e.tip === 'kartal') e.kare += delta;
+    });
+    engeller = engeller.filter(e => e.x + e.w > 0);
   }
 
-  // POWER-UP'LAR
-  const powerUpBoyut = { kalkan: { w: 26, h: 30 }, ucma: { w: 33, h: 30 } };
+  function cizEngeller() {
+    engeller.forEach(e => {
+      if (e.tip === 'agac') resimCiz(agacResmi, e.x, e.y, e.w, e.h, '#2F5D3A');
+      else if (e.tip === 'kaya') resimCiz(kayaResmi, e.x, e.y, e.w, e.h, '#6B6B6B');
+      else resimCiz(kartalResimleri[Math.floor(e.kare / 8) % 2], e.x, e.y, e.w, e.h, '#5A3A22'); // ~8 karede bir kanat
+    });
+  }
+
+  // POWER-UP'LAR: kalkan, uçma, çift zıplama (eşit sıklıkta)
+  const powerUpBoyut = { kalkan: { w: 26, h: 30 }, ucma: { w: 33, h: 30 }, cift: { w: 36, h: 36 } };
+  const powerUpResmi = { kalkan: kalkanResmi, ucma: kanatResmi, cift: ciftZiplaResmi };
+  const powerUpRengi = { kalkan: '#6FAEB9', ucma: '#B2E50F', cift: '#F3701E' };
   const ucmaToplamSure = 200; // kare sayısı, yaklaşık 3-4 saniye
+  const ciftZiplaToplamSure = 8 * 60; // 8 sn
   const dokunulmazToplamSure = 36; // uçma bitince ~0,6 sn
   let powerUplar = [];
   let sonrakiPowerUpSayaci = 300;
   let kalkanAktif = false;
   let ucmaAktif = false;
   let ucmaSuresi = 0;
+  let ciftZiplaSuresi = 0;
+  let ikinciZiplamaHakki = false;
   let dokunulmazSure = 0;
 
   function powerUpOlustur() {
-    const tip = Math.random() < 0.5 ? 'kalkan' : 'ucma';
-    powerUplar.push({
-      x: canvas.width,
+    const tipler = ['kalkan', 'ucma', 'cift'];
+    const tip = tipler[Math.floor(Math.random() * tipler.length)];
+    const yeni = {
+      x: canvas.width + 20,
       y: zeminY - 110 - Math.random() * 50,
       w: powerUpBoyut[tip].w,
       h: powerUpBoyut[tip].h,
+      carpan: 1,
       tip: tip
-    });
+    };
+    if (ileridecakisir(yeni, [...engeller, ...cicekler, ...powerUplar])) return false;
+    powerUplar.push(yeni);
+    return true;
   }
 
   function powerUplariGuncelle(delta) {
     sonrakiPowerUpSayaci -= delta;
     if (sonrakiPowerUpSayaci <= 0) {
-      powerUpOlustur();
-      sonrakiPowerUpSayaci = 250 + Math.random() * 200;
+      sonrakiPowerUpSayaci = powerUpOlustur() ? 250 + Math.random() * 200 : 10;
     }
 
     powerUplar.forEach(p => p.x -= hiz * delta);
@@ -326,19 +431,79 @@
       if (!kesisir(karakter, p)) return true;
       if (p.tip === 'kalkan') {
         kalkanAktif = true;
-      } else {
+      } else if (p.tip === 'ucma') {
         ucmaAktif = true;
         ucmaSuresi = ucmaToplamSure;
         dokunulmazSure = 0;
+      } else {
+        ciftZiplaSuresi = ciftZiplaToplamSure;
+        if (karakter.ziplamada) ikinciZiplamaHakki = true;
       }
       return false; // toplandı, listeden çıkar
     });
   }
 
   function cizPowerUplar() {
-    powerUplar.forEach(p => {
-      const resim = p.tip === 'kalkan' ? kalkanResmi : kanatResmi;
-      resimCiz(resim, p.x, p.y, p.w, p.h, p.tip === 'kalkan' ? '#6FAEB9' : '#B2E50F');
+    powerUplar.forEach(p => resimCiz(powerUpResmi[p.tip], p.x, p.y, p.w, p.h, powerUpRengi[p.tip]));
+  }
+
+  // ÇİÇEKLER: ~15 sn'de bir; bazen yerde, bazen zıplama yüksekliğinde. +100 m.
+  const cicekW = 27;
+  const cicekH = 33;
+  let cicekler = [];
+  let sonrakiCicekSayaci = 15 * 60;
+  let ucanYazilar = [];
+
+  function cicekOlustur() {
+    const yerde = Math.random() < 0.5;
+    const yeni = {
+      x: canvas.width + 20,
+      y: yerde ? zeminY - cicekH : zeminY - cicekH - 70 - Math.random() * 40,
+      w: cicekW,
+      h: cicekH,
+      carpan: 1
+    };
+    if (ileridecakisir(yeni, [...engeller, ...powerUplar, ...cicekler], 60)) return false;
+    cicekler.push(yeni);
+    return true;
+  }
+
+  function cicekleriGuncelle(delta) {
+    sonrakiCicekSayaci -= delta;
+    if (sonrakiCicekSayaci <= 0) {
+      sonrakiCicekSayaci = cicekOlustur() ? (12 + Math.random() * 6) * 60 : 10;
+    }
+
+    cicekler.forEach(c => c.x -= hiz * delta);
+    cicekler = cicekler.filter(c => {
+      if (c.x + c.w <= 0) return false;
+      if (!kesisir(karakter, c)) return true;
+      skor += 100;
+      toplamaSesi();
+      ucanYazilar.push({ x: karakter.x + karakter.w / 2, y: karakter.y - 8, omur: 0 });
+      return false;
+    });
+
+    ucanYazilar.forEach(y => { y.omur += delta; y.y -= 0.8 * delta; });
+    ucanYazilar = ucanYazilar.filter(y => y.omur < 60);
+  }
+
+  function cizCicekler() {
+    cicekler.forEach(c => resimCiz(cicekResmi, c.x, c.y, c.w, c.h, '#E86FA0'));
+  }
+
+  function cizUcanYazilar() {
+    ucanYazilar.forEach(y => {
+      ctx.save();
+      ctx.globalAlpha = Math.max(0, 1 - y.omur / 60);
+      ctx.font = 'bold 16px sans-serif';
+      ctx.textAlign = 'center';
+      ctx.lineWidth = 3;
+      ctx.strokeStyle = 'rgba(26, 38, 38, 0.8)';
+      ctx.strokeText('+100 m', y.x, y.y);
+      ctx.fillStyle = '#B2E50F';
+      ctx.fillText('+100 m', y.x, y.y);
+      ctx.restore();
     });
   }
 
@@ -346,24 +511,33 @@
     return Math.floor(skor / 500) % 2 === 0 ? '#2C3E3E' : '#C1AB85';
   }
 
-  // Sol üst: etkin güçlendirmelerin küçük resimleri (uçmada kalan saniye).
+  // Sol üst: etkin güçlendirmelerin küçük resimleri (süreli olanlarda kalan saniye).
   function cizPowerUpDurumu() {
     let x = 15;
     const y = 12;
-    if (kalkanAktif) {
-      resimCiz(kalkanResmi, x, y, 26, 30, '#6FAEB9');
-      x += 36;
-    }
-    if (ucmaAktif) {
-      resimCiz(kanatResmi, x, y, 33, 30, '#B2E50F');
-      x += 39;
+    function saniye(kare) {
       ctx.save();
       ctx.fillStyle = yaziRengi();
       ctx.font = 'bold 14px sans-serif';
       ctx.textAlign = 'left';
       ctx.textBaseline = 'middle';
-      ctx.fillText(Math.ceil(ucmaSuresi / 60) + ' sn', x, y + 15);
+      ctx.fillText(Math.ceil(kare / 60) + ' sn', x, y + 15);
+      x += ctx.measureText(Math.ceil(kare / 60) + ' sn').width + 14;
       ctx.restore();
+    }
+    if (kalkanAktif) {
+      resimCiz(kalkanResmi, x, y, 26, 30, powerUpRengi.kalkan);
+      x += 36;
+    }
+    if (ucmaAktif) {
+      resimCiz(kanatResmi, x, y, 33, 30, powerUpRengi.ucma);
+      x += 39;
+      saniye(ucmaSuresi);
+    }
+    if (ciftZiplaSuresi > 0) {
+      resimCiz(ciftZiplaResmi, x, y + 3, 24, 24, powerUpRengi.cift);
+      x += 30;
+      saniye(ciftZiplaSuresi);
     }
   }
 
@@ -377,21 +551,21 @@
     ctx.restore();
   }
 
+  function engelleKesisiyor() {
+    const kk = carpismaKutusu(karakter);
+    return engeller.findIndex(e => kesisir(kk, carpismaKutusu(e)));
+  }
+
   function carpismaKontrol() {
     if (ucmaAktif || dokunulmazSure > 0) return false; // uçarken ve hemen sonrasında çarpmaz
-
-    const kk = carpismaKutusu(karakter);
-    for (let i = 0; i < agaclar.length; i++) {
-      if (kesisir(kk, carpismaKutusu(agaclar[i]))) {
-        if (kalkanAktif) {
-          kalkanAktif = false; // kalkan bir kere korur, sonra biter
-          agaclar.splice(i, 1); // çarpılan ağacı kaldır, tekrar çarpmasın
-          return false;
-        }
-        return true;
-      }
+    const i = engelleKesisiyor();
+    if (i < 0) return false;
+    if (kalkanAktif) {
+      kalkanAktif = false; // kalkan bir kere korur, sonra biter
+      engeller.splice(i, 1); // çarpılan engeli kaldır, tekrar çarpmasın
+      return false;
     }
-    return false;
+    return true;
   }
 
   // ARKA PLAN: zeminin üstü yavaş (~%15), altı oyun hızıyla kayar.
@@ -473,6 +647,14 @@
   }
 
   function karakterFizik(delta) {
+    if (ciftZiplaSuresi > 0) {
+      ciftZiplaSuresi -= delta;
+      if (ciftZiplaSuresi <= 0) {
+        ciftZiplaSuresi = 0;
+        ikinciZiplamaHakki = false;
+      }
+    }
+
     if (ucmaAktif) {
       karakter.y = zeminSeviyesi - 80 + Math.sin(zeminOffset * 0.1) * 12;
       karakter.ySpeed = 0;
@@ -481,6 +663,7 @@
       if (ucmaSuresi <= 0) {
         ucmaAktif = false;
         karakter.ziplamada = true; // yere düşsün
+        ikinciZiplamaHakki = ciftZiplaSuresi > 0;
         dokunulmazSure = dokunulmazToplamSure;
       }
       return;
@@ -493,22 +676,27 @@
       karakter.y = zeminSeviyesi;
       karakter.ySpeed = 0;
       karakter.ziplamada = false;
+      ikinciZiplamaHakki = false;
     }
 
     if (dokunulmazSure > 0) {
       dokunulmazSure -= delta;
-      // Süre dolduğunda hâlâ bir ağacın içindeyse, ağaçtan çıkana kadar dokunulmaz kal.
-      if (dokunulmazSure <= 0) {
-        const kk = carpismaKutusu(karakter);
-        if (agaclar.some(a => kesisir(kk, carpismaKutusu(a)))) dokunulmazSure = 1;
-      }
+      // Süre dolduğunda hâlâ bir engelin içindeyse, engelden çıkana kadar dokunulmaz kal.
+      if (dokunulmazSure <= 0 && engelleKesisiyor() >= 0) dokunulmazSure = 1;
     }
   }
 
-  function ziplat() {
-    if (!karakter.ziplamada && !ucmaAktif) {
+  // tekrar: Boşluk basılı tutulunca gelen tekrar olayı; ikinci zıplamayı tetiklemesin.
+  function ziplat(tekrar) {
+    if (ucmaAktif) return;
+    if (!karakter.ziplamada) {
       karakter.ySpeed = ziplamaGucu;
       karakter.ziplamada = true;
+      ikinciZiplamaHakki = ciftZiplaSuresi > 0;
+      sesCal(sesZipla);
+    } else if (ikinciZiplamaHakki && !tekrar) {
+      karakter.ySpeed = ikinciZiplamaGucu;
+      ikinciZiplamaHakki = false;
       sesCal(sesZipla);
     }
   }
@@ -557,14 +745,20 @@
     skor = 0;
     hiz = baslangicHizi;
     zeminOffset = 0;
-    agaclar = [];
-    sonAgactanBeriMesafe = 0;
-    sonrakiAgacMesafesi = 600;
+    engeller = [];
+    sonEngeldenBeriMesafe = 0;
+    sonrakiEngelMesafesi = 600;
+    bekleyenTip = null;
     powerUplar = [];
     sonrakiPowerUpSayaci = 300;
+    cicekler = [];
+    sonrakiCicekSayaci = 15 * 60;
+    ucanYazilar = [];
     kalkanAktif = false;
     ucmaAktif = false;
     ucmaSuresi = 0;
+    ciftZiplaSuresi = 0;
+    ikinciZiplamaHakki = false;
     dokunulmazSure = 0;
     karakter.y = zeminSeviyesi;
     karakter.ySpeed = 0;
@@ -589,7 +783,8 @@
   }
 
   // Tıklama, dokunma, ZIPLA ve Boşluk aynı işi yapar.
-  function girdi() {
+  function girdi(tekrar) {
+    sesBaglaminiHazirla(); // tarayıcılar sesi ancak bir kullanıcı hareketinden sonra açar
     if (durum === 'baslangic') {
       oyunuBaslat();
     } else if (durum === 'durdu') {
@@ -600,7 +795,7 @@
       oyunuSifirla();
       oyunuBaslat();
     } else {
-      ziplat();
+      ziplat(tekrar === true);
     }
   }
 
@@ -615,8 +810,9 @@
 
     if (durum === 'oyun') {
       karakterFizik(delta);
-      agaclariGuncelle(delta);
+      engelleriGuncelle(delta);
       powerUplariGuncelle(delta);
+      cicekleriGuncelle(delta);
       skor += 0.15 * delta;
       hiz = Math.min(baslangicHizi + skor * hizKatsayisi, maksimumHiz);
       zeminOffset += hiz * delta;
@@ -630,9 +826,11 @@
       cizBaslangicEkrani();
     } else {
       cizZeminCizgileri();
-      cizAgaclar();
+      cizCicekler();
+      cizEngeller();
       cizPowerUplar();
       cizKarakter();
+      cizUcanYazilar();
       cizSkor();
       cizPowerUpDurumu();
       if (durum === 'bitti') cizBitisEkrani();
@@ -666,17 +864,17 @@
     if (document.hidden && durum === 'oyun') durum = 'durdu';
   });
 
-  document.getElementById('baslaIkon').addEventListener('click', girdi);
+  document.getElementById('baslaIkon').addEventListener('click', () => girdi());
 
   // KLAVYE VE DOKUNMA KONTROLÜ
   document.addEventListener('keydown', (e) => {
     if (e.code !== 'Space') return;
     e.preventDefault();
     if (e.repeat && durum !== 'oyun') return; // basılı tutunca yeniden başlamasın
-    girdi();
+    girdi(e.repeat);
   });
 
-  canvas.addEventListener('click', girdi);
+  canvas.addEventListener('click', () => girdi());
 
   canvas.addEventListener('touchstart', (e) => {
     e.preventDefault();
