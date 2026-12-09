@@ -89,13 +89,13 @@ function oturumYaz(deger) {
 }
 
 let bildirimZamani = null;
-function bildir(metin, hataMi = false) {
+function bildir(metin, hataMi = false, sure = 0) {
   const kutu = $('bildirim');
   kutu.textContent = metin;
   kutu.className = 'fixed left-4 right-4 bottom-5 z-[60] mx-auto max-w-md rounded-xl px-4 py-3 text-sm font-semibold shadow-lg ' +
     (hataMi ? 'bg-danger text-white' : 'bg-highlight text-bg');
   clearTimeout(bildirimZamani);
-  bildirimZamani = setTimeout(() => kutu.classList.add('hidden'), hataMi ? 8000 : 4500);
+  bildirimZamani = setTimeout(() => kutu.classList.add('hidden'), sure || (hataMi ? 8000 : 4500));
 }
 
 async function api(yontem, { govde, sorgu = '' } = {}) {
@@ -1038,8 +1038,8 @@ const ALAN_TURLERI = {
 
     const guncelle = () => {
       const H = window.DenDenHarita;
-      const uzunluk = H ? H.kmYaz(H.km(noktalar)) : '';
-      bilgi.textContent = `${noktalar.length.toLocaleString('tr-TR')} nokta${uzunluk ? ' · ' + uzunluk : ''}`;
+      const ozet = H ? H.rotaOzetParcalari(noktalar).join(' · ') : '';
+      bilgi.textContent = `${noktalar.length.toLocaleString('tr-TR')} nokta${ozet ? ' · ' + ozet : ''}`;
       cizDugmesi.textContent = ciziyor ? 'Çizimi bitir' : 'Haritada çiz';
       cizDugmesi.setAttribute('aria-pressed', String(ciziyor));
       cizDugmesi.classList.toggle('!bg-accent', ciziyor);
@@ -1314,6 +1314,50 @@ const GPX_TOLERANS_M = 5;
 
 const koordinatYuvarla = (n) => Math.round(n * 1e6) / 1e6;
 
+// Yüksekliği olmayan noktaları Open-Meteo Elevation API'den (Copernicus DEM, 100'erli gruplar) doldurur.
+// Hiç hata fırlatmaz: { noktalar, not }. Bir grup alınamazsa durur; alınanlar kalır, not kısa açıklama olur.
+// Ücretsiz sürümün dakikalık sınırı var: uzun bir rota birkaç kayıtta tamamlanabilir (her kayıtta yalnızca eksikler istenir).
+const YUKSEKLIK_API = 'https://api.open-meteo.com/v1/elevation';
+const YUKSEKLIK_GRUP = 100;
+const YUKSEKLIK_ZAMAN_ASIMI = 15000;
+
+export async function yukseklikleriDoldur(noktalar, getir = fetch) {
+  const yeni = noktalar.map((p) => p.slice());
+  const eksik = [];
+  yeni.forEach((p, i) => {
+    if (p.length < 3 || !Number.isFinite(p[2])) eksik.push(i);
+  });
+  if (!eksik.length) return { noktalar: yeni, not: '' };
+  let alinan = 0;
+  let sebep = '';
+  for (let i = 0; i < eksik.length; i += YUKSEKLIK_GRUP) {
+    const grup = eksik.slice(i, i + YUKSEKLIK_GRUP);
+    const iptal = new AbortController();
+    const zaman = setTimeout(() => iptal.abort(), YUKSEKLIK_ZAMAN_ASIMI);
+    try {
+      const adres = `${YUKSEKLIK_API}?latitude=${grup.map((k) => yeni[k][0]).join(',')}&longitude=${grup.map((k) => yeni[k][1]).join(',')}`;
+      const yanit = await getir(adres, { signal: iptal.signal });
+      if (!yanit.ok) throw new Error(yanit.status === 429 ? 'yogun' : String(yanit.status));
+      const { elevation } = await yanit.json();
+      if (!Array.isArray(elevation) || elevation.length !== grup.length || !elevation.every(Number.isFinite)) throw new Error('cevap');
+      grup.forEach((k, j) => {
+        yeni[k] = [yeni[k][0], yeni[k][1], Math.round(elevation[j])];
+      });
+      alinan += grup.length;
+    } catch (hata) {
+      sebep = hata.message === 'yogun' ? 'servis şu an yoğun' : 'servis yanıt vermedi';
+      break;
+    } finally {
+      clearTimeout(zaman);
+    }
+  }
+  if (alinan === eksik.length) return { noktalar: yeni, not: '' };
+  const not = alinan
+    ? `Yüksekliklerin bir kısmı alınamadı (${sebep}; ${alinan}/${eksik.length}). Bir dakika sonra rotayı yeniden kaydedersen tamamlanır.`
+    : `Yükseklik bilgisi alınamadı (${sebep}); rota yüksekliksiz kaydedildi. Bir dakika sonra yeniden kaydedersen eklenir.`;
+  return { noktalar: yeni, not };
+}
+
 // harita.js'ten altlıklı Leaflet haritası; form sayfaya eklendikten sonra boyutunu günceller.
 function haritaHazirla(kutu, tamEkranKutusu, hazir) {
   const H = window.DenDenHarita;
@@ -1560,6 +1604,15 @@ async function kaydet(d, { hataKutusu, kaydetDugmesi }) {
     if (bolum.otomatikId && !kayit.id) {
       kayit.id = benzersiz(bolum.idKaynagi(kayit) || bolum.otomatikId, new Set(digerleri.map((k) => k.id)));
     }
+    // Rota: yüksekliği olmayan noktalar Open-Meteo'dan doldurulur; alınamazsa rota yine kaydedilir.
+    let yukseklikNotu = '';
+    if (bolum.yukseklikDoldur && Array.isArray(kayit.noktalar)) {
+      kaydetDugmesi.textContent = 'Yükseklikler alınıyor…';
+      const sonuc = await yukseklikleriDoldur(kayit.noktalar);
+      kayit.noktalar = sonuc.noktalar;
+      yukseklikNotu = sonuc.not;
+      kaydetDugmesi.textContent = 'Kaydediliyor…';
+    }
 
     const yeniFotolar = new Set(bolum.fotolar(kayit));
     const silinecekler = eski
@@ -1575,7 +1628,8 @@ async function kaydet(d, { hataKutusu, kaydetDugmesi }) {
     if (durum.duzen === d) durum.duzen = null;
     BOLUMLER.forEach(listeCiz); // faaliyetlerdeki "rota var", rotalardaki bağlantı uyarısı da güncellensin
     $('bolum-' + bolum.anahtar).scrollIntoView({ block: 'start' });
-    bildir(KAYDEDILDI);
+    if (yukseklikNotu) bildir(`${KAYDEDILDI} ${yukseklikNotu}`, false, 10000);
+    else bildir(KAYDEDILDI);
   } catch (hata) {
     if (!durum.sifre) return;
     hataGoster(hata.message);
@@ -1638,6 +1692,6 @@ function baslat() {
 }
 
 // Panelin durumu yalnızca testlerde ve hata ayıklarken okunur.
-export const _test = { durum, onizlemeler, islemUygula, enBuyukNumara, markdownResimleri, tarihYaz, ALAN_TURLERI, gpxOku, koordinatCoz };
+export const _test = { durum, onizlemeler, islemUygula, enBuyukNumara, markdownResimleri, tarihYaz, ALAN_TURLERI, gpxOku, koordinatCoz, yukseklikleriDoldur };
 
 baslat();

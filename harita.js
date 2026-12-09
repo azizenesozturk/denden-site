@@ -71,6 +71,101 @@
   }
 
   const kmYaz = (n) => n.toLocaleString('tr-TR', { minimumFractionDigits: 1, maximumFractionDigits: 1 }) + ' km';
+  const mYaz = (n) => Math.round(n).toLocaleString('tr-TR') + ' m';
+
+  // ---------- Yükseklik ----------
+
+  const YUKSEKLIK_ESIGI = 5; // m: bundan küçük dalgalanmalar tırmanış/inişe sayılmaz
+
+  const yukseklikVar = (nokta) => Array.isArray(nokta) && nokta.length >= 3 && Number.isFinite(Number(nokta[2]));
+
+  // Mesafe–yükseklik profili: [{ km, yukseklik, lat, lng }] (mesafe tüm noktalar üzerinden birikir;
+  // yalnızca yüksekliği olan noktalar listeye girer).
+  function profilVerisi(noktalar) {
+    const sonuc = [];
+    let toplam = 0;
+    let onceki = null;
+    for (const nokta of Array.isArray(noktalar) ? noktalar : []) {
+      const ll = noktaLatLng(nokta);
+      if (!ll) continue;
+      if (onceki) toplam += haversine(onceki, ll);
+      onceki = ll;
+      if (yukseklikVar(nokta)) sonuc.push({ km: toplam, yukseklik: Number(nokta[2]), lat: ll[0], lng: ll[1] });
+    }
+    return sonuc;
+  }
+
+  // { tirmanis, inis, enYuksek, enAlcak } ya da yükseklikli nokta 2'den azsa null.
+  // Tırmanış/iniş: son sayılan yükseklikten en az 5 m ayrılınca sayılır (GPS/DEM gürültüsü birikmez).
+  function yukseklikOzeti(noktalar) {
+    const y = (Array.isArray(noktalar) ? noktalar : []).filter(yukseklikVar).map((p) => Number(p[2]));
+    if (y.length < 2) return null;
+    let tirmanis = 0;
+    let inis = 0;
+    let referans = y[0];
+    for (const e of y) {
+      if (e - referans >= YUKSEKLIK_ESIGI) {
+        tirmanis += e - referans;
+        referans = e;
+      } else if (referans - e >= YUKSEKLIK_ESIGI) {
+        inis += referans - e;
+        referans = e;
+      }
+    }
+    return { tirmanis, inis, enYuksek: Math.max(...y), enAlcak: Math.min(...y) };
+  }
+
+  // ---------- GPX indir ----------
+
+  const xmlKacis = (metin) => String(metin == null ? '' : metin)
+    .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+
+  function gpxOlustur(rota) {
+    const ad = xmlKacis(rota.ad || rota.id || 'Rota');
+    const noktalar = (Array.isArray(rota.noktalar) ? rota.noktalar : []).map((p) => {
+      const ll = noktaLatLng(p);
+      if (!ll) return '';
+      const ele = yukseklikVar(p) ? `<ele>${Number(p[2])}</ele>` : '';
+      return `      <trkpt lat="${ll[0]}" lon="${ll[1]}">${ele}</trkpt>`;
+    }).filter(Boolean);
+    return [
+      '<?xml version="1.0" encoding="UTF-8"?>',
+      '<gpx version="1.1" creator="DenDen" xmlns="http://www.topografix.com/GPX/1/1">',
+      `  <metadata><name>${ad}</name></metadata>`,
+      `  <trk>`,
+      `    <name>${ad}</name>`,
+      '    <trkseg>',
+      ...noktalar,
+      '    </trkseg>',
+      '  </trk>',
+      '</gpx>',
+      ''
+    ].join('\n');
+  }
+
+  function gpxIndir(rota) {
+    const blob = new Blob([gpxOlustur(rota)], { type: 'application/gpx+xml' });
+    const adres = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = adres;
+    a.download = `${String(rota.id || 'rota').replace(/[^a-z0-9-]+/gi, '-') || 'rota'}.gpx`;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(adres), 10000);
+  }
+
+  // Rota penceresi ve faaliyet sayfası için kısa özet: "5,1 km · ↑ 120 m · en yüksek 446 m"
+  function rotaOzetParcalari(noktalar, { inis = false } = {}) {
+    const parcalar = [kmYaz(km(noktalar))];
+    const o = yukseklikOzeti(noktalar);
+    if (o) {
+      parcalar.push(`↑ ${mYaz(o.tirmanis)}`);
+      if (inis) parcalar.push(`↓ ${mYaz(o.inis)}`);
+      parcalar.push(`en yüksek ${mYaz(o.enYuksek)}`);
+    }
+    return parcalar;
+  }
 
   let veriSozu = null;
   // data/faaliyetler.json'daki id'ler: rotanın bağlı faaliyeti hâlâ var mı?
@@ -179,6 +274,24 @@
       .dh-pencere .dh-aciklama { margin: 0; white-space: pre-line; max-height: 9.5em; overflow-y: auto; }
       .dh-baglanti { display: inline-block; margin-top: 8px; color: ${RENK.accent} !important; font-weight: 600; text-decoration: none; }
       .dh-baglanti:hover { text-decoration: underline; }
+      .dh-alt-baglantilar { display: flex; flex-wrap: wrap; gap: 4px 14px; align-items: center; }
+      .dh-pencere button.dh-baglanti { background: none; border: 0; padding: 0; font: inherit; font-weight: 600; cursor: pointer; }
+
+      /* Yükseklik profili */
+      .dh-profil { color: ${RENK.text}; font: 12px/1.4 system-ui, -apple-system, "Segoe UI", sans-serif; }
+      .dh-profil-cerceve { position: relative; height: 160px; background: ${RENK.card}; border-radius: 10px; overflow: hidden;
+        touch-action: pan-y; cursor: crosshair; user-select: none; -webkit-user-select: none; }
+      .dh-profil-cerceve svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+      .dh-profil-y { position: absolute; left: 6px; transform: translateY(-50%); font-size: 11px; font-weight: 600; color: ${RENK.krem};
+        background: rgba(26,38,38,0.6); padding: 0 5px; border-radius: 4px; pointer-events: none; }
+      .dh-profil-cizgi { position: absolute; top: 0; bottom: 0; width: 1px; background: rgba(243,233,210,0.75); display: none; pointer-events: none; }
+      .dh-profil-nokta { position: absolute; width: 11px; height: 11px; border-radius: 50%; background: ${RENK.highlight};
+        border: 2px solid ${RENK.krem}; transform: translate(-50%, -50%); display: none; pointer-events: none; box-sizing: border-box; }
+      .dh-profil-etiket { position: absolute; top: 6px; transform: translateX(-50%); background: rgba(26,38,38,0.92); color: ${RENK.krem};
+        font-weight: 600; padding: 3px 8px; border-radius: 6px; white-space: nowrap; display: none; pointer-events: none; }
+      .dh-goster .dh-profil-cizgi, .dh-goster .dh-profil-nokta, .dh-goster .dh-profil-etiket { display: block; }
+      .dh-profil-x { display: flex; justify-content: space-between; font-size: 11px; opacity: 0.7; margin-top: 4px; }
+      .dh-profil-kaynak { font-size: 11px; opacity: 0.55; margin: 2px 0 0; }
 
       .dh-uyari { position: absolute; top: 10px; left: 50%; transform: translateX(-50%); z-index: 1001; max-width: 80%;
         background: rgba(26,38,38,0.92); color: ${RENK.krem}; border: 1px solid rgba(255,255,255,0.15); border-radius: 8px;
@@ -236,12 +349,15 @@
     </div>`;
   }
 
-  function rotaPenceresi(rota, uzunluk, faaliyetVar) {
+  function rotaPenceresi(rota, faaliyetVar) {
     return `<div class="dh-pencere">
       <h4>${kacis(rota.ad)}</h4>
-      <div class="dh-ust">${rozet(rota.kategori)}<span class="dh-km">${kmYaz(uzunluk)}</span></div>
+      <div class="dh-ust">${rozet(rota.kategori)}<span class="dh-km">${kacis(rotaOzetParcalari(rota.noktalar).join(' · '))}</span></div>
       ${rota.aciklama ? `<p class="dh-aciklama">${kacis(rota.aciklama)}</p>` : ''}
-      ${faaliyetVar ? `<a class="dh-baglanti" href="faaliyet-detay.html?id=${encodeURIComponent(rota.faaliyet)}">Faaliyete git →</a>` : ''}
+      <div class="dh-alt-baglantilar">
+        ${faaliyetVar ? `<a class="dh-baglanti" href="faaliyet-detay.html?id=${encodeURIComponent(rota.faaliyet)}">Faaliyete git →</a>` : ''}
+        <button type="button" class="dh-baglanti dh-gpx" data-gpx="${kacis(rota.id || '')}">GPX indir ↓</button>
+      </div>
     </div>`;
   }
 
@@ -522,13 +638,15 @@
     const pencereAyari = { maxWidth: 280, minWidth: 200, autoPanPadding: [20, 20] };
 
     const ogeler = []; // { kategori, katman, sinirlar }
+    const rotaKayitlari = new Map(); // id -> rota (GPX indir)
     yerler.forEach((yer) => {
       const isaret = L.marker([yer.lat, yer.lng], { icon: isaretIkonu(yer.kategori), title: yer.ad, riseOnHover: true })
         .bindPopup(yerPenceresi(yer), pencereAyari);
       ogeler.push({ kategori: kategori(yer.kategori).key, katman: isaret, sinirlar: L.latLngBounds([[yer.lat, yer.lng]]) });
     });
     rotalar.forEach((rota) => {
-      const icerik = rotaPenceresi(rota, km(rota.cizgi), Boolean(rota.faaliyet) && faaliyetler.has(rota.faaliyet));
+      const icerik = rotaPenceresi(rota, Boolean(rota.faaliyet) && faaliyetler.has(rota.faaliyet));
+      rotaKayitlari.set(String(rota.id || ''), rota);
       const golge = L.polyline(rota.cizgi, { color: RENK.bg, weight: 7, opacity: 0.75, interactive: false });
       const cizgi = L.polyline(rota.cizgi, { color: RENK.accent, weight: 4, opacity: 1 }).bindPopup(icerik, pencereAyari);
       const bas = L.marker(rota.cizgi[0], { icon: isaretIkonu(rota.kategori, true), title: rota.ad, riseOnHover: true })
@@ -537,6 +655,17 @@
       ogeler.push({ kategori: kategori(rota.kategori).key, katman: grup, sinirlar: cizgi.getBounds() });
     });
     ogeler.forEach((o) => o.katman.addTo(harita));
+
+    // Rota penceresindeki "GPX indir"
+    harita.on('popupopen', (e) => {
+      const dugme = e.popup.getElement() && e.popup.getElement().querySelector('[data-gpx]');
+      if (!dugme || dugme.dataset.bagli) return;
+      dugme.dataset.bagli = '1';
+      dugme.addEventListener('click', () => {
+        const rota = rotaKayitlari.get(dugme.dataset.gpx);
+        if (rota) gpxIndir(rota);
+      });
+    });
 
     function sigdir(liste, animasyon) {
       const sinir = L.latLngBounds([]);
@@ -596,5 +725,118 @@
     return harita;
   }
 
-  window.DenDenHarita = { kur, veri, km, kmYaz, KATEGORILER, kategori, temelHarita, noktaLatLng };
+  // ---------- Yükseklik profili (düz SVG) ----------
+  // kutu içine mesafe–yükseklik alan grafiği çizer; parmak/fare gezdirince mesafe ve yükseklik yazar,
+  // ayar.harita verilirse haritada o noktada bir işaret dolaşır. Yükseklik yoksa çizmez, false döner.
+  let profilSayaci = 0;
+  function profilCiz(kutu, rota, ayar = {}) {
+    stilEkle();
+    const veri = profilVerisi(rota.noktalar);
+    if (veri.length < 2) return false;
+    const no = ++profilSayaci;
+    const G = 600;
+    const Y = 160;
+    const toplamKm = veri[veri.length - 1].km;
+    const yukseklikler = veri.map((v) => v.yukseklik);
+    const enAlcak = Math.min(...yukseklikler);
+    const enYuksek = Math.max(...yukseklikler);
+    let alt = enAlcak;
+    let ust = enYuksek;
+    if (ust - alt < 20) {
+      const orta = (ust + alt) / 2;
+      alt = orta - 10;
+      ust = orta + 10;
+    }
+    const pay = (ust - alt) * 0.12;
+    alt -= pay;
+    ust += pay;
+    const x = (k) => (toplamKm > 0 ? (k / toplamKm) * G : 0);
+    const y = (e) => Y - ((e - alt) / (ust - alt)) * Y;
+    const cizgi = veri.map((v, i) => `${i ? 'L' : 'M'}${x(v.km).toFixed(1)} ${y(v.yukseklik).toFixed(1)}`).join('');
+    const alan = `${cizgi}L${G} ${Y}L0 ${Y}Z`;
+    const yuzde = (e) => `${((y(e) / Y) * 100).toFixed(2)}%`;
+
+    kutu.innerHTML = `
+      <div class="dh-profil">
+        <div class="dh-profil-cerceve" role="img" aria-label="Yükseklik profili: ${kacis(kmYaz(toplamKm))}, en düşük ${kacis(mYaz(enAlcak))}, en yüksek ${kacis(mYaz(enYuksek))}">
+          <svg viewBox="0 0 ${G} ${Y}" preserveAspectRatio="none" aria-hidden="true">
+            <defs>
+              <linearGradient id="dh-profil-renk-${no}" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0" stop-color="${RENK.accent}" stop-opacity="0.55"/>
+                <stop offset="1" stop-color="${RENK.accent}" stop-opacity="0.06"/>
+              </linearGradient>
+            </defs>
+            ${[0.25, 0.5, 0.75].map((o) => `<line x1="0" x2="${G}" y1="${Y * o}" y2="${Y * o}" stroke="rgba(255,255,255,0.08)" vector-effect="non-scaling-stroke"/>`).join('')}
+            <path d="${alan}" fill="url(#dh-profil-renk-${no})"/>
+            <path d="${cizgi}" fill="none" stroke="${RENK.accent}" stroke-width="2" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>
+          </svg>
+          <span class="dh-profil-y" style="top:${yuzde(enYuksek)}">${kacis(mYaz(enYuksek))}</span>
+          <span class="dh-profil-y" style="top:${yuzde(enAlcak)}">${kacis(mYaz(enAlcak))}</span>
+          <div class="dh-profil-cizgi"></div>
+          <div class="dh-profil-nokta"></div>
+          <div class="dh-profil-etiket" aria-live="polite"></div>
+        </div>
+        <div class="dh-profil-x"><span>0 km</span><span>${kacis(kmYaz(toplamKm))}</span></div>
+        <p class="dh-profil-kaynak">Yükseklik: Copernicus DEM · Open-Meteo</p>
+      </div>`;
+
+    const cerceve = kutu.querySelector('.dh-profil-cerceve');
+    const dikey = cerceve.querySelector('.dh-profil-cizgi');
+    const nokta = cerceve.querySelector('.dh-profil-nokta');
+    const etiket = cerceve.querySelector('.dh-profil-etiket');
+    const harita = ayar.harita;
+    let isaret = null;
+
+    // Mesafeye en yakın profil noktası (ikili arama)
+    function enYakin(hedef) {
+      let a = 0;
+      let b = veri.length - 1;
+      while (b - a > 1) {
+        const m = (a + b) >> 1;
+        if (veri[m].km < hedef) a = m; else b = m;
+      }
+      return hedef - veri[a].km <= veri[b].km - hedef ? a : b;
+    }
+
+    function goster(clientX) {
+      const r = cerceve.getBoundingClientRect();
+      if (!r.width) return;
+      const oran = Math.min(1, Math.max(0, (clientX - r.left) / r.width));
+      const v = veri[enYakin(oran * toplamKm)];
+      const px = (x(v.km) / G) * r.width;
+      const py = (y(v.yukseklik) / Y) * r.height;
+      cerceve.classList.add('dh-goster');
+      dikey.style.left = `${px}px`;
+      nokta.style.left = `${px}px`;
+      nokta.style.top = `${py}px`;
+      etiket.textContent = `${kmYaz(v.km)} · ${mYaz(v.yukseklik)}`;
+      const yarim = etiket.offsetWidth / 2;
+      etiket.style.left = `${Math.min(r.width - yarim - 4, Math.max(yarim + 4, px))}px`;
+      if (harita && window.L) {
+        if (!isaret) {
+          isaret = window.L.circleMarker([v.lat, v.lng], {
+            radius: 7, color: RENK.krem, weight: 2, fillColor: RENK.highlight, fillOpacity: 1, interactive: false
+          });
+        }
+        isaret.setLatLng([v.lat, v.lng]);
+        if (!harita.hasLayer(isaret)) isaret.addTo(harita);
+      }
+    }
+
+    function gizle() {
+      cerceve.classList.remove('dh-goster');
+      if (isaret && harita) harita.removeLayer(isaret);
+    }
+
+    cerceve.addEventListener('pointerdown', (e) => goster(e.clientX));
+    cerceve.addEventListener('pointermove', (e) => goster(e.clientX));
+    cerceve.addEventListener('pointerleave', gizle);
+    cerceve.addEventListener('pointercancel', gizle);
+    return true;
+  }
+
+  window.DenDenHarita = {
+    kur, veri, km, kmYaz, mYaz, KATEGORILER, kategori, temelHarita, noktaLatLng,
+    yukseklikOzeti, profilVerisi, profilCiz, rotaOzetParcalari, gpxOlustur, gpxIndir
+  };
 })();

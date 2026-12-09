@@ -361,7 +361,7 @@
 
         <!-- ROTA (yalnızca bu faaliyete bağlı rota varsa görünür) -->
         <div id="rotaBolumu" class="hidden mb-8">
-          <div class="flex items-baseline justify-between gap-3 mb-3">
+          <div class="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1 mb-3">
             <h3 class="text-heading text-lg font-bold">Rota</h3>
             <span id="rotaKm" class="text-highlight text-sm font-semibold"></span>
           </div>
@@ -371,6 +371,8 @@
               Haritayı kullanmak için dokun
             </button>
           </div>
+          <!-- Her rota için yükseklik profili + GPX indir (JS doldurur) -->
+          <div id="rotaProfilleri" class="mt-4 space-y-6"></div>
         </div>
 
         <h3 class="text-heading text-lg font-bold mb-3">Anılarım</h3>
@@ -389,21 +391,60 @@
     })
     .catch(err => console.error('Faaliyet yüklenemedi:', err));
 
-  // Bu faaliyete bağlı rota varsa küçük harita; yoksa (ya da veri gelmezse) hiçbir şey gösterme
+  // Bu faaliyete bağlı rota varsa: harita, her rota için yükseklik profili ve GPX indir.
+  // Yoksa (ya da veri gelmezse) hiçbir şey gösterme.
   function rotaGoster(id) {
-    DenDenHarita.veri()
-      .then(({ rotalar }) => {
+    const H = DenDenHarita;
+    H.veri()
+      .then(async ({ rotalar }) => {
         const rotam = rotalar.filter(r => r.faaliyet === id && Array.isArray(r.noktalar) && r.noktalar.length >= 2);
         if (!rotam.length) return;
-        const toplam = rotam.reduce((t, r) => t + DenDenHarita.km(r.noktalar), 0);
-        document.getElementById('rotaKm').textContent = DenDenHarita.kmYaz(toplam);
+
+        // Başlıkta toplamlar: km · ↑ tırmanış · ↓ iniş · en yüksek nokta (yükseklik varsa)
+        const toplamKm = rotam.reduce((t, r) => t + H.km(r.noktalar), 0);
+        const ozetler = rotam.map(r => H.yukseklikOzeti(r.noktalar)).filter(Boolean);
+        const parcalar = [H.kmYaz(toplamKm)];
+        if (ozetler.length) {
+          parcalar.push('↑ ' + H.mYaz(ozetler.reduce((t, o) => t + o.tirmanis, 0)));
+          parcalar.push('↓ ' + H.mYaz(ozetler.reduce((t, o) => t + o.inis, 0)));
+          parcalar.push('en yüksek ' + H.mYaz(Math.max(...ozetler.map(o => o.enYuksek))));
+        }
+        document.getElementById('rotaKm').textContent = parcalar.join(' · ');
         document.getElementById('rotaBolumu').classList.remove('hidden');
-        DenDenHarita.kur(document.getElementById('rotaHaritasi'), {
+
+        const harita = await H.kur(document.getElementById('rotaHaritasi'), {
           yerler: [],
           rotalar: rotam,
           faaliyetLinki: false,
           tamEkranKutusu: document.getElementById('rotaKutusu'),
           ortu: document.getElementById('rotaOrtusu'),
+        });
+
+        const profiller = document.getElementById('rotaProfilleri');
+        rotam.forEach(rota => {
+          const blok = document.createElement('div');
+          if (rotam.length > 1) {
+            const ust = document.createElement('div');
+            ust.className = 'flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1 mb-2';
+            const ad = document.createElement('h4');
+            ad.className = 'text-heading font-semibold';
+            ad.textContent = rota.ad || rota.id;
+            const ozet = document.createElement('span');
+            ozet.className = 'text-highlight text-xs sm:text-sm font-semibold';
+            ozet.textContent = H.rotaOzetParcalari(rota.noktalar, { inis: true }).join(' · ');
+            ust.append(ad, ozet);
+            blok.append(ust);
+          }
+          const profil = document.createElement('div');
+          blok.append(profil);
+          if (!H.profilCiz(profil, rota, { harita })) profil.remove();
+          const indir = document.createElement('button');
+          indir.type = 'button';
+          indir.className = 'mt-3 inline-flex items-center gap-2 text-accent text-sm font-semibold border border-accent/50 rounded-lg px-3 py-2 hover:bg-accent/10 transition';
+          indir.textContent = rotam.length > 1 ? `GPX indir: ${rota.ad || rota.id} ↓` : 'GPX indir ↓';
+          indir.addEventListener('click', () => H.gpxIndir(rota));
+          blok.append(indir);
+          profiller.append(blok);
         });
       })
       .catch(err => console.error('Rota yüklenemedi:', err));

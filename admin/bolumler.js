@@ -219,6 +219,7 @@ export const BOLUMLER = [
     tekil: 'Rota',
     idli: true,
     otomatikId: 'rota',
+    yukseklikDoldur: true, // kaydederken eksik yükseklikler Open-Meteo'dan (admin/panel.js)
     idKaynagi: (kayit) => sadelestir(kayit.ad),
     yeni: () => ({ id: '', ad: '', kategori: 'yürüyüş', aciklama: '', faaliyet: '', noktalar: [] }),
     listeBasligi: (k) => k.ad || '(adsız)',
