@@ -136,6 +136,15 @@
       <div id="baslaIkon" class="absolute left-1/2 -translate-x-1/2 top-[42%] text-accent cursor-pointer hover:opacity-80 transition">
   <svg class="w-8 h-8 md:w-10 md:h-10" xmlns="http://www.w3.org/2000/svg" fill="currentColor" viewBox="0 0 24 24"><path d="M16 13v-2h-2v2h2Zm-2-2V9h-2v2h2Zm0 4v-2h-2v2h2Zm-2-6V7h-2v2h2Zm0 8v-2h-2v2h2ZM10 7V5H8v2h2Zm0 12v-2H8v2h2Z"/></svg>
 </div>
+      <!-- Ses düğmesi: sağ alt köşede, zeminin üstündeki yazılardan uzakta. M tuşu da aynı işi yapar. -->
+      <button id="sesDugmesi" type="button" aria-pressed="false" aria-label="Sesi kapat (M)" title="Sesi kapat (M)"
+        class="absolute right-2 bottom-2 md:right-3 md:bottom-3 p-1.5 rounded-md bg-bg/60 text-krem hover:text-accent transition select-none" style="touch-action: manipulation;">
+        <svg class="w-5 h-5 md:w-6 md:h-6 block" viewBox="0 0 16 16" fill="currentColor" shape-rendering="crispEdges" aria-hidden="true">
+          <path d="M1 6h3v4H1zM4 5h1v6H4zM5 4h1v8H5zM6 3h1v10H6zM7 2h1v12H7z"/>
+          <g id="sesDalgalari"><path d="M10 6h1v4h-1zM12 4h1v1h-1zM13 5h1v6h-1zM12 11h1v1h-1z"/></g>
+          <g id="sesCizgisi" style="display:none" fill="#F3701E"><path d="M0 1h2v1h-2zM1 2h2v1h-2zM2 3h2v1h-2zM3 4h2v1h-2zM4 5h2v1h-2zM5 6h2v1h-2zM6 7h2v1h-2zM7 8h2v1h-2zM8 9h2v1h-2zM9 10h2v1h-2zM10 11h2v1h-2zM11 12h2v1h-2zM12 13h2v1h-2zM13 14h2v1h-2zM14 15h2v1h-2z"/></g>
+        </svg>
+      </button>
     </div>
 
     
@@ -223,35 +232,69 @@
   const sesZipla = new Audio('sounds/zipla.wav');
   sesZipla.volume = 0.3;
 
+  // SES AYARI: sağ alttaki düğme ya da M tuşu bütün sesleri açar/kapatır; seçim tarayıcıda kalır.
+  const SES_ANAHTARI = 'oyunSesKapali';
+  let sesAcik = true;
+  try { sesAcik = localStorage.getItem(SES_ANAHTARI) !== '1'; } catch (e) {}
+
   function sesCal(ses) {
+    if (!sesAcik) return;
     ses.currentTime = 0;
     ses.play().catch(() => {});
   }
 
-  // Çiçek toplama sesi: dosya yerine Web Audio ile kısa iki notalı bir çın.
+  // Zıplama dışındaki sesler dosya yerine Web Audio ile: kısa ve yumuşak.
   let sesBaglami = null;
   function sesBaglaminiHazirla() {
     if (sesBaglami) return;
     const Baglam = window.AudioContext || window.webkitAudioContext;
     if (Baglam) { try { sesBaglami = new Baglam(); } catch (e) {} }
   }
-  function toplamaSesi() {
-    if (!sesBaglami) return;
+
+  // notalar: [frekans, gecikme (sn), süre (sn)]; kayma verilirse frekans o değere süzülür.
+  function notalarCal(notalar, { tip = 'square', ses = 0.06, kayma = null } = {}) {
+    if (!sesAcik || !sesBaglami) return;
     try {
       if (sesBaglami.state === 'suspended') sesBaglami.resume();
       const t = sesBaglami.currentTime;
-      [[880, 0], [1320, 0.08]].forEach(([frekans, gecikme]) => {
+      notalar.forEach(([frekans, gecikme, sure]) => {
         const osc = sesBaglami.createOscillator();
         const kazanc = sesBaglami.createGain();
-        osc.type = 'square';
-        osc.frequency.value = frekans;
-        kazanc.gain.setValueAtTime(0.06, t + gecikme);
-        kazanc.gain.exponentialRampToValueAtTime(0.001, t + gecikme + 0.12);
+        osc.type = tip;
+        osc.frequency.setValueAtTime(frekans, t + gecikme);
+        if (kayma) osc.frequency.exponentialRampToValueAtTime(kayma, t + gecikme + sure);
+        // Yumuşak giriş (tık sesi olmasın) ve sönümlenme
+        kazanc.gain.setValueAtTime(0.0001, t + gecikme);
+        kazanc.gain.exponentialRampToValueAtTime(ses, t + gecikme + 0.01);
+        kazanc.gain.exponentialRampToValueAtTime(0.0001, t + gecikme + sure);
         osc.connect(kazanc).connect(sesBaglami.destination);
         osc.start(t + gecikme);
-        osc.stop(t + gecikme + 0.13);
+        osc.stop(t + gecikme + sure + 0.02);
       });
     } catch (e) {}
+  }
+
+  // Çiçek: kısa iki notalı çın (eskisiyle aynı)
+  function toplamaSesi() {
+    notalarCal([[880, 0, 0.12], [1320, 0.08, 0.12]], { tip: 'square', ses: 0.06 });
+  }
+  // Güçlendirme: yukarı çıkan üç nota
+  function gucSesi() {
+    notalarCal([[523, 0, 0.09], [659, 0.06, 0.09], [784, 0.12, 0.14]], { tip: 'triangle', ses: 0.09 });
+  }
+  // Kalkan kırıldı: aşağı süzülen kısa bir "pıt"
+  function kalkanKirildiSesi() {
+    notalarCal([[620, 0, 0.18]], { tip: 'triangle', ses: 0.09, kayma: 180 });
+    notalarCal([[1240, 0, 0.06]], { tip: 'square', ses: 0.025 });
+  }
+  // Oyun bitti: inen üç nota
+  function bitisSesi() {
+    notalarCal([[392, 0, 0.16], [330, 0.15, 0.16], [262, 0.3, 0.32]], { tip: 'triangle', ses: 0.08 });
+  }
+  // Zirve: kısa zafer melodisi (Do–Mi–Sol–Do, son nota uzun)
+  function zirveMelodisi() {
+    notalarCal([[523, 0, 0.12], [659, 0.11, 0.12], [784, 0.22, 0.12], [1047, 0.33, 0.45]], { tip: 'triangle', ses: 0.09 });
+    notalarCal([[1047, 0.33, 0.3]], { tip: 'square', ses: 0.018 });
   }
 
   // FİZİK VE HIZ
@@ -429,6 +472,7 @@
     // Karakterle çarpışma (toplama)
     powerUplar = powerUplar.filter(p => {
       if (!kesisir(karakter, p)) return true;
+      gucSesi();
       if (p.tip === 'kalkan') {
         kalkanAktif = true;
       } else if (p.tip === 'ucma') {
@@ -507,6 +551,185 @@
     });
   }
 
+  // ZİRVELER: skor (rakım) bir yüksekliği geçince kutlama.
+  // Liste: rotaların en yüksek noktaları + zirveM'i olan faaliyetler + sabit dağlar; yüksekliğe göre sıralı.
+  const SABIT_DAGLAR = [
+    { ad: 'Uludağ', m: 2543, tur: 'zirve' },
+    { ad: 'Erciyes', m: 3917, tur: 'zirve' },
+    { ad: 'Süphan', m: 4058, tur: 'zirve' },
+    { ad: 'Ağrı Dağı', m: 5137, tur: 'zirve' },
+    { ad: 'Everest', m: 8849, tur: 'zirve' }
+  ];
+  const zirveSirala = (liste) => liste.slice().sort((a, b) => a.m - b.m || a.ad.localeCompare(b.ad, 'tr'));
+  let zirveler = zirveSirala(SABIT_DAGLAR);
+  let siradakiZirve = 0;     // zirveler içinde henüz geçilmeyen ilk yükseklik
+  let buTurEnYuksek = null;  // bu turda ulaşılan en yüksek yer
+  const metreYaz = (m) => Math.round(m).toLocaleString('tr-TR') + ' m'; // 1.514 m
+
+  function siradakiniBul() {
+    siradakiZirve = zirveler.findIndex(z => z.m > Math.floor(skor));
+    if (siradakiZirve < 0) siradakiZirve = zirveler.length;
+  }
+
+  async function zirveListesiHazirla() {
+    const oku = (yol) => fetch(yol).then(c => (c.ok ? c.json() : Promise.reject(new Error(yol))));
+    const [rotalar, faaliyetler] = await Promise.allSettled([oku('data/rotalar.json'), oku('data/faaliyetler.json')]);
+    const ek = [];
+    if (rotalar.status === 'fulfilled' && Array.isArray(rotalar.value)) {
+      rotalar.value.forEach(r => {
+        const y = (Array.isArray(r.noktalar) ? r.noktalar : [])
+          .map(p => (Array.isArray(p) ? Number(p[2]) : NaN)).filter(Number.isFinite);
+        if (y.length && r.ad) ek.push({ ad: String(r.ad), m: Math.round(Math.max(...y)), tur: 'rota' });
+      });
+    }
+    if (faaliyetler.status === 'fulfilled' && Array.isArray(faaliyetler.value)) {
+      faaliyetler.value.forEach(f => {
+        const m = parseFloat(f.zirveM);
+        if (m > 0 && f.rota) ek.push({ ad: String(f.rota), m: Math.round(m), tur: 'zirve' });
+      });
+    }
+    if (!ek.length) return; // veri gelmezse yalnızca sabit liste
+    const gorulen = new Set();
+    zirveler = zirveSirala([...ek, ...SABIT_DAGLAR].filter(z => {
+      const anahtar = z.ad.toLocaleLowerCase('tr-TR') + '|' + z.m;
+      if (gorulen.has(anahtar)) return false;
+      gorulen.add(anahtar);
+      return z.m > 0;
+    }));
+    siradakiniBul(); // oyun sürerken gelirse geçmişteki yükseklikler kutlanmaz
+  }
+  zirveListesiHazirla().catch(() => {});
+
+  // Kutlama: üstte ortada açılan şerit + piksel konfeti + melodi, ~2,5 sn; birden fazlaysa sırayla.
+  const KUTLAMA_SURESI = 150;  // kare (~2,5 sn)
+  const KUTLAMA_ACILIS = 10;
+  const KUTLAMA_KAPANIS = 14;
+  const KONFETI_RENKLERI = ['#F3701E', '#B2E50F', '#7BA7AF', '#F3E9D2', '#C1AB85', '#6FAEB9'];
+  // Ana sayfadaki "En Yüksek Zirve" ikonu: piksel dağ ve bayrak (24×24)
+  const zirveIkonu = typeof Path2D === 'function'
+    ? new Path2D('M11 1h2v5h-2zM13 1h5v2h-5zM13 3h3v2h-3zM11 6h2v2h-2zM9 8h2v2h-2zM7 10h2v2h-2zM5 12h2v2h-2zM3 14h2v2h-2zM1 16h2v2h-2zM13 8h2v2h-2zM15 10h2v2h-2zM17 12h2v2h-2zM19 14h2v2h-2zM21 16h2v2h-2zM1 18h22v2h-22z')
+    : null;
+  let kutlamaKuyrugu = [];
+  let aktifKutlama = null; // { zirve, kare }
+  let konfetiler = [];
+
+  function zirveleriKontrolEt() {
+    while (siradakiZirve < zirveler.length && skor >= zirveler[siradakiZirve].m) {
+      const z = zirveler[siradakiZirve++];
+      kutlamaKuyrugu.push(z);
+      buTurEnYuksek = z;
+    }
+  }
+
+  function konfetiPatlat() {
+    const ortaX = canvas.width / 2;
+    for (let i = 0; i < 46; i++) {
+      konfetiler.push({
+        x: ortaX + (Math.random() - 0.5) * 260,
+        y: 100 + (Math.random() - 0.5) * 30,
+        vx: (Math.random() - 0.5) * 6,
+        vy: -2 - Math.random() * 4,
+        boyut: Math.random() < 0.3 ? 6 : 4,
+        renk: KONFETI_RENKLERI[i % KONFETI_RENKLERI.length],
+        omur: 0,
+        sure: 70 + Math.random() * 50
+      });
+    }
+  }
+
+  function kutlamalariGuncelle(delta) {
+    if (!aktifKutlama && kutlamaKuyrugu.length) {
+      aktifKutlama = { zirve: kutlamaKuyrugu.shift(), kare: 0 };
+      konfetiPatlat();
+      zirveMelodisi();
+    }
+    if (aktifKutlama) {
+      aktifKutlama.kare += delta;
+      if (aktifKutlama.kare >= KUTLAMA_SURESI) aktifKutlama = null;
+    }
+    konfetiler.forEach(k => {
+      k.omur += delta;
+      k.vy += 0.18 * delta;
+      k.x += k.vx * delta;
+      k.y += k.vy * delta;
+      k.vx *= 0.99;
+    });
+    konfetiler = konfetiler.filter(k => k.omur < k.sure && k.y < zeminY);
+  }
+
+  function kutlamalariTemizle() {
+    kutlamaKuyrugu = [];
+    aktifKutlama = null;
+    konfetiler = [];
+  }
+
+  // Yazıyı en fazla genislik px'e sığdır (sonu "…")
+  function sigdir(metin, genislik) {
+    if (ctx.measureText(metin).width <= genislik) return metin;
+    let s = metin;
+    while (s.length > 1 && ctx.measureText(s + '…').width > genislik) s = s.slice(0, -1);
+    return s.trimEnd() + '…';
+  }
+
+  // Şerit skor ve güçlendirme yazılarının altında (y 74–138), oyun alanının gökyüzü kısmında durur.
+  function cizKutlama() {
+    konfetiler.forEach(k => {
+      ctx.globalAlpha = Math.max(0, Math.min(1, (k.sure - k.omur) / 20));
+      ctx.fillStyle = k.renk;
+      ctx.fillRect(Math.round(k.x), Math.round(k.y), k.boyut, k.boyut);
+    });
+    ctx.globalAlpha = 1;
+    if (!aktifKutlama) return;
+
+    const { zirve, kare } = aktifKutlama;
+    const acilis = Math.min(1, kare / KUTLAMA_ACILIS);
+    const kapanis = Math.min(1, (KUTLAMA_SURESI - kare) / KUTLAMA_KAPANIS);
+    const olcek = Math.max(0.01, Math.min(acilis, kapanis));
+    const baslik = zirve.tur === 'rota' ? 'Ulaştın!' : 'Zirve!';
+    const kucukEkran = canvas.clientWidth < 500;
+
+    ctx.save();
+    ctx.font = (kucukEkran ? '24px' : '15px') + ' sans-serif';
+    const alt = sigdir(zirve.ad + ' · ' + metreYaz(zirve.m), 420);
+    const altGenislik = ctx.measureText(alt).width;
+    ctx.font = 'bold ' + (kucukEkran ? '28px' : '20px') + ' sans-serif';
+    const baslikGenislik = ctx.measureText(baslik).width;
+    const ikon = 48; // 24×24 piksel çizim, 2×
+    const genislik = Math.round(Math.max(altGenislik, baslikGenislik) + ikon + 46);
+    const yukseklik = kucukEkran ? 76 : 64;
+    const x = Math.round((canvas.width - genislik) / 2);
+    const y = 74;
+
+    // "Açılan" şerit: ortadan dikey olarak açılır, sonunda kapanır
+    ctx.translate(0, y + yukseklik / 2);
+    ctx.scale(1, olcek);
+    ctx.translate(0, -(y + yukseklik / 2));
+    ctx.fillStyle = 'rgba(26, 38, 38, 0.9)';
+    ctx.fillRect(x, y, genislik, yukseklik);
+    ctx.strokeStyle = '#F3701E';
+    ctx.lineWidth = 3;
+    ctx.strokeRect(x + 1.5, y + 1.5, genislik - 3, yukseklik - 3);
+
+    if (zirveIkonu) {
+      ctx.save();
+      ctx.translate(x + 14, y + Math.round((yukseklik - ikon) / 2));
+      ctx.scale(2, 2);
+      ctx.fillStyle = '#6FAEB9';
+      ctx.fill(zirveIkonu);
+      ctx.restore();
+    }
+    const metinX = x + 14 + ikon + 14;
+    ctx.textAlign = 'left';
+    ctx.textBaseline = 'alphabetic';
+    ctx.font = 'bold ' + (kucukEkran ? '28px' : '20px') + ' sans-serif';
+    ctx.fillStyle = '#F3701E';
+    ctx.fillText(baslik, metinX, y + (kucukEkran ? 33 : 28));
+    ctx.font = (kucukEkran ? '24px' : '15px') + ' sans-serif';
+    ctx.fillStyle = '#F3E9D2';
+    ctx.fillText(alt, metinX, y + (kucukEkran ? 64 : 51));
+    ctx.restore();
+  }
+
   function yaziRengi() {
     return Math.floor(skor / 500) % 2 === 0 ? '#2C3E3E' : '#C1AB85';
   }
@@ -548,6 +771,11 @@
     ctx.textAlign = 'right';
     ctx.fillText('Skor: ' + Math.floor(skor), canvas.width - 15, 25);
     ctx.fillText('En Yüksek: ' + enYuksekSkor, canvas.width - 15, 45);
+    // Skorun altında sıradaki yükseklik
+    ctx.font = (canvas.clientWidth < 500 ? '18px' : '13px') + ' sans-serif';
+    const sonraki = zirveler[siradakiZirve];
+    ctx.fillText(sonraki ? sigdir('Sonraki: ' + sonraki.ad + ' · ' + metreYaz(sonraki.m), 290) : 'Tüm zirveler senin!',
+      canvas.width - 15, 63);
     ctx.restore();
   }
 
@@ -563,6 +791,7 @@
     if (kalkanAktif) {
       kalkanAktif = false; // kalkan bir kere korur, sonra biter
       engeller.splice(i, 1); // çarpılan engeli kaldır, tekrar çarpmasın
+      kalkanKirildiSesi();
       return false;
     }
     return true;
@@ -731,7 +960,15 @@
       ['Oyun Bitti', 'bold 24px sans-serif', '#F3701E', -15],
       ['Skor: ' + Math.floor(skor) + '  —  Yeniden başlamak için ' + (dokunmatik ? 'dokun' : 'tıkla'), '16px sans-serif', '#FFFFFF', 15]
     ];
-    if (yeniRekor) satirlar.push(['Yeni rekor!', 'bold 18px sans-serif', '#B2E50F', 45]);
+    let altY = 45;
+    if (buTurEnYuksek) {
+      ctx.save();
+      ctx.font = '16px sans-serif';
+      satirlar.push([sigdir('Bu turda: ' + buTurEnYuksek.ad + ' · ' + metreYaz(buTurEnYuksek.m), 560), '16px sans-serif', '#F3E9D2', altY]);
+      ctx.restore();
+      altY += 30;
+    }
+    if (yeniRekor) satirlar.push(['Yeni rekor!', 'bold 18px sans-serif', '#B2E50F', altY]);
     ortaYazi(satirlar);
     // Rekor güncellendikten sonra skor alanı yeniden çizilir.
     cizSkor();
@@ -764,6 +1001,9 @@
     karakter.ySpeed = 0;
     karakter.ziplamada = false;
     yeniRekor = false;
+    buTurEnYuksek = null;
+    kutlamalariTemizle();
+    siradakiniBul();
   }
 
   function oyunuBaslat() {
@@ -775,6 +1015,8 @@
   function oyunuBitir() {
     durum = 'bitti';
     olumZamani = performance.now();
+    bitisSesi();
+    kutlamalariTemizle(); // bitiş ekranıyla çakışmasın
     if (Math.floor(skor) > enYuksekSkor) {
       enYuksekSkor = Math.floor(skor);
       yeniRekor = true;
@@ -816,6 +1058,8 @@
       skor += 0.15 * delta;
       hiz = Math.min(baslangicHizi + skor * hizKatsayisi, maksimumHiz);
       zeminOffset += hiz * delta;
+      zirveleriKontrolEt();
+      kutlamalariGuncelle(delta);
       if (carpismaKontrol()) oyunuBitir();
     }
 
@@ -833,6 +1077,7 @@
       cizUcanYazilar();
       cizSkor();
       cizPowerUpDurumu();
+      cizKutlama();
       if (durum === 'bitti') cizBitisEkrani();
       else if (durum === 'durdu') cizDurduEkrani();
     }
@@ -866,8 +1111,47 @@
 
   document.getElementById('baslaIkon').addEventListener('click', () => girdi());
 
+  // SES DÜĞMESİ: oyunu başlatmaz, zıplatmaz (olaylar tuvale ulaşmaz, odak düğmede kalmaz).
+  const sesDugmesi = document.getElementById('sesDugmesi');
+  function sesDugmesiniGuncelle() {
+    document.getElementById('sesDalgalari').style.display = sesAcik ? '' : 'none';
+    document.getElementById('sesCizgisi').style.display = sesAcik ? 'none' : '';
+    const etiket = sesAcik ? 'Sesi kapat (M)' : 'Sesi aç (M)';
+    sesDugmesi.setAttribute('aria-label', etiket);
+    sesDugmesi.title = etiket;
+    sesDugmesi.setAttribute('aria-pressed', String(!sesAcik));
+  }
+  function sesiDegistir() {
+    sesAcik = !sesAcik;
+    try { localStorage.setItem(SES_ANAHTARI, sesAcik ? '0' : '1'); } catch (e) {}
+    if (!sesAcik) { sesZipla.pause(); sesZipla.currentTime = 0; }
+    else sesBaglaminiHazirla();
+    sesDugmesiniGuncelle();
+  }
+  sesDugmesiniGuncelle();
+  ['pointerdown', 'mousedown', 'touchstart'].forEach(tur => sesDugmesi.addEventListener(tur, (e) => {
+    e.stopPropagation();
+    if (tur !== 'touchstart') e.preventDefault(); // odak almasın: sonra Boşluk düğmeye basmasın
+  }));
+  sesDugmesi.addEventListener('touchend', (e) => {
+    e.preventDefault(); // ardından gelen sahte tıklama olmasın
+    e.stopPropagation();
+    sesiDegistir();
+  });
+  sesDugmesi.addEventListener('click', (e) => {
+    e.stopPropagation();
+    sesiDegistir();
+    sesDugmesi.blur();
+  });
+
   // KLAVYE VE DOKUNMA KONTROLÜ
   document.addEventListener('keydown', (e) => {
+    if (e.code === 'KeyM' && !e.repeat && !e.ctrlKey && !e.metaKey && !e.altKey) {
+      const hedef = e.target;
+      if (hedef && (hedef.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(hedef.tagName))) return;
+      sesiDegistir();
+      return;
+    }
     if (e.code !== 'Space') return;
     e.preventDefault();
     if (e.repeat && durum !== 'oyun') return; // basılı tutunca yeniden başlamasın
