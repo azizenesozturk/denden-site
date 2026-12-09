@@ -558,29 +558,48 @@
     serit.classList.add('grid-cols-1');
   }
 
-  fetch('data/faaliyetler.json')
-    .then(r => r.json())
-    .then(faaliyetler => {
+  // En Yüksek Zirve: rotaların bütün noktalarındaki yükseklikler (3. değer) ve faaliyetlerdeki zirveM'in en büyüğü.
+  // Dosyalardan biri gelmezse diğeriyle hesaplanır; hiç değer yoksa kutu gizlenir.
+  const jsonAl = (yol) => fetch(yol).then(r => (r.ok ? r.json() : Promise.reject(new Error(yol + ': ' + r.status))));
+  Promise.allSettled([jsonAl('data/faaliyetler.json'), jsonAl('data/rotalar.json')]).then(([fSonuc, rSonuc]) => {
+    const faaliyetler = fSonuc.status === 'fulfilled' && Array.isArray(fSonuc.value) ? fSonuc.value : null;
+    const rotalar = rSonuc.status === 'fulfilled' && Array.isArray(rSonuc.value) ? rSonuc.value : [];
+    if (!faaliyetler) console.error('Faaliyetler yüklenemedi:', fSonuc.reason);
+    if (rSonuc.status === 'rejected') console.error('Rotalar yüklenemedi:', rSonuc.reason);
+
+    if (faaliyetler) {
       const toplamKm = faaliyetler.reduce((toplam, f) => toplam + (parseFloat(f.mesafeKm) || 0), 0);
-      document.getElementById('istatistikKm').textContent = toplamKm.toFixed(1) + ' km';
+      document.getElementById('istatistikKm').textContent =
+        toplamKm.toLocaleString('tr-TR', { minimumFractionDigits: 1, maximumFractionDigits: 1 }) + ' km';
+    }
 
-      let enYuksek = null;
-      faaliyetler.forEach(f => {
-        const m = parseFloat(f.zirveM);
-        if (m > 0 && (!enYuksek || m > parseFloat(enYuksek.zirveM))) enYuksek = f;
-      });
-      if (!enYuksek) { zirveKutusunuGizle(); return; }
-
-      const kutu = document.getElementById('istatistikZirveKutu');
-      document.getElementById('istatistikZirve').textContent =
-        parseFloat(enYuksek.zirveM).toLocaleString('tr-TR', { maximumFractionDigits: 0 }) + ' m';
-      kutu.href = 'faaliyet-detay.html?id=' + encodeURIComponent(enYuksek.id);
-      kutu.title = enYuksek.rota || '';
-    })
-    .catch(err => {
-      zirveKutusunuGizle();
-      console.error('İstatistikler yüklenemedi:', err);
+    const faaliyetSayfasi = (id) => 'faaliyet-detay.html?id=' + encodeURIComponent(id);
+    const faaliyetIdleri = new Set((faaliyetler || []).map(f => f && f.id).filter(Boolean));
+    let enYuksek = null; // { m, ad, href }
+    (faaliyetler || []).forEach(f => {
+      const m = parseFloat(f.zirveM);
+      if (m > 0 && (!enYuksek || m > enYuksek.m)) enYuksek = { m, ad: f.rota || '', href: faaliyetSayfasi(f.id) };
     });
+    rotalar.forEach(r => {
+      if (!r || !Array.isArray(r.noktalar)) return;
+      let m = -Infinity;
+      r.noktalar.forEach(p => {
+        const y = Array.isArray(p) ? Number(p[2]) : NaN;
+        if (Number.isFinite(y) && y > m) m = y;
+      });
+      if (!(m > 0) || (enYuksek && m <= enYuksek.m)) return;
+      // Bağlı faaliyet varsa (ve listede bulunuyorsa) onun sayfası, yoksa faaliyetler sayfası
+      const bagli = r.faaliyet && faaliyetIdleri.has(r.faaliyet);
+      enYuksek = { m, ad: r.ad || '', href: bagli ? faaliyetSayfasi(r.faaliyet) : 'faaliyetler.html' };
+    });
+
+    if (!enYuksek) { zirveKutusunuGizle(); return; }
+    const kutu = document.getElementById('istatistikZirveKutu');
+    document.getElementById('istatistikZirve').textContent =
+      enYuksek.m.toLocaleString('tr-TR', { maximumFractionDigits: 0 }) + ' m';
+    kutu.href = enYuksek.href;
+    kutu.title = enYuksek.ad;
+  });
 
   // ANASAYFA — DUYURU BLOĞU
   fetch('data/duyuru.json')
