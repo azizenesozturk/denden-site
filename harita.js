@@ -225,6 +225,11 @@
 
   // ---------- Stil ----------
 
+  // Haritayı ve onu saran kutuyu (örtü, şerit, araçlar) kendi yığın bağlamına alır.
+  function kapsa(...kutular) {
+    kutular.forEach((k) => { if (k) k.classList.add('dh-kapsayici'); });
+  }
+
   function stilEkle() {
     if (document.getElementById('denden-harita-stil')) return;
     const stil = document.createElement('style');
@@ -316,6 +321,10 @@
 
       /* Tam ekran: telefonda adres çubuğu dahil tüm ekran (100dvh); harita kalan yeri doldurur,
          .dh-arac-serit (yönetim paneli) altta sabit kalır. */
+      /* Leaflet katmanları, kategori şeridi ve örtünün z-index'leri (400–1100) kutunun dışına taşmasın:
+         harita ve onu saran kutu kendi yığın bağlamını kurar, sayfadaki menü ve sabit başlık (z-50) üstte kalır.
+         Tam ekran (.dh-tam-ekran) kendi z-index'iyle yine her şeyin üstündedir. */
+      .dh-harita, .dh-kapsayici { isolation: isolate; }
       .dh-tam-ekran { position: fixed !important; inset: 0 !important; z-index: 10000 !important; margin: 0 !important;
         border-radius: 0 !important; border: 0 !important; max-width: none !important; width: 100% !important;
         height: 100vh !important; height: 100dvh !important; display: flex !important; flex-direction: column !important;
@@ -434,6 +443,7 @@
   // Girince/çıkınca harita aynı merkezle yeniden boyutlanır. degisince(acik) durum değişince çağrılır.
   let tamEkranSayaci = 0;
   function tamEkran(L, harita, kutu, degisince = () => {}) {
+    if (kutu) kutu.classList.add('dh-kapsayici'); // içindeki katmanlar menünün üstüne çıkmasın
     const no = ++tamEkranSayaci;
     let acik = false;
     const dugmeler = [];
@@ -527,6 +537,7 @@
   // tamEkranKutusu verilirse sol üste tam ekran düğmesi eklenir.
   async function temelHarita(kutu, ayar = {}) {
     stilEkle();
+    kapsa(kutu, ayar.tamEkranKutusu);
     const L = await leafletYukle();
     let tam = null;
     const harita = haritaOlustur(L, kutu, () => Boolean(tam && tam.acikMi()));
@@ -539,6 +550,7 @@
 
   async function kur(kutu, secenekler = {}) {
     stilEkle();
+    kapsa(kutu, secenekler.tamEkranKutusu); // Leaflet yüklenirken de örtü menünün altında kalsın
     let L, yerler = secenekler.yerler, rotalar = secenekler.rotalar;
     try {
       const veriLazim = !yerler || !rotalar;
