@@ -6,10 +6,10 @@
   <title>DenDen · Yönetim</title>
   <meta name="robots" content="noindex, nofollow">
    <link rel="icon" type="image/x-icon" href="favicon.ico">
-  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="manifest" href="/admin.webmanifest">
   <meta name="theme-color" content="#2C3E3E">
-  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
-  <meta name="apple-mobile-web-app-title" content="DenDen">
+  <link rel="apple-touch-icon" href="/images/ikon/panel-apple-touch-icon.png">
+  <meta name="apple-mobile-web-app-title" content="Panel">
 
   <!-- Tailwind: derlenmiş CSS (npm run build:css) -->
   <link rel="stylesheet" href="/css/site.css">
@@ -123,8 +123,14 @@
 
     <!-- GİRİŞ -->
     <form id="girisFormu" class="bg-card rounded-xl p-5 sm:p-6 space-y-3 max-w-sm">
+      <!-- Gizli kullanıcı adı: telefonun şifre yöneticisi şifreyi kaydedip (Face ID ile) doldurabilsin -->
+      <input type="text" name="username" autocomplete="username" value="denden" class="sr-only" tabindex="-1" aria-hidden="true">
       <label for="girisSifre" class="block text-heading font-semibold">Yönetim şifresi</label>
-      <input id="girisSifre" type="password" autocomplete="current-password" class="w-full bg-bg text-text rounded-lg px-4 py-3 text-base border border-white/10 focus:border-accent focus:outline-none">
+      <input id="girisSifre" name="password" type="password" autocomplete="current-password" class="w-full bg-bg text-text rounded-lg px-4 py-3 text-base border border-white/10 focus:border-accent focus:outline-none">
+      <label class="flex items-center gap-2 text-text text-sm cursor-pointer select-none">
+        <input id="girisHatirla" type="checkbox" checked class="w-4 h-4 accent-accent">
+        Beni hatırla (30 gün)
+      </label>
       <button id="girisBtn" type="submit" class="bg-highlight text-bg font-bold px-6 py-3 rounded-lg w-full">Giriş</button>
       <p id="girisHata" class="text-danger-yazi text-sm font-semibold" role="alert"></p>
     </form>

@@ -7,7 +7,12 @@ import { BOLUMLER, benzersiz, markdownResimleri, tarihYaz, haritaKategorileri } 
 import { fotoHazirla, base64Yap, kapakKopyalariHazirla, kapakKopyaYollari } from './foto.js';
 
 const API = '/api/icerik';
+// Bu sekmedeki kimlik (şifre ya da oturum anahtarı); Çizimler ve İstatistik de buradan okur.
 const OTURUM = 'dendenYonetimSifresi';
+// "Beni hatırla": 30 gün geçerli imzalı oturum anahtarı (api/oturum.js). Şifre hiçbir zaman localStorage'a yazılmaz.
+const HATIRLA = 'dendenPanelAnahtari';
+const ANAHTAR_ONEK = 'dd1.';
+const anahtarMi = (kimlik) => typeof kimlik === 'string' && kimlik.startsWith(ANAHTAR_ONEK);
 const SEKME = 'dendenYonetimSekme';
 const SEKMELER = [...BOLUMLER.map((b) => b.anahtar), 'cizim', 'istatistik'];
 const ID_KALIBI = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
@@ -76,6 +81,35 @@ function oturumOku() {
     return sessionStorage.getItem(OTURUM) || '';
   } catch (err) {
     return '';
+  }
+}
+
+function anahtarOku() {
+  try {
+    const anahtar = localStorage.getItem(HATIRLA) || '';
+    return anahtarMi(anahtar) ? anahtar : '';
+  } catch (err) {
+    return '';
+  }
+}
+
+function anahtarYaz(deger) {
+  try {
+    if (deger) localStorage.setItem(HATIRLA, deger);
+    else localStorage.removeItem(HATIRLA);
+  } catch (err) {
+    // Depolama kapalıysa hatırlanmaz; giriş yine bu sekmede çalışır.
+  }
+}
+
+// Şifreyle 30 günlük oturum anahtarı alır; alınamazsa null (giriş yine şifreyle sürer).
+async function anahtarAl(sifre) {
+  try {
+    const yanit = await fetch('/api/oturum', { method: 'POST', headers: { Authorization: 'Bearer ' + sifre } });
+    const sonuc = await yanit.json().catch(() => null);
+    return yanit.ok && sonuc && sonuc.ok && anahtarMi(sonuc.anahtar) ? sonuc.anahtar : null;
+  } catch (err) {
+    return null;
   }
 }
 
@@ -261,8 +295,10 @@ async function icerigiGetir() {
   BOLUMLER.forEach(listeCiz);
 }
 
-async function girisYap(sifre) {
-  durum.sifre = sifre;
+// kimlik: şifre ya da hatırlanan oturum anahtarı. hatirla: şifreyle girildiyse 30 günlük anahtar alınıp saklanır.
+async function girisYap(kimlik, { hatirla = false } = {}) {
+  let sifre = kimlik;
+  durum.sifre = kimlik;
   let sonuc = null;
   let icerikHatasi = '';
   try {
@@ -272,10 +308,17 @@ async function girisYap(sifre) {
     if (!hata.durum || hata.durum < 500 || /YONETIM_SIFRESI/.test(hata.message)) {
       durum.sifre = '';
       oturumYaz('');
+      if (anahtarMi(kimlik)) anahtarYaz(''); // süresi dolmuş ya da geçersiz anahtar unutulur
       throw hata;
     }
     icerikHatasi = hata.message;
   }
+  if (!anahtarMi(kimlik)) {
+    const anahtar = hatirla ? await anahtarAl(kimlik) : null;
+    anahtarYaz(anahtar || '');
+    if (anahtar) sifre = anahtar; // bundan sonra istekler şifreyle değil anahtarla gider
+  }
+  durum.sifre = sifre;
   oturumYaz(sifre);
   durum.veriler = sonuc ? sonuc.dosyalar : {};
   durum.icerikHatasi = icerikHatasi;
@@ -293,6 +336,7 @@ function cikisYap(mesaj = '') {
   durum.veriler = {};
   durum.duzen = null;
   oturumYaz('');
+  anahtarYaz('');
   document.dispatchEvent(new CustomEvent('yonetim:cikis'));
   girisGoster(mesaj);
 }
@@ -1711,7 +1755,7 @@ function baslat() {
     $('girisBtn').textContent = 'Kontrol ediliyor…';
     $('girisHata').textContent = '';
     try {
-      await girisYap(sifre);
+      await girisYap(sifre, { hatirla: Boolean($('girisHatirla') && $('girisHatirla').checked) });
     } catch (hata) {
       girisGoster(hata.message);
     }
@@ -1733,11 +1777,15 @@ function baslat() {
     }
   });
 
-  const kayitli = oturumOku();
+  // Önce bu sekmenin oturumu, yoksa hatırlanan anahtar (ana ekrandaki Panel uygulaması her açılışta buradan girer)
+  const kayitli = oturumOku() || anahtarOku();
   if (kayitli) {
     $('girisBtn').disabled = true;
     $('girisBtn').textContent = 'Giriş yapılıyor…';
-    girisYap(kayitli).catch((hata) => girisGoster(hata.durum === 401 ? '' : hata.message));
+    girisYap(kayitli).catch((hata) => {
+      // Şifre yanlışsa sessizce forma dön; anahtarın süresi dolduysa sebebini yaz
+      girisGoster(hata.durum === 401 && !anahtarMi(kayitli) ? '' : hata.message);
+    });
   }
 }
 
