@@ -106,6 +106,18 @@
   /* Açılış ekranı bu girişte oynamayacaksa (bkz. <body> başındaki script) hiç görünmesin */
   .splash-yok #splashEkrani { display: none !important; }
 
+  /* Ana sayfa süs videosu: hiçbir zaman kontrol ya da oynat düğmesi görünmesin */
+  .hero-video { opacity: 0; transition: opacity 0.4s ease; pointer-events: none; }
+  .hero-video.oynuyor { opacity: 1; }
+  .hero-video::-webkit-media-controls,
+  .hero-video::-webkit-media-controls-panel,
+  .hero-video::-webkit-media-controls-start-playback-button,
+  .hero-video::-webkit-media-controls-overlay-play-button {
+    display: none !important;
+    -webkit-appearance: none;
+    opacity: 0 !important;
+  }
+
   /* Telefonda (md altı) yana kaydırmalı sıra: sayfa kenarına kadar uzanır, ilk kart bölüm hizasından
      (px-6 = 24 px) başlar, kartlar hizaya oturur, kaydırma çubuğu görünmez. Masaüstünde md:grid devralır. */
   @media (max-width: 767.98px) {
@@ -244,16 +256,17 @@
 
   <!-- VİDEO + ÜZERİNDE BAŞLIK -->
   <section class="relative w-full">
-    <video 
-      class="w-full h-auto max-h-[600px] object-cover"
-      autoplay 
-      muted 
-      loop 
-      playsinline
-    >
-      <source src="images/hero.mp4" type="video/mp4">
-      Tarayıcınız video etiketini desteklemiyor.
-    </video>
+    <!-- Süs videosu: arkasında aynı kırpmayla ilk karesi (poster) durur. Video yalnızca gerçekten oynarken
+         görünür; böylece tarayıcının oynat düğmesi hiç görünmez. Yükseklik videodan bağımsız (4:3, en çok 600 px). -->
+    <div class="relative w-full aspect-[4/3] max-h-[600px] overflow-hidden bg-bg">
+      <img src="images/hero-poster.webp" alt="" aria-hidden="true" width="1440" height="1080" fetchpriority="high" decoding="async"
+        class="absolute inset-0 w-full h-full object-cover pointer-events-none select-none">
+      <video id="heroVideo" class="hero-video absolute inset-0 w-full h-full object-cover"
+        muted loop playsinline preload="none" poster="images/hero-poster.webp"
+        disablepictureinpicture disableremoteplayback tabindex="-1" aria-hidden="true">
+        <source src="images/hero.mp4" type="video/mp4">
+      </video>
+    </div>
 
     <!-- Metin (overlay yok, gölgeyle okunur) -->
     <div class="absolute inset-0 flex items-start justify-start pointer-events-none">
@@ -584,6 +597,57 @@
   window.addEventListener('pageshow', (event) => {
     if (event.persisted) splashKaldir({ hemen: true });
   });
+
+// ANASAYFA — SÜS VİDEOSU
+  // Otomatik oynatma engellenirse (Düşük Güç Modu, uygulama içi tarayıcılar) ilk dokunuşta/tıklamada sessizce
+  // yeniden denenir; olmazsa resim kalır. "Hareketi azalt" açıksa hiç oynamaz.
+  (() => {
+    const video = document.getElementById('heroVideo');
+    if (!video) return;
+    video.muted = true;
+    video.defaultMuted = true;
+    video.controls = false;
+    const azHareket = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : null;
+    const hareketAzMi = () => Boolean(azHareket && azHareket.matches);
+    const DOKUNUS = ['touchstart', 'pointerdown', 'click', 'keydown'];
+    let dinleniyor = false;
+
+    const goster = () => video.classList.add('oynuyor');
+    const gizle = () => video.classList.remove('oynuyor');
+    video.addEventListener('playing', goster);
+    ['pause', 'waiting', 'emptied', 'ended', 'error'].forEach((olay) => video.addEventListener(olay, gizle));
+
+    function dokunustaDene() {
+      if (dinleniyor) return;
+      dinleniyor = true;
+      DOKUNUS.forEach((olay) => document.addEventListener(olay, dokunuldu, { capture: true, passive: true }));
+    }
+    function dokunuldu() {
+      DOKUNUS.forEach((olay) => document.removeEventListener(olay, dokunuldu, { capture: true }));
+      dinleniyor = false;
+      oynat(false);
+    }
+
+    function oynat(tekrarBekle = true) {
+      if (hareketAzMi() || document.hidden || !video.paused) return;
+      video.preload = 'auto';
+      let sonuc;
+      try { sonuc = video.play(); } catch (hata) { sonuc = null; }
+      if (sonuc && typeof sonuc.catch === 'function') {
+        sonuc.catch(() => { gizle(); if (tekrarBekle) dokunustaDene(); });
+      }
+    }
+
+    oynat();
+    // Uygulama ya da sekme değiştirip dönünce (ve geri/ileri önbelleğinden gelince) yeniden dene
+    document.addEventListener('visibilitychange', () => { if (!document.hidden) oynat(); });
+    window.addEventListener('pageshow', () => oynat());
+    if (azHareket) {
+      const degisti = () => { if (hareketAzMi()) { video.pause(); gizle(); } else oynat(); };
+      if (azHareket.addEventListener) azHareket.addEventListener('change', degisti);
+      else if (azHareket.addListener) azHareket.addListener(degisti);
+    }
+  })();
 
 // ANASAYFA — İSTATİSTİKLERİ HESAPLA VE GÖSTER
   function zirveKutusunuGizle() {
