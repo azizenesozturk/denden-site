@@ -7,7 +7,8 @@
 //     secenekler.ortu              : telefondaki "dokun" örtüsü; harita ekrandan çıkınca geri gelir
 //     secenekler.faaliyetLinki     : rota penceresinde "Faaliyete git →" (varsayılan: açık)
 //   DenDenHarita.veri()  → Promise<{ yerler, rotalar }>
-//   DenDenHarita.km(noktalar) → rota uzunluğu (km, haversine)
+//   DenDenHarita.km(noktalar) → rota uzunluğu (km, haversine; noktalar [lat, lng] ya da [lat, lng, yükseklik])
+//   DenDenHarita.temelHarita(kutu) → Promise<{ L, harita }>: altlıklı boş harita (yönetim paneli)
 (function () {
   const LEAFLET = 'https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/';
   const LEAFLET_JS_SRI = 'sha512-puJW3E/qXDqYp9IfhAI54BJEaWIfloJ7JWs7OeD5i6ruC9JZL1gERT1wjtwXFlh7CjE7ZJ+/vcRZRkIYIb6p4g==';
@@ -49,9 +50,22 @@
     return 2 * R * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
   }
 
+  // Rota noktası [lat, lng] ya da [lat, lng, yükseklik] olabilir; çizim ve mesafe için yalnızca [lat, lng].
+  // Geçersiz noktada null döner.
+  function noktaLatLng(nokta) {
+    if (!Array.isArray(nokta) || nokta.length < 2) return null;
+    const lat = Number(nokta[0]);
+    const lng = Number(nokta[1]);
+    return Number.isFinite(lat) && Number.isFinite(lng) ? [lat, lng] : null;
+  }
+
+  const temizNoktalar = (noktalar) => (Array.isArray(noktalar) ? noktalar : []).map(noktaLatLng).filter(Boolean);
+
+  // Yatay uzunluk (km); yükseklik farkı hesaba katılmaz.
   function km(noktalar) {
+    const n = temizNoktalar(noktalar);
     let toplam = 0;
-    for (let i = 1; i < (noktalar || []).length; i++) toplam += haversine(noktalar[i - 1], noktalar[i]);
+    for (let i = 1; i < n.length; i++) toplam += haversine(n[i - 1], n[i]);
     return toplam;
   }
 
@@ -213,32 +227,12 @@
     kutu.innerHTML = `<div class="dh-hata" style="width:100%;height:100%">${kacis(metin)}</div>`;
   }
 
-  async function kur(kutu, secenekler = {}) {
-    stilEkle();
-    let L, yerler = secenekler.yerler, rotalar = secenekler.rotalar;
-    try {
-      const veriLazim = !yerler || !rotalar;
-      const [lib, v] = await Promise.all([leafletYukle(), veriLazim ? veri() : null]);
-      L = lib;
-      if (v) {
-        yerler = yerler || v.yerler;
-        rotalar = rotalar || v.rotalar;
-      }
-    } catch (hata) {
-      console.error('Harita yüklenemedi:', hata);
-      hataGoster(kutu, 'Harita şu an yüklenemedi. Biraz sonra tekrar dene.');
-      return null;
-    }
-    yerler = (yerler || []).filter((y) => Number.isFinite(y.lat) && Number.isFinite(y.lng));
-    rotalar = (rotalar || []).filter((r) => Array.isArray(r.noktalar) && r.noktalar.length >= 2);
-
-    const faaliyetLinki = secenekler.faaliyetLinki !== false;
-    const tamEkranKutusu = secenekler.tamEkranKutusu || kutu;
+  // Leaflet haritası + Uydu/Topoğrafik altlıkları (sağ üstte geçiş) + tekerlek ayarı.
+  // Sitedeki haritalar ve yönetim panelindeki konum/rota alanları bunu kullanır.
+  function haritaOlustur(L, kutu, tamEkrandaMi = () => false) {
     kutu.classList.add('dh-harita');
-
     const harita = L.map(kutu, { scrollWheelZoom: false, zoomControl: true, maxZoom: 19 });
 
-    // Altlıklar
     const uydu = L.layerGroup([
       L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {
         maxZoom: 19,
@@ -288,6 +282,45 @@
     new AltlikKontrol().addTo(harita);
     altlikSec('uydu');
 
+    // Fare tekerleği: yalnızca haritaya tıklandıktan sonra, fare haritadayken (sayfa kaydırılırken takılmasın)
+    kutu.addEventListener('mousedown', () => harita.scrollWheelZoom.enable());
+    kutu.addEventListener('mouseleave', () => { if (!tamEkrandaMi()) harita.scrollWheelZoom.disable(); });
+    return harita;
+  }
+
+  // Yönetim paneli için: Leaflet'i yükler, temel haritayı (altlıklarla) kurar.
+  async function temelHarita(kutu) {
+    stilEkle();
+    const L = await leafletYukle();
+    return { L, harita: haritaOlustur(L, kutu) };
+  }
+
+  async function kur(kutu, secenekler = {}) {
+    stilEkle();
+    let L, yerler = secenekler.yerler, rotalar = secenekler.rotalar;
+    try {
+      const veriLazim = !yerler || !rotalar;
+      const [lib, v] = await Promise.all([leafletYukle(), veriLazim ? veri() : null]);
+      L = lib;
+      if (v) {
+        yerler = yerler || v.yerler;
+        rotalar = rotalar || v.rotalar;
+      }
+    } catch (hata) {
+      console.error('Harita yüklenemedi:', hata);
+      hataGoster(kutu, 'Harita şu an yüklenemedi. Biraz sonra tekrar dene.');
+      return null;
+    }
+    yerler = (yerler || []).filter((y) => Number.isFinite(y.lat) && Number.isFinite(y.lng));
+    rotalar = (rotalar || [])
+      .map((r) => ({ ...r, cizgi: temizNoktalar(r.noktalar) }))
+      .filter((r) => r.cizgi.length >= 2);
+
+    const faaliyetLinki = secenekler.faaliyetLinki !== false;
+    const tamEkranKutusu = secenekler.tamEkranKutusu || kutu;
+    let tamEkranda = false;
+    const harita = haritaOlustur(L, kutu, () => tamEkranda);
+
     // Kısa uyarı
     let uyariZamani = null;
     function uyar(metin) {
@@ -304,7 +337,6 @@
 
     // Konumum + Tam ekran
     let konumIsareti = null;
-    let tamEkranda = false;
     let tamEkranDugmesi = null;
 
     function tamEkranAyarla(acik) {
@@ -364,10 +396,6 @@
     });
     new AracKontrol().addTo(harita);
 
-    // Fare tekerleği: yalnızca haritaya tıklandıktan sonra, fare haritadayken
-    kutu.addEventListener('mousedown', () => harita.scrollWheelZoom.enable());
-    kutu.addEventListener('mouseleave', () => { if (!tamEkranda) harita.scrollWheelZoom.disable(); });
-
     // Kayıtlar
     const isaretIkonu = (key, rotaBasi) => L.divIcon({
       className: '',
@@ -385,10 +413,10 @@
       ogeler.push({ kategori: kategori(yer.kategori).key, katman: isaret, sinirlar: L.latLngBounds([[yer.lat, yer.lng]]) });
     });
     rotalar.forEach((rota) => {
-      const icerik = rotaPenceresi(rota, km(rota.noktalar), faaliyetLinki);
-      const golge = L.polyline(rota.noktalar, { color: RENK.bg, weight: 7, opacity: 0.75, interactive: false });
-      const cizgi = L.polyline(rota.noktalar, { color: RENK.accent, weight: 4, opacity: 1 }).bindPopup(icerik, pencereAyari);
-      const bas = L.marker(rota.noktalar[0], { icon: isaretIkonu(rota.kategori, true), title: rota.ad, riseOnHover: true })
+      const icerik = rotaPenceresi(rota, km(rota.cizgi), faaliyetLinki);
+      const golge = L.polyline(rota.cizgi, { color: RENK.bg, weight: 7, opacity: 0.75, interactive: false });
+      const cizgi = L.polyline(rota.cizgi, { color: RENK.accent, weight: 4, opacity: 1 }).bindPopup(icerik, pencereAyari);
+      const bas = L.marker(rota.cizgi[0], { icon: isaretIkonu(rota.kategori, true), title: rota.ad, riseOnHover: true })
         .bindPopup(icerik, pencereAyari);
       const grup = L.featureGroup([golge, cizgi, bas]);
       ogeler.push({ kategori: kategori(rota.kategori).key, katman: grup, sinirlar: cizgi.getBounds() });
@@ -453,5 +481,5 @@
     return harita;
   }
 
-  window.DenDenHarita = { kur, veri, km, kmYaz, KATEGORILER };
+  window.DenDenHarita = { kur, veri, km, kmYaz, KATEGORILER, kategori, temelHarita, noktaLatLng };
 })();

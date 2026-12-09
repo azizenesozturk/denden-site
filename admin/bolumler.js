@@ -188,5 +188,62 @@ export const BOLUMLER = [
       { anahtar: 'gorsel', tur: 'kapak', etiket: 'Görsel' }
     ],
     ozet: (islem, k) => `Çalışma ${islem}: ${k.ad}`
+  },
+  // Harita (harita.js okur). id addan otomatik üretilir, kısa ad alanı gösterilmez.
+  {
+    anahtar: 'yerler',
+    baslik: 'Yerler',
+    tekil: 'Yer',
+    idli: true,
+    otomatikId: 'yer',
+    idKaynagi: (kayit) => sadelestir(kayit.ad),
+    yeni: () => ({ id: '', ad: '', kategori: 'diğer', aciklama: '', lat: null, lng: null }),
+    listeBasligi: (k) => k.ad || '(adsız)',
+    listeAlti: (k) => haritaKategoriAdi(k.kategori),
+    listeResmi: () => '',
+    fotolar: () => [],
+    alanlar: [
+      { anahtar: 'ad', tur: 'metin', etiket: 'Ad', zorunlu: true, yerTutucu: 'örn. Burnaz plajı' },
+      { anahtar: 'kategori', tur: 'haritaKategori', etiket: 'Kategori' },
+      { anahtar: 'aciklama', tur: 'uzun', etiket: 'Açıklama', satir: 5, ipucu: 'Haritada yerin penceresinde görünür.' },
+      { anahtar: 'konum', tur: 'konum', etiket: 'Konum', zorunlu: true }
+    ],
+    ozet: (islem, k) => `Yer ${islem}: ${k.ad || k.id}`
+  },
+  {
+    anahtar: 'rotalar',
+    baslik: 'Rotalar',
+    tekil: 'Rota',
+    idli: true,
+    otomatikId: 'rota',
+    idKaynagi: (kayit) => sadelestir(kayit.ad),
+    yeni: () => ({ id: '', ad: '', kategori: 'yürüyüş', aciklama: '', faaliyet: '', noktalar: [] }),
+    listeBasligi: (k) => k.ad || '(adsız)',
+    listeAlti: (k) => [haritaKategoriAdi(k.kategori), rotaKm(k.noktalar)].filter(Boolean).join(' · '),
+    listeResmi: () => '',
+    fotolar: () => [],
+    alanlar: [
+      { anahtar: 'ad', tur: 'metin', etiket: 'Ad', zorunlu: true, yerTutucu: 'örn. Karasu Şelalesi' },
+      { anahtar: 'kategori', tur: 'haritaKategori', etiket: 'Kategori' },
+      { anahtar: 'faaliyet', tur: 'faaliyetSec', etiket: 'Bağlı faaliyet', ipucu: 'Seçersen rota o faaliyetin sayfasında da görünür.' },
+      { anahtar: 'aciklama', tur: 'uzun', etiket: 'Açıklama', satir: 5, ipucu: 'Haritada rotanın penceresinde görünür.' },
+      { anahtar: 'noktalar', tur: 'rota', etiket: 'Rota çizgisi', zorunlu: true }
+    ],
+    ozet: (islem, k) => `Rota ${islem}: ${k.ad || k.id}`
   }
 ];
+
+// harita.js (admin.html'de modüllerden önce yüklenir) kategorileri ve km hesabı
+export function haritaKategorileri() {
+  return (window.DenDenHarita && window.DenDenHarita.KATEGORILER) || [];
+}
+
+function haritaKategoriAdi(anahtar) {
+  const k = haritaKategorileri().find((x) => x.key === anahtar);
+  return k ? k.ad : (anahtar || '');
+}
+
+function rotaKm(noktalar) {
+  const H = window.DenDenHarita;
+  return H && Array.isArray(noktalar) && noktalar.length > 1 ? H.kmYaz(H.km(noktalar)) : '';
+}

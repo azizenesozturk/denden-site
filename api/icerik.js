@@ -1,5 +1,5 @@
-// Site içeriği yönetimi (Vercel Function): admin.html'deki Faaliyet, Blog, Duyuru ve
-// Çalışmalarım sekmeleri kullanır. Değişiklikler GitHub'a commit olarak yazılır.
+// Site içeriği yönetimi (Vercel Function): admin.html'deki Faaliyet, Blog, Duyuru,
+// Çalışmalarım, Yerler ve Rotalar sekmeleri kullanır. Değişiklikler GitHub'a commit olarak yazılır.
 //   GET  [?dosya=faaliyetler]   → { dosyalar: { faaliyetler: { veri, sha }, ... } }
 //   POST { islem: 'foto', veri: base64 }            → fotoğrafı yükler, { sha } döner (commit yok)
 //   POST { islem: 'kaydet', dosya, veri, sha, ekler, silinecekler, ozet } → tek commit
@@ -11,8 +11,8 @@ import {
   GithubHatasi, CakismaHatasi, FotoBulunamadiHatasi
 } from './_github.js';
 
-const DOSYALAR = ['faaliyetler', 'blog', 'duyuru', 'calismalarim'];
-const ID_LI = new Set(['faaliyetler', 'blog']);
+const DOSYALAR = ['faaliyetler', 'blog', 'duyuru', 'calismalarim', 'yerler', 'rotalar'];
+const ID_LI = new Set(['faaliyetler', 'blog', 'yerler', 'rotalar']);
 const GOVDE_MAX = 4.4 * 1024 * 1024;
 const FOTO_MAX = 3.2 * 1024 * 1024;
 const JSON_MAX = 2 * 1024 * 1024;
@@ -24,6 +24,47 @@ const SHA_KALIBI = /^[0-9a-f]{40}$/;
 const RESIM_ONEK = /^images\/(?:faaliyetler|blog|calismalarim)\//;
 const RESIM_UZANTI = /\.(?:jpe?g|png|webp|gif)$/i;
 const YOL_PARCASI = /^[\p{L}\p{N}._\- ()]+$/u;
+
+const ROTA_NOKTA_MIN = 2;
+const ROTA_NOKTA_MAX = 3000;
+
+const sayiMi = (v) => typeof v === 'number' && Number.isFinite(v);
+const enlemMi = (v) => sayiMi(v) && v >= -90 && v <= 90;
+const boylamMi = (v) => sayiMi(v) && v >= -180 && v <= 180;
+
+// [lat, lng] ya da [lat, lng, yükseklik]
+function noktaGecerli(nokta) {
+  return Array.isArray(nokta) && (nokta.length === 2 || nokta.length === 3) &&
+    enlemMi(nokta[0]) && boylamMi(nokta[1]) && (nokta.length === 2 || sayiMi(nokta[2]));
+}
+
+// Yer ve rota kayıtlarının koordinatları; sorun varsa kullanıcıya gösterilecek mesajı döner.
+function haritaKaydiHatasi(dosya, kayit) {
+  const ad = `"${typeof kayit.ad === 'string' && kayit.ad ? kayit.ad.slice(0, 60) : kayit.id}"`;
+  if (dosya === 'yerler' && (!enlemMi(kayit.lat) || !boylamMi(kayit.lng))) {
+    return `${ad} yerinin konumu geçersiz (enlem -90..90, boylam -180..180 arası sayı olmalı).`;
+  }
+  if (dosya === 'rotalar') {
+    const noktalar = kayit.noktalar;
+    if (!Array.isArray(noktalar) || noktalar.length < ROTA_NOKTA_MIN || noktalar.length > ROTA_NOKTA_MAX) {
+      return `${ad} rotasında ${ROTA_NOKTA_MIN} ile ${ROTA_NOKTA_MAX} arası nokta olmalı.`;
+    }
+    if (!noktalar.every(noktaGecerli)) {
+      return `${ad} rotasında geçersiz bir nokta var (her nokta [enlem, boylam] ya da [enlem, boylam, yükseklik] olmalı).`;
+    }
+  }
+  return '';
+}
+
+// Rota noktaları dosyada tek satırda dursun: [36.1, 36.2, 540]
+// (JSON.stringify(…, 2) her sayıyı ayrı satıra yazar; dosya hem uzar hem okunmaz olur).
+// Yalnızca stringify'ın alt alta yazdığı dizilere uyar (metin içindeki "[1,2]" gibi yazılara dokunmaz).
+const NOKTA_SATIRI = /\[\n +(-?\d+(?:\.\d+)?(?:[eE][+-]?\d+)?),\n +(-?\d+(?:\.\d+)?(?:[eE][+-]?\d+)?)(?:,\n +(-?\d+(?:\.\d+)?(?:[eE][+-]?\d+)?))?\n +\]/g;
+function jsonYaz(dosya, veri) {
+  const metin = JSON.stringify(veri, null, 2) + '\n';
+  if (dosya !== 'rotalar') return metin;
+  return metin.replace(NOKTA_SATIRI, (tam, a, b, c) => `[${[a, b, c].filter((x) => x !== undefined).join(', ')}]`);
+}
 
 function dosyaYolu(dosya) {
   return `data/${dosya}.json`;
@@ -121,6 +162,8 @@ async function kayitYaz(govde) {
       }
       if (idler.has(kayit.id)) return hata(400, `"${kayit.id}" kısa adı iki kez kullanılmış.`);
       idler.add(kayit.id);
+      const haritaHatasi = haritaKaydiHatasi(dosya, kayit);
+      if (haritaHatasi) return hata(400, haritaHatasi);
     }
   }
   if (sha !== null && sha !== undefined && (typeof sha !== 'string' || !SHA_KALIBI.test(sha))) {
@@ -134,7 +177,7 @@ async function kayitYaz(govde) {
   if (!Array.isArray(silinecekler) || silinecekler.length > SIL_MAX || !silinecekler.every(resimYoluGecerli)) {
     return hata(400, 'Silinecek dosya listesi geçersiz.');
   }
-  const metin = JSON.stringify(veri, null, 2) + '\n';
+  const metin = jsonYaz(dosya, veri);
   if (Buffer.byteLength(metin) > JSON_MAX) return hata(413, 'İçerik çok büyük.');
 
   const ozet = String(govde.ozet || '').replace(/[\u0000-\u001f\u007f]+/g, ' ').trim().slice(0, 100);

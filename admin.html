@@ -30,7 +30,17 @@
       }
     }
   </script>
+  <!-- Harita (Leaflet + altlıklar + kategoriler): Yerler ve Rotalar bölümlerinin konum/rota alanları kullanır -->
+  <script src="harita.js"></script>
   <style>
+    /* Konum alanının iğnesi ve rota çizerken imleç (yönetim paneli) */
+    /* 24 px'lik damla 45° döndürülür: sivri ucu (15, 33) noktasında, panel.js'teki iconAnchor ile aynı */
+    .dh-igne { width: 30px; height: 36px; position: relative; filter: drop-shadow(0 2px 3px rgba(0,0,0,.6)); }
+    .dh-igne::before { content: ''; position: absolute; left: 3px; top: 3px; width: 24px; height: 24px; background: #F3701E;
+      border: 3px solid #F3E9D2; border-radius: 50% 50% 50% 0; transform: rotate(-45deg); box-sizing: border-box; }
+    .dh-igne::after { content: ''; position: absolute; left: 11px; top: 11px; width: 8px; height: 8px; border-radius: 50%; background: #1A2626; }
+    .dh-ciziyor.leaflet-container, .dh-ciziyor .leaflet-interactive { cursor: crosshair; }
+
     /* Blog yazısı önizlemesi (yönetim panelinde) */
     .md-onizleme h1, .md-onizleme h2 { color: #7BA7AF; font-size: 1.35rem; font-weight: 700; margin: 1.2rem 0 .6rem; }
     .md-onizleme h3 { color: #7BA7AF; font-size: 1.1rem; font-weight: 700; margin: 1rem 0 .5rem; }
@@ -136,6 +146,8 @@
     <div id="panel" class="hidden">
       <nav class="flex flex-wrap gap-2 mb-6" aria-label="Bölümler">
         <button type="button" class="sekmeBtn bg-accent text-bg px-3 sm:px-4 py-2 rounded-lg font-semibold text-sm sm:text-base whitespace-nowrap" data-sekme="faaliyetler">Faaliyetler</button>
+        <button type="button" class="sekmeBtn bg-card text-text px-3 sm:px-4 py-2 rounded-lg font-semibold text-sm sm:text-base whitespace-nowrap" data-sekme="yerler">Yerler</button>
+        <button type="button" class="sekmeBtn bg-card text-text px-3 sm:px-4 py-2 rounded-lg font-semibold text-sm sm:text-base whitespace-nowrap" data-sekme="rotalar">Rotalar</button>
         <button type="button" class="sekmeBtn bg-card text-text px-3 sm:px-4 py-2 rounded-lg font-semibold text-sm sm:text-base whitespace-nowrap" data-sekme="blog">Blog</button>
         <button type="button" class="sekmeBtn bg-card text-text px-3 sm:px-4 py-2 rounded-lg font-semibold text-sm sm:text-base whitespace-nowrap" data-sekme="duyuru">Duyuru</button>
         <button type="button" class="sekmeBtn bg-card text-text px-3 sm:px-4 py-2 rounded-lg font-semibold text-sm sm:text-base whitespace-nowrap" data-sekme="calismalarim">Çalışmalarım</button>
@@ -144,6 +156,8 @@
       </nav>
 
       <div id="bolum-faaliyetler" class="scroll-mt-28"></div>
+      <div id="bolum-yerler" class="hidden scroll-mt-28"></div>
+      <div id="bolum-rotalar" class="hidden scroll-mt-28"></div>
       <div id="bolum-blog" class="hidden scroll-mt-28"></div>
       <div id="bolum-duyuru" class="hidden scroll-mt-28"></div>
       <div id="bolum-calismalarim" class="hidden scroll-mt-28"></div>

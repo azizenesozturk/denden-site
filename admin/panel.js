@@ -1,8 +1,9 @@
 // admin.html yönetim paneli.
-// Tek şifreyle giriş; Faaliyet, Blog, Duyuru ve Çalışmalarım kayıtlarını ekle, düzenle, sil.
+// Tek şifreyle giriş; Faaliyet, Blog, Duyuru, Çalışmalarım, Yer ve Rota kayıtlarını ekle, düzenle, sil.
+// Yer ve rota alanlarının haritası harita.js'ten gelir (DenDenHarita.temelHarita).
 // Fotoğraflar telefonda küçültülüp yüklenir. Her kayıt GitHub'a tek commit olarak gider
 // (api/icerik.js); Vercel siteyi 1-2 dakikada günceller. Çizimler sekmesi: editor/yonetim.js
-import { BOLUMLER, benzersiz, markdownResimleri, tarihYaz } from './bolumler.js';
+import { BOLUMLER, benzersiz, markdownResimleri, tarihYaz, haritaKategorileri } from './bolumler.js';
 import { fotoHazirla, base64Yap } from './foto.js';
 
 const API = '/api/icerik';
@@ -369,6 +370,12 @@ function islemUygula(bolum, liste, islem) {
   const yeni = liste.slice();
   if (islem.tur === 'ekle') {
     if (bolum.idli && yeni.some((k) => k.id === islem.kayit.id)) {
+      // Addan üretilen id: bu arada aynı adla kayıt eklenmişse sonuna -2 eklenir.
+      if (bolum.otomatikId) {
+        islem.kayit.id = benzersiz(islem.kayit.id, new Set(yeni.map((k) => k.id)));
+        yeni.unshift(islem.kayit);
+        return yeni;
+      }
       throw new Error(`"${islem.kayit.id}" kısa adı zaten kullanılıyor. Başka bir kısa ad yaz.`);
     }
     yeni.unshift(islem.kayit);
@@ -727,6 +734,382 @@ const ALAN_TURLERI = {
     };
   },
 
+  // Harita kategorisi (harita.js): ikonlu, tek seçim
+  haritaKategori(d, alan, id, deger) {
+    const kategoriler = haritaKategorileri();
+    let secili = deger || '';
+    const grup = h('div', { id, role: 'radiogroup', 'aria-label': alan.etiket, tabindex: '-1', class: 'grid grid-cols-2 sm:grid-cols-3 gap-2' });
+    const ciz = () => doldur(grup, kategoriler.map((k) => {
+      const sec = k.key === secili;
+      const ikon = h('span', { class: 'w-5 h-5 shrink-0 [&>svg]:w-full [&>svg]:h-full', 'aria-hidden': 'true' });
+      ikon.innerHTML = k.icon;
+      return h('button', {
+        type: 'button', role: 'radio', 'aria-checked': String(sec),
+        class: 'flex items-center gap-2 min-h-[48px] px-3 rounded-lg border text-sm font-semibold text-left transition ' +
+          (sec ? 'bg-heading text-[#172525] border-heading' : 'bg-bg text-text border-white/10 hover:border-accent'),
+        onclick: () => {
+          secili = k.key;
+          d.kirli = true;
+          ciz();
+        }
+      }, ikon, k.ad);
+    }));
+    ciz();
+    if (!kategoriler.length) grup.append(h('p', { class: 'text-text/70 text-sm', text: 'Kategoriler yüklenemedi (harita.js).' }));
+    return basitAlan(alan, alanKutusu(alan, id, grup), grup, () => secili);
+  },
+
+  // Faaliyetler listesinden seçim (ad + tarih) ya da "Yok"
+  faaliyetSec(d, alan, id, deger) {
+    const dosya = durum.veriler.faaliyetler;
+    const faaliyetler = (dosya && Array.isArray(dosya.veri) ? dosya.veri : [])
+      .filter((f) => f && f.id)
+      .slice()
+      .sort((a, b) => String(b.tarih || '').localeCompare(String(a.tarih || '')));
+    const secim = h('select', { id, class: SINIF.girdi },
+      h('option', { value: '', text: 'Yok' }),
+      faaliyetler.map((f) => h('option', { value: f.id, text: [f.rota || f.id, tarihYaz(f.tarih)].filter(Boolean).join(' · ') })));
+    if (deger && !faaliyetler.some((f) => f.id === deger)) {
+      secim.append(h('option', { value: deger, text: `${deger} (faaliyet bulunamadı)` }));
+    }
+    secim.value = deger || '';
+    return basitAlan(alan, alanKutusu(alan, id, secim), secim, () => secim.value);
+  },
+
+  // Konum: haritaya dokun → iğne (sürüklenebilir); konumum; koordinat/Google linki yapıştır; Nominatim araması.
+  // Kayda lat ve lng olarak yazılır.
+  konum(d, alan, id) {
+    const st = {
+      lat: Number.isFinite(d.kayit.lat) ? d.kayit.lat : null,
+      lng: Number.isFinite(d.kayit.lng) ? d.kayit.lng : null
+    };
+    const varMi = () => st.lat !== null && st.lng !== null;
+    let L = null;
+    let harita = null;
+    let igne = null;
+
+    const arama = h('input', {
+      id, type: 'search', class: SINIF.girdi, placeholder: 'Yer adıyla ara ve Enter’a bas',
+      enterkeyhint: 'search', autocomplete: 'off', 'aria-label': 'Yer adıyla ara'
+    });
+    const sonuclar = h('div', { class: 'space-y-1' });
+    const haritaKutusu = h('div', { class: 'w-full h-72 sm:h-80 rounded-lg overflow-hidden border border-white/10 bg-bg', role: 'region', 'aria-label': 'Konum haritası' });
+    const koordinat = h('p', { class: 'text-text text-sm font-mono break-all', 'aria-live': 'polite' });
+    const yapistir = h('input', {
+      type: 'text', class: SINIF.girdi + ' flex-1 min-w-[12rem]', autocomplete: 'off', autocapitalize: 'off', spellcheck: 'false',
+      placeholder: 'Koordinat ya da Google Haritalar linki yapıştır', 'aria-label': 'Koordinat ya da Google Haritalar linki'
+    });
+    const konumDugmesi = h('button', { type: 'button', class: SINIF.kucuk + ' min-h-[48px] px-4', text: 'Konumumu kullan' });
+    const mesaj = h('p', { class: SINIF.ipucu, 'aria-live': 'polite' });
+    const mesajYaz = (metin, hataMi = false) => {
+      mesaj.textContent = metin;
+      mesaj.className = hataMi ? 'text-danger-yazi text-xs font-semibold mt-1' : SINIF.ipucu;
+    };
+
+    const koordinatYaz = () => {
+      koordinat.textContent = varMi()
+        ? `${st.lat.toFixed(6)}, ${st.lng.toFixed(6)}`
+        : 'Henüz konum yok: haritaya dokunarak iğne bırak.';
+    };
+
+    const igneKoy = () => {
+      if (!harita || !varMi()) return;
+      if (igne) {
+        igne.setLatLng([st.lat, st.lng]);
+        return;
+      }
+      igne = L.marker([st.lat, st.lng], {
+        draggable: true, autoPan: true, keyboard: false,
+        icon: L.divIcon({ className: '', html: '<div class="dh-igne"></div>', iconSize: [30, 36], iconAnchor: [15, 33] })
+      }).addTo(harita);
+      igne.on('dragend', () => {
+        const p = igne.getLatLng();
+        st.lat = koordinatYuvarla(p.lat);
+        st.lng = koordinatYuvarla(p.lng);
+        d.kirli = true;
+        koordinatYaz();
+      });
+    };
+
+    const konumaGit = (lat, lng, yakinlas = true) => {
+      st.lat = koordinatYuvarla(lat);
+      st.lng = koordinatYuvarla(lng);
+      d.kirli = true;
+      koordinatYaz();
+      igneKoy();
+      if (harita && yakinlas) harita.setView([st.lat, st.lng], Math.max(harita.getZoom() || 0, 15));
+    };
+
+    // Yapıştırılan koordinat / link
+    const yapistirileniDene = (hataGoster) => {
+      const metin = yapistir.value.trim();
+      if (!metin) return;
+      const sonuc = koordinatCoz(metin);
+      if (sonuc) {
+        konumaGit(sonuc[0], sonuc[1]);
+        yapistir.value = '';
+        mesajYaz('İğne yapıştırılan konuma taşındı.');
+      } else if (hataGoster) {
+        mesajYaz(/goo\.gl|maps\.app/i.test(metin)
+          ? 'Kısa linkin içinde koordinat yok. Google Haritalar’da noktaya basılı tut, çıkan koordinatı kopyalayıp buraya yapıştır.'
+          : 'Bunun içinde koordinat bulamadım. Örnek: 36.92, 36.03', true);
+      }
+    };
+    // Yapıştırınca hemen; elle yazarken yarım koordinata gitmesin diye Enter'ı ya da alandan çıkmayı bekler.
+    yapistir.addEventListener('input', (e) => {
+      e.stopPropagation();
+      if (e.inputType === 'insertFromPaste' || e.inputType === 'insertReplacementText') yapistirileniDene(true);
+    });
+    yapistir.addEventListener('change', (e) => {
+      e.stopPropagation();
+      yapistirileniDene(true);
+    });
+    yapistir.addEventListener('keydown', (e) => {
+      if (e.key !== 'Enter') return;
+      e.preventDefault();
+      yapistirileniDene(true);
+    });
+
+    // Nominatim: yalnızca Enter'a basınca
+    let aramaNo = 0;
+    const ara = async () => {
+      const sorgu = arama.value.trim();
+      if (!sorgu) return;
+      const no = ++aramaNo;
+      doldur(sonuclar, h('p', { class: 'text-text/70 text-sm', text: 'Aranıyor…' }));
+      try {
+        const yanit = await fetch('https://nominatim.openstreetmap.org/search?format=jsonv2&limit=5&accept-language=tr&q=' + encodeURIComponent(sorgu));
+        if (!yanit.ok) throw new Error(String(yanit.status));
+        const liste = await yanit.json();
+        if (no !== aramaNo) return;
+        if (!Array.isArray(liste) || !liste.length) {
+          doldur(sonuclar, h('p', { class: 'text-text/70 text-sm', text: 'Bulunamadı. Başka bir adla dene ya da haritaya dokun.' }));
+          return;
+        }
+        doldur(sonuclar, liste.map((yer) => h('button', {
+          type: 'button',
+          class: 'block w-full text-left bg-bg/70 text-text text-sm rounded-lg px-3 py-3 border border-white/10 hover:border-accent',
+          text: yer.display_name,
+          onclick: () => {
+            konumaGit(Number(yer.lat), Number(yer.lon));
+            doldur(sonuclar);
+          }
+        })), h('p', { class: 'text-text/50 text-[11px]', text: 'Arama: © OpenStreetMap katkıcıları (Nominatim)' }));
+      } catch (hata) {
+        if (no === aramaNo) doldur(sonuclar, h('p', { class: 'text-danger-yazi text-sm font-semibold', text: 'Arama yapılamadı. İnternet bağlantını kontrol et.' }));
+      }
+    };
+    arama.addEventListener('input', (e) => e.stopPropagation());
+    arama.addEventListener('keydown', (e) => {
+      if (e.key !== 'Enter') return;
+      e.preventDefault();
+      ara();
+    });
+
+    konumDugmesi.addEventListener('click', () => {
+      if (!navigator.geolocation) {
+        mesajYaz('Tarayıcın konum özelliğini desteklemiyor.', true);
+        return;
+      }
+      konumDugmesi.disabled = true;
+      konumDugmesi.textContent = 'Konum alınıyor…';
+      navigator.geolocation.getCurrentPosition((konum) => {
+        konumDugmesi.disabled = false;
+        konumDugmesi.textContent = 'Konumumu kullan';
+        konumaGit(konum.coords.latitude, konum.coords.longitude);
+        mesajYaz('İğne şu anki konumuna kondu.');
+      }, () => {
+        konumDugmesi.disabled = false;
+        konumDugmesi.textContent = 'Konumumu kullan';
+        mesajYaz('Konumun alınamadı. Konum iznini kontrol et.', true);
+      }, { enableHighAccuracy: true, timeout: 15000, maximumAge: 30000 });
+    });
+
+    koordinatYaz();
+    haritaHazirla(haritaKutusu, (lib, m) => {
+      L = lib;
+      harita = m;
+      if (varMi()) harita.setView([st.lat, st.lng], 15);
+      else harita.setView(VARSAYILAN_MERKEZ, 8);
+      igneKoy();
+      harita.on('click', (e) => konumaGit(e.latlng.lat, e.latlng.lng, false));
+    });
+
+    const dugum = alanKutusu(alan, id,
+      h('div', { class: 'space-y-2' },
+        arama, sonuclar, haritaKutusu, koordinat,
+        h('div', { class: 'flex flex-wrap gap-2' }, konumDugmesi, yapistir),
+        mesaj),
+      h('p', { class: SINIF.ipucu, text: 'Haritaya dokununca iğne düşer; iğneyi sürükleyerek düzeltebilirsin.' }));
+    return {
+      alan, dugum,
+      oku: () => (varMi() ? [st.lat, st.lng] : null),
+      odak: () => haritaKutusu.scrollIntoView({ block: 'center' }),
+      dogrula: () => (alan.zorunlu && !varMi() ? `"${alan.etiket}" boş olamaz: haritaya dokunarak iğne bırak.` : ''),
+      yaz(b) {
+        delete b.kayit[alan.anahtar];
+        b.kayit.lat = st.lat;
+        b.kayit.lng = st.lng;
+      }
+    };
+  },
+
+  // Rota çizgisi: GPX yükle ya da haritada çiz. Noktalar [lat, lng] ya da [lat, lng, yükseklik].
+  rota(d, alan, id, deger) {
+    let noktalar = (Array.isArray(deger) ? deger : [])
+      .filter((p) => Array.isArray(p) && Number.isFinite(p[0]) && Number.isFinite(p[1]))
+      .map((p) => p.slice(0, 3));
+    let ciziyor = false;
+    let L = null;
+    let harita = null;
+    let katman = null; // { golge, cizgi, bas, son, koseler }
+
+    const haritaKutusu = h('div', { id, tabindex: '-1', class: 'w-full h-80 sm:h-96 rounded-lg overflow-hidden border border-white/10 bg-bg', role: 'region', 'aria-label': 'Rota haritası' });
+    const bilgi = h('p', { class: 'text-highlight text-sm font-semibold', 'aria-live': 'polite' });
+    const mesaj = h('p', { class: SINIF.ipucu, 'aria-live': 'polite' });
+    const mesajYaz = (metin, hataMi = false) => {
+      mesaj.textContent = metin;
+      mesaj.className = hataMi ? 'text-danger-yazi text-xs font-semibold mt-1' : SINIF.ipucu;
+    };
+    const dugmeSinifi = SINIF.kucuk + ' min-h-[48px] px-4 inline-flex items-center justify-center disabled:opacity-40';
+    const gpxGirdi = h('input', { type: 'file', accept: '.gpx,application/gpx+xml,application/xml,text/xml', class: 'sr-only', tabindex: '-1' });
+    const gpxDugmesi = h('label', { class: dugmeSinifi + ' cursor-pointer' }, 'GPX yükle', gpxGirdi);
+    const cizDugmesi = h('button', { type: 'button', class: dugmeSinifi });
+    const geriDugmesi = h('button', { type: 'button', class: dugmeSinifi, text: 'Son noktayı geri al' });
+    const temizleDugmesi = h('button', { type: 'button', class: SINIF.tehlike + ' min-h-[48px] px-4 disabled:opacity-40', text: 'Temizle' });
+
+    const sigdir = () => {
+      if (!harita) return;
+      if (noktalar.length >= 2) harita.fitBounds(noktalar.map((p) => [p[0], p[1]]), { padding: [30, 30], maxZoom: 16 });
+      else if (noktalar.length === 1) harita.setView([noktalar[0][0], noktalar[0][1]], 15);
+      else harita.setView(VARSAYILAN_MERKEZ, 8);
+    };
+
+    const guncelle = () => {
+      const H = window.DenDenHarita;
+      const uzunluk = H ? H.kmYaz(H.km(noktalar)) : '';
+      bilgi.textContent = `${noktalar.length.toLocaleString('tr-TR')} nokta${uzunluk ? ' · ' + uzunluk : ''}`;
+      cizDugmesi.textContent = ciziyor ? 'Çizimi bitir' : 'Haritada çiz';
+      cizDugmesi.setAttribute('aria-pressed', String(ciziyor));
+      cizDugmesi.classList.toggle('!bg-accent', ciziyor);
+      cizDugmesi.classList.toggle('!text-bg', ciziyor);
+      geriDugmesi.disabled = !noktalar.length;
+      temizleDugmesi.disabled = !noktalar.length;
+      if (!harita) return;
+      haritaKutusu.classList.toggle('dh-ciziyor', ciziyor);
+      if (ciziyor) harita.doubleClickZoom.disable(); else harita.doubleClickZoom.enable();
+      const ll = noktalar.map((p) => [p[0], p[1]]);
+      katman.golge.setLatLngs(ll);
+      katman.cizgi.setLatLngs(ll);
+      katman.uclar.clearLayers();
+      katman.koseler.clearLayers();
+      if (ciziyor && ll.length <= 500) {
+        ll.forEach((p) => L.circleMarker(p, { radius: 4, color: '#1A2626', weight: 1, fillColor: '#F3E9D2', fillOpacity: 1, interactive: false }).addTo(katman.koseler));
+      }
+      if (ll.length) {
+        L.circleMarker(ll[0], { radius: 7, color: '#F3E9D2', weight: 2, fillColor: '#B2E50F', fillOpacity: 1, interactive: false }).addTo(katman.uclar);
+        if (ll.length > 1) L.circleMarker(ll[ll.length - 1], { radius: 7, color: '#F3E9D2', weight: 2, fillColor: '#C94E44', fillOpacity: 1, interactive: false }).addTo(katman.uclar);
+      }
+    };
+
+    cizDugmesi.addEventListener('click', () => {
+      ciziyor = !ciziyor;
+      mesajYaz(ciziyor ? 'Haritada her dokunuş bir nokta ekler. Bitince "Çizimi bitir"e bas.' : '');
+      guncelle();
+    });
+    geriDugmesi.addEventListener('click', () => {
+      noktalar.pop();
+      d.kirli = true;
+      guncelle();
+    });
+    temizleDugmesi.addEventListener('click', () => {
+      if (!noktalar.length || !window.confirm('Rota çizgisi tamamen silinsin mi?')) return;
+      noktalar = [];
+      d.kirli = true;
+      mesajYaz('');
+      guncelle();
+    });
+
+    gpxGirdi.addEventListener('change', async () => {
+      const dosya = gpxGirdi.files[0];
+      gpxGirdi.value = '';
+      if (!dosya) return;
+      if (dosya.size > GPX_MAX) {
+        mesajYaz('GPX dosyası çok büyük (en fazla 25 MB).', true);
+        return;
+      }
+      let sonuc;
+      try {
+        sonuc = gpxOku(await dosya.text());
+      } catch (hata) {
+        mesajYaz(hata.message, true);
+        return;
+      }
+      if (noktalar.length && !window.confirm('Mevcut rota çizgisi GPX dosyasındakiyle değiştirilsin mi?')) return;
+      noktalar = sonuc.noktalar;
+      ciziyor = false;
+      d.kirli = true;
+      const adAlani = d.alanlar.find((a) => a.alan.anahtar === 'ad');
+      const adGirdisi = adAlani && adAlani.dugum.querySelector('input');
+      if (adGirdisi && !adGirdisi.value.trim() && sonuc.ad) {
+        adGirdisi.value = sonuc.ad;
+        adGirdisi.dispatchEvent(new Event('input', { bubbles: true }));
+      }
+      const yukseklikli = noktalar.filter((p) => p.length === 3).length;
+      mesajYaz([
+        sonuc.ilkSayi !== noktalar.length
+          ? `GPX: ${sonuc.ilkSayi.toLocaleString('tr-TR')} nokta, ~${sonuc.tolerans.toLocaleString('tr-TR', { maximumFractionDigits: 1 })} m toleransla ${noktalar.length.toLocaleString('tr-TR')} noktaya sadeleştirildi.`
+          : `GPX: ${noktalar.length.toLocaleString('tr-TR')} nokta yüklendi.`,
+        yukseklikli ? 'Yükseklikler de kaydedilecek.' : ''
+      ].filter(Boolean).join(' '));
+      guncelle();
+      sigdir();
+    });
+
+    guncelle();
+    haritaHazirla(haritaKutusu, (lib, m) => {
+      L = lib;
+      harita = m;
+      katman = {
+        golge: L.polyline([], { color: '#1A2626', weight: 7, opacity: 0.75, interactive: false }).addTo(harita),
+        cizgi: L.polyline([], { color: '#F3701E', weight: 4, opacity: 1, interactive: false }).addTo(harita),
+        koseler: L.layerGroup().addTo(harita),
+        uclar: L.layerGroup().addTo(harita)
+      };
+      harita.on('click', (e) => {
+        if (!ciziyor) return;
+        if (noktalar.length >= ROTA_NOKTA_MAX) {
+          mesajYaz(`Bir rotada en fazla ${ROTA_NOKTA_MAX} nokta olabilir.`, true);
+          return;
+        }
+        noktalar.push([koordinatYuvarla(e.latlng.lat), koordinatYuvarla(e.latlng.lng)]);
+        d.kirli = true;
+        guncelle();
+      });
+      guncelle();
+      sigdir();
+    });
+
+    const dugum = alanKutusu(alan, id,
+      h('div', { class: 'space-y-2' },
+        h('div', { class: 'grid grid-cols-2 sm:flex sm:flex-wrap gap-2' }, gpxDugmesi, cizDugmesi, geriDugmesi, temizleDugmesi),
+        haritaKutusu, bilgi, mesaj),
+      h('p', { class: SINIF.ipucu, text: 'Yeşil nokta başlangıç, kırmızı nokta bitiş. GPX’te yükseklik varsa noktalarla birlikte saklanır.' }));
+    return {
+      alan, dugum,
+      oku: () => noktalar,
+      odak: () => haritaKutusu.scrollIntoView({ block: 'center' }),
+      dogrula() {
+        if (alan.zorunlu && noktalar.length < 2) return `"${alan.etiket}" en az 2 noktadan oluşmalı: GPX yükle ya da haritada çiz.`;
+        if (noktalar.length > ROTA_NOKTA_MAX) return `Bir rotada en fazla ${ROTA_NOKTA_MAX} nokta olabilir.`;
+        return '';
+      },
+      yaz(b) {
+        b.kayit[alan.anahtar] = noktalar.map((p) => p.slice());
+      }
+    };
+  },
+
   markdown(d, alan, id, deger) {
     const fotolar = new Map(); // no -> foto
     const yazi = h('textarea', { id, rows: 14, class: SINIF.girdi + ' font-mono text-sm leading-relaxed' });
@@ -840,6 +1223,138 @@ function markedYukle() {
   return markedSozu;
 }
 
+// ---------------------------------------------------------------- harita alanlarının yardımcıları
+
+const VARSAYILAN_MERKEZ = [37.0, 36.2];
+const ROTA_NOKTA_MAX = 3000; // api/icerik.js ile aynı
+const GPX_MAX = 25 * 1024 * 1024;
+const GPX_SADELESTIR_ESIK = 200;
+const GPX_TOLERANS_M = 5;
+
+const koordinatYuvarla = (n) => Math.round(n * 1e6) / 1e6;
+
+// harita.js'ten altlıklı Leaflet haritası; form sayfaya eklendikten sonra boyutunu günceller.
+function haritaHazirla(kutu, hazir) {
+  const H = window.DenDenHarita;
+  const yuklenemedi = () => doldur(kutu, h('p', { class: 'h-full flex items-center justify-center text-center p-4 text-text/70 text-sm', text: 'Harita yüklenemedi. İnternet bağlantını kontrol edip sayfayı yenile.' }));
+  if (!H || !H.temelHarita) {
+    yuklenemedi();
+    return;
+  }
+  H.temelHarita(kutu).then(({ L, harita }) => {
+    hazir(L, harita);
+    if ('ResizeObserver' in window) new ResizeObserver(() => harita.invalidateSize()).observe(kutu);
+    requestAnimationFrame(() => harita.invalidateSize());
+  }).catch((hata) => {
+    console.error('Harita yüklenemedi:', hata);
+    yuklenemedi();
+  });
+}
+
+// "36.92, 36.03", "36.92 36.03" ya da Google Haritalar linki (…/@36.92,36.03,15z, …!3d36.92!4d36.03, ?q=36.92,36.03)
+export function koordinatCoz(metin) {
+  const SAYI = String.raw`(-?\d{1,3}(?:\.\d+)?)`;
+  const kaliplar = [
+    new RegExp(String.raw`!3d${SAYI}!4d${SAYI}`),
+    new RegExp(String.raw`@${SAYI},${SAYI}`),
+    new RegExp(String.raw`[?&](?:q|query|ll|destination|daddr|center)=(?:loc:)?${SAYI}(?:,|%2C)\s*(?:\+|%20)?${SAYI}`, 'i'),
+    /(-?\d{1,2}\.\d+)\s*[,;\s]\s*(-?\d{1,3}\.\d+)/
+  ];
+  for (const kalip of kaliplar) {
+    const m = kalip.exec(String(metin || ''));
+    if (!m) continue;
+    const lat = Number(m[1]);
+    const lng = Number(m[2]);
+    if (Number.isFinite(lat) && Number.isFinite(lng) && Math.abs(lat) <= 90 && Math.abs(lng) <= 180) return [lat, lng];
+  }
+  return null;
+}
+
+// Douglas-Peucker (metre cinsinden tolerans; yükseklik hesaba katılmaz). Özyinelemesiz: uzun izlerde yığın taşmaz.
+export function douglasPeucker(noktalar, toleransM) {
+  const n = noktalar.length;
+  if (n < 3) return noktalar.slice();
+  const lat0 = (noktalar.reduce((t, p) => t + p[0], 0) / n) * Math.PI / 180;
+  const kx = 111320 * Math.cos(lat0);
+  const ky = 110540;
+  const x = noktalar.map((p) => p[1] * kx);
+  const y = noktalar.map((p) => p[0] * ky);
+  const tut = new Uint8Array(n);
+  tut[0] = 1;
+  tut[n - 1] = 1;
+  const tolerans2 = toleransM * toleransM;
+  const yigin = [[0, n - 1]];
+  while (yigin.length) {
+    const [a, b] = yigin.pop();
+    const dx = x[b] - x[a];
+    const dy = y[b] - y[a];
+    const uzunluk2 = dx * dx + dy * dy;
+    let enUzak = -1;
+    let sira = -1;
+    for (let i = a + 1; i < b; i++) {
+      let t = uzunluk2 ? ((x[i] - x[a]) * dx + (y[i] - y[a]) * dy) / uzunluk2 : 0;
+      t = Math.max(0, Math.min(1, t));
+      const ex = x[a] + t * dx - x[i];
+      const ey = y[a] + t * dy - y[i];
+      const uzaklik2 = ex * ex + ey * ey;
+      if (uzaklik2 > enUzak) {
+        enUzak = uzaklik2;
+        sira = i;
+      }
+    }
+    if (sira >= 0 && enUzak > tolerans2) {
+      tut[sira] = 1;
+      yigin.push([a, sira], [sira, b]);
+    }
+  }
+  return noktalar.filter((_, i) => tut[i]);
+}
+
+// GPX → { noktalar, ad, ilkSayi, tolerans }. trkpt; yoksa rtept. ele varsa [lat, lng, yükseklik(m)].
+export function gpxOku(metin) {
+  const belge = new DOMParser().parseFromString(metin, 'application/xml');
+  if (belge.getElementsByTagName('parsererror').length) throw new Error('Bu dosya okunamadı; geçerli bir GPX dosyası değil.');
+  let dugumler = [...belge.getElementsByTagNameNS('*', 'trkpt')];
+  if (!dugumler.length) dugumler = [...belge.getElementsByTagNameNS('*', 'rtept')];
+  if (!dugumler.length) throw new Error('GPX dosyasında iz noktası yok (trkpt ya da rtept bulunamadı).');
+
+  const ham = [];
+  for (const dugum of dugumler) {
+    const lat = parseFloat(dugum.getAttribute('lat'));
+    const lng = parseFloat(dugum.getAttribute('lon'));
+    if (!Number.isFinite(lat) || !Number.isFinite(lng) || Math.abs(lat) > 90 || Math.abs(lng) > 180) continue;
+    const nokta = [koordinatYuvarla(lat), koordinatYuvarla(lng)];
+    const ele = [...dugum.children].find((c) => c.localName === 'ele');
+    const yukseklik = ele ? parseFloat(ele.textContent) : NaN;
+    if (Number.isFinite(yukseklik)) nokta.push(Math.round(yukseklik));
+    const onceki = ham[ham.length - 1];
+    if (onceki && onceki[0] === nokta[0] && onceki[1] === nokta[1]) continue; // aynı yerde bekleme
+    ham.push(nokta);
+  }
+  if (ham.length < 2) throw new Error('GPX dosyasında en az 2 geçerli nokta olmalı.');
+
+  let noktalar = ham;
+  let tolerans = 0;
+  if (ham.length > GPX_SADELESTIR_ESIK) {
+    tolerans = GPX_TOLERANS_M;
+    noktalar = douglasPeucker(ham, tolerans);
+    // Çok uzun izlerde sınırın altına inene kadar toleransı artır.
+    while (noktalar.length > ROTA_NOKTA_MAX) {
+      tolerans *= 1.5;
+      noktalar = douglasPeucker(ham, tolerans);
+    }
+  }
+
+  const adBul = (ust) => {
+    for (const el of belge.getElementsByTagNameNS('*', ust)) {
+      const ad = [...el.children].find((c) => c.localName === 'name');
+      if (ad && ad.textContent.trim()) return ad.textContent.trim().slice(0, 120);
+    }
+    return '';
+  };
+  return { noktalar, ad: adBul('trk') || adBul('rte') || adBul('metadata'), ilkSayi: ham.length, tolerans };
+}
+
 // ---------------------------------------------------------------- düzenleyici
 
 function duzenleyiciAc(bolum, eski) {
@@ -945,6 +1460,9 @@ async function kaydet(d, { hataKutusu, kaydetDugmesi }) {
     };
     for (const a of d.alanlar) if (!a.foto) a.yaz(baglam);
     for (const a of d.alanlar) if (a.foto) a.yaz(baglam);
+    if (bolum.otomatikId && !kayit.id) {
+      kayit.id = benzersiz(bolum.idKaynagi(kayit) || bolum.otomatikId, new Set(digerleri.map((k) => k.id)));
+    }
 
     const yeniFotolar = new Set(bolum.fotolar(kayit));
     const silinecekler = eski
@@ -1019,6 +1537,6 @@ function baslat() {
 }
 
 // Panelin durumu yalnızca testlerde ve hata ayıklarken okunur.
-export const _test = { durum, onizlemeler, islemUygula, enBuyukNumara, markdownResimleri, tarihYaz };
+export const _test = { durum, onizlemeler, islemUygula, enBuyukNumara, markdownResimleri, tarihYaz, ALAN_TURLERI, gpxOku, koordinatCoz };
 
 baslat();
