@@ -89,6 +89,7 @@ export const BOLUMLER = [
     }),
     listeBasligi: (k) => k.rota || '(adsız)',
     listeAlti: (k) => [tarihYaz(k.tarih), k.bolge].filter(Boolean).join(' · '),
+    listeNotu: (k, veriler) => (kayitlar(veriler, 'rotalar').some((r) => r && r.faaliyet === k.id) ? { tur: 'bilgi', metin: 'rota var' } : null),
     listeResmi: (k) => k.kapak,
     fotolar: (k) => [k.kapak, ...(k.fotograflar || []).map(fotoUrl)].filter(Boolean),
     alanlar: [
@@ -104,6 +105,8 @@ export const BOLUMLER = [
       { anahtar: 'etiketler', tur: 'etiketler', etiket: 'Etiket', secenekler: FAALIYET_ETIKETLERI, ekYerTutucu: 'Ek etiketler: dağcılık, tırmanış' },
       { anahtar: 'ekip', tur: 'liste', etiket: 'Ekip', yerTutucu: 'Ben, Yasemin, Hamza', ipucu: 'Virgülle ayır.' },
       { anahtar: 'ekipman', tur: 'liste', etiket: 'Ekipman', yerTutucu: 'Çadır, Mat, Uyku tulumu', ipucu: 'Virgülle ayır.' },
+      // Kayda yazılmaz: bağlı rotaları gösterir (bağlantı rotanın "faaliyet" alanındadır)
+      { anahtar: 'rotaBaglantisi', tur: 'bagliRotalar', etiket: 'Rota' },
       { anahtar: 'detaylar', tur: 'uzun', etiket: 'Kısa açıklama', satir: 3, ipucu: 'Kartlarda görünen bir iki cümle.' },
       { anahtar: 'ani', tur: 'uzun', etiket: 'Anılarım', satir: 10, ipucu: 'Yeni paragraf için bir satır boş bırak.' },
       { anahtar: 'kapak', tur: 'kapak', etiket: 'Kapak fotoğrafı' },
@@ -220,6 +223,12 @@ export const BOLUMLER = [
     yeni: () => ({ id: '', ad: '', kategori: 'yürüyüş', aciklama: '', faaliyet: '', noktalar: [] }),
     listeBasligi: (k) => k.ad || '(adsız)',
     listeAlti: (k) => [haritaKategoriAdi(k.kategori), rotaKm(k.noktalar)].filter(Boolean).join(' · '),
+    // Bağlı faaliyet silinmiş ya da kısa adı değişmişse (faaliyetler yüklenemediyse uyarı verilmez)
+    listeNotu: (k, veriler) => {
+      const dosya = veriler && veriler.faaliyetler;
+      if (!k.faaliyet || !dosya || !Array.isArray(dosya.veri)) return null;
+      return dosya.veri.some((f) => f && f.id === k.faaliyet) ? null : { tur: 'uyari', metin: 'Bağlı faaliyet bulunamadı, yeniden seç' };
+    },
     listeResmi: () => '',
     fotolar: () => [],
     alanlar: [
@@ -232,6 +241,11 @@ export const BOLUMLER = [
     ozet: (islem, k) => `Rota ${islem}: ${k.ad || k.id}`
   }
 ];
+
+function kayitlar(veriler, anahtar) {
+  const dosya = veriler && veriler[anahtar];
+  return dosya && Array.isArray(dosya.veri) ? dosya.veri : [];
+}
 
 // harita.js (admin.html'de modüllerden önce yüklenir) kategorileri ve km hesabı
 export function haritaKategorileri() {

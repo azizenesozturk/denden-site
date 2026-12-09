@@ -340,6 +340,16 @@ function listeCiz(bolum) {
   doldur(kap, ust, ...govde);
 }
 
+// Kartın altında kısa not: faaliyette "rota var", rotada "Bağlı faaliyet bulunamadı, yeniden seç".
+function listeNotuCiz(bolum, kayit) {
+  const not = bolum.listeNotu ? bolum.listeNotu(kayit, durum.veriler) : null;
+  if (!not) return null;
+  return h('p', {
+    class: 'text-xs font-semibold mt-0.5 ' + (not.tur === 'uyari' ? 'text-danger-yazi' : 'text-highlight'),
+    text: (not.tur === 'uyari' ? '⚠ ' : '') + not.metin
+  });
+}
+
 function kayitKarti(bolum, kayit) {
   const resim = bolum.listeResmi(kayit);
   const kucukResim = resim
@@ -351,7 +361,8 @@ function kayitKarti(bolum, kayit) {
     kucukResim,
     h('div', { class: 'min-w-0 flex-1' },
       h('p', { class: 'text-heading font-bold truncate', text: baslik }),
-      h('p', { class: 'text-text/70 text-xs sm:text-sm truncate', text: bolum.listeAlti(kayit) })),
+      h('p', { class: 'text-text/70 text-xs sm:text-sm truncate', text: bolum.listeAlti(kayit) }),
+      listeNotuCiz(bolum, kayit)),
     h('div', { class: 'flex flex-col sm:flex-row gap-2 shrink-0' },
       h('button', { type: 'button', class: SINIF.kucuk, text: 'Düzenle', onclick: () => duzenleyiciAc(bolum, kayit) }),
       h('button', { type: 'button', class: SINIF.tehlike, text: 'Sil', onclick: (e) => kayitSil(bolum, kayit, e.currentTarget) })));
@@ -423,7 +434,9 @@ async function kayitSil(bolum, kayit, dugme) {
   const ad = bolum.listeBasligi(kayit);
   const digerleri = digerKayitlar(durum.veriler[bolum.anahtar].veri, kayit);
   const fotolar = bolum.fotolar(kayit).filter((yol) => bolum.sahipMi && bolum.sahipMi(kayit, yol, digerleri));
-  const soru = `"${ad}" silinsin mi?` + (fotolar.length ? ` Fotoğrafları da silinir (${fotolar.length}).` : '');
+  const rotaSayisi = bolum.anahtar === 'faaliyetler' ? bagliRotalar(kayit.id).length : 0;
+  const soru = `"${ad}" silinsin mi?` + (fotolar.length ? ` Fotoğrafları da silinir (${fotolar.length}).` : '') +
+    (rotaSayisi ? ` Bu faaliyete bağlı ${rotaSayisi} rota var; bağlantıları kopar (rotalar silinmez).` : '');
   if (!window.confirm(soru)) return;
   dugme.disabled = true;
   dugme.textContent = 'Siliniyor…';
@@ -432,7 +445,7 @@ async function kayitSil(bolum, kayit, dugme) {
       silinecekler: fotolar,
       ozet: bolum.ozet('silindi', kayit)
     });
-    listeCiz(bolum);
+    BOLUMLER.forEach(listeCiz);
     bildir('Silindi. Site 1-2 dakika içinde güncellenir.');
   } catch (hata) {
     if (!durum.sifre) return;
@@ -769,11 +782,47 @@ const ALAN_TURLERI = {
     const secim = h('select', { id, class: SINIF.girdi },
       h('option', { value: '', text: 'Yok' }),
       faaliyetler.map((f) => h('option', { value: f.id, text: [f.rota || f.id, tarihYaz(f.tarih)].filter(Boolean).join(' · ') })));
-    if (deger && !faaliyetler.some((f) => f.id === deger)) {
-      secim.append(h('option', { value: deger, text: `${deger} (faaliyet bulunamadı)` }));
-    }
+    // Bağlı faaliyet silinmiş ya da kısa adı değişmişse eski değer listede kalır ve uyarı çıkar.
+    const kayip = Boolean(deger) && !faaliyetler.some((f) => f.id === deger);
+    if (kayip) secim.append(h('option', { value: deger, text: `${deger} (bulunamadı)` }));
     secim.value = deger || '';
-    return basitAlan(alan, alanKutusu(alan, id, secim), secim, () => secim.value);
+    const uyari = h('p', { class: 'text-danger-yazi text-sm font-semibold mt-1', role: 'alert', text: '⚠ Bağlı faaliyet bulunamadı, yeniden seç.' });
+    const uyariGuncelle = () => uyari.classList.toggle('hidden', !(kayip && secim.value === deger));
+    secim.addEventListener('change', uyariGuncelle);
+    uyariGuncelle();
+    return basitAlan(alan, alanKutusu(alan, id, secim, uyari), secim, () => secim.value);
+  },
+
+  // Faaliyet formunda: bu faaliyete bağlı rotalar (kayda yazılmaz) + "Bu faaliyete rota ekle"
+  bagliRotalar(d, alan, id) {
+    const H = window.DenDenHarita;
+    const kutu = h('div', { id, tabindex: '-1', class: 'bg-bg/60 rounded-lg border border-white/10 p-3 space-y-3' });
+    if (!d.eski || !d.eski.id) {
+      kutu.append(h('p', { class: 'text-text/70 text-sm', text: 'Rota eklemek için önce faaliyeti kaydet.' }));
+    } else {
+      const rotalar = bagliRotalar(d.eski.id);
+      kutu.append(rotalar.length
+        ? h('ul', { class: 'space-y-2' }, rotalar.map((rota) => h('li', { class: 'flex items-center gap-3' },
+          h('div', { class: 'min-w-0 flex-1' },
+            h('p', { class: 'text-heading font-semibold truncate', text: rota.ad || rota.id }),
+            h('p', { class: 'text-text/70 text-xs', text: H && Array.isArray(rota.noktalar) ? H.kmYaz(H.km(rota.noktalar)) : '' })),
+          h('button', {
+            type: 'button', class: 'text-accent text-sm font-semibold underline-offset-2 hover:underline min-h-[44px] px-2 shrink-0',
+            text: 'Rotayı düzenle →', onclick: () => formaGec('rotalar', rota)
+          }))))
+        : h('p', { class: 'text-text/70 text-sm', text: 'Bu faaliyete bağlı rota yok.' }));
+      kutu.append(h('button', {
+        type: 'button', class: SINIF.kucuk + ' min-h-[44px]', text: '+ Bu faaliyete rota ekle',
+        onclick: () => formaGec('rotalar', null, { faaliyet: d.eski.id, ad: d.eski.rota || '' })
+      }));
+    }
+    return {
+      alan, dugum: alanKutusu(alan, id, kutu),
+      oku: () => undefined,
+      odak: () => kutu.focus(),
+      dogrula: () => '',
+      yaz() {} // kayda yazılmaz: bağlantı rotanın "faaliyet" alanında tutulur
+    };
   },
 
   // Konum: haritaya dokun → iğne (sürüklenebilir); konumum; koordinat/Google linki yapıştır; Nominatim araması.
@@ -926,7 +975,13 @@ const ALAN_TURLERI = {
     });
 
     koordinatYaz();
-    haritaHazirla(haritaKutusu, (lib, m) => {
+    // Tam ekranda harita + alttaki şerit (arama, koordinat, Konumumu kullan) birlikte ekranı kaplar.
+    const serit = h('div', { class: 'dh-arac-serit space-y-2 mt-2' },
+      arama, sonuclar, koordinat,
+      h('div', { class: 'flex flex-wrap gap-2' }, konumDugmesi, h('div', { class: 'dh-tam-ekranda-gizle flex-1 min-w-[12rem] flex' }, yapistir)),
+      mesaj);
+    const tamKutu = h('div', { class: 'dh-tam-kutu' }, haritaKutusu, serit);
+    haritaHazirla(haritaKutusu, tamKutu, (lib, m) => {
       L = lib;
       harita = m;
       if (varMi()) harita.setView([st.lat, st.lng], 15);
@@ -935,12 +990,8 @@ const ALAN_TURLERI = {
       harita.on('click', (e) => konumaGit(e.latlng.lat, e.latlng.lng, false));
     });
 
-    const dugum = alanKutusu(alan, id,
-      h('div', { class: 'space-y-2' },
-        arama, sonuclar, haritaKutusu, koordinat,
-        h('div', { class: 'flex flex-wrap gap-2' }, konumDugmesi, yapistir),
-        mesaj),
-      h('p', { class: SINIF.ipucu, text: 'Haritaya dokununca iğne düşer; iğneyi sürükleyerek düzeltebilirsin.' }));
+    const dugum = alanKutusu(alan, id, tamKutu,
+      h('p', { class: SINIF.ipucu, text: 'Haritaya dokununca iğne düşer; iğneyi sürükleyerek düzeltebilirsin. Sol üstteki düğmeyle tam ekran açılır.' }));
     return {
       alan, dugum,
       oku: () => (varMi() ? [st.lat, st.lng] : null),
@@ -972,7 +1023,7 @@ const ALAN_TURLERI = {
       mesaj.className = hataMi ? 'text-danger-yazi text-xs font-semibold mt-1' : SINIF.ipucu;
     };
     const dugmeSinifi = SINIF.kucuk + ' min-h-[48px] px-4 inline-flex items-center justify-center disabled:opacity-40';
-    const gpxGirdi = h('input', { type: 'file', accept: '.gpx,application/gpx+xml,application/xml,text/xml', class: 'sr-only', tabindex: '-1' });
+    const gpxGirdi = h('input', { type: 'file', accept: GPX_KABUL, class: 'sr-only', tabindex: '-1' });
     const gpxDugmesi = h('label', { class: dugmeSinifi + ' cursor-pointer' }, 'GPX yükle', gpxGirdi);
     const cizDugmesi = h('button', { type: 'button', class: dugmeSinifi });
     const geriDugmesi = h('button', { type: 'button', class: dugmeSinifi, text: 'Son noktayı geri al' });
@@ -1030,9 +1081,7 @@ const ALAN_TURLERI = {
       guncelle();
     });
 
-    gpxGirdi.addEventListener('change', async () => {
-      const dosya = gpxGirdi.files[0];
-      gpxGirdi.value = '';
+    const gpxYukle = async (dosya) => {
       if (!dosya) return;
       if (dosya.size > GPX_MAX) {
         mesajYaz('GPX dosyası çok büyük (en fazla 25 MB).', true);
@@ -1064,10 +1113,44 @@ const ALAN_TURLERI = {
       ].filter(Boolean).join(' '));
       guncelle();
       sigdir();
+    };
+    gpxGirdi.addEventListener('change', () => {
+      const dosya = gpxGirdi.files[0];
+      gpxGirdi.value = '';
+      gpxYukle(dosya);
+    });
+
+    // Masaüstü: .gpx dosyasını haritanın üstüne sürükleyip bırak
+    const dosyaMi = (e) => Boolean(e.dataTransfer && [...e.dataTransfer.types].includes('Files'));
+    const birakmaBitti = () => haritaKutusu.classList.remove('dh-birak');
+    ['dragenter', 'dragover'].forEach((tur) => haritaKutusu.addEventListener(tur, (e) => {
+      if (!dosyaMi(e)) return;
+      e.preventDefault();
+      e.dataTransfer.dropEffect = 'copy';
+      haritaKutusu.classList.add('dh-birak');
+    }));
+    haritaKutusu.addEventListener('dragleave', (e) => {
+      if (!haritaKutusu.contains(e.relatedTarget)) birakmaBitti();
+    });
+    haritaKutusu.addEventListener('drop', (e) => {
+      if (!dosyaMi(e)) return;
+      e.preventDefault();
+      birakmaBitti();
+      const dosyalar = [...e.dataTransfer.files];
+      const dosya = dosyalar.find((f) => /\.gpx$/i.test(f.name));
+      if (!dosya) {
+        mesajYaz('Yalnızca .gpx dosyası bırakabilirsin.', true);
+        return;
+      }
+      gpxYukle(dosya);
     });
 
     guncelle();
-    haritaHazirla(haritaKutusu, (lib, m) => {
+    const serit = h('div', { class: 'dh-arac-serit space-y-2 mt-2' },
+      h('div', { class: 'grid grid-cols-2 sm:flex sm:flex-wrap gap-2' }, cizDugmesi, geriDugmesi, temizleDugmesi, gpxDugmesi),
+      bilgi, mesaj);
+    const tamKutu = h('div', { class: 'dh-tam-kutu' }, haritaKutusu, serit);
+    haritaHazirla(haritaKutusu, tamKutu, (lib, m) => {
       L = lib;
       harita = m;
       katman = {
@@ -1090,11 +1173,8 @@ const ALAN_TURLERI = {
       sigdir();
     });
 
-    const dugum = alanKutusu(alan, id,
-      h('div', { class: 'space-y-2' },
-        h('div', { class: 'grid grid-cols-2 sm:flex sm:flex-wrap gap-2' }, gpxDugmesi, cizDugmesi, geriDugmesi, temizleDugmesi),
-        haritaKutusu, bilgi, mesaj),
-      h('p', { class: SINIF.ipucu, text: 'Yeşil nokta başlangıç, kırmızı nokta bitiş. GPX’te yükseklik varsa noktalarla birlikte saklanır.' }));
+    const dugum = alanKutusu(alan, id, tamKutu,
+      h('p', { class: SINIF.ipucu, text: 'Yeşil nokta başlangıç, kırmızı nokta bitiş. GPX’te yükseklik varsa noktalarla birlikte saklanır. Masaüstünde .gpx dosyasını haritanın üstüne sürükleyip bırakabilirsin.' }));
     return {
       alan, dugum,
       oku: () => noktalar,
@@ -1228,20 +1308,21 @@ function markedYukle() {
 const VARSAYILAN_MERKEZ = [37.0, 36.2];
 const ROTA_NOKTA_MAX = 3000; // api/icerik.js ile aynı
 const GPX_MAX = 25 * 1024 * 1024;
+const GPX_KABUL = '.gpx,application/gpx+xml,application/xml,text/xml';
 const GPX_SADELESTIR_ESIK = 200;
 const GPX_TOLERANS_M = 5;
 
 const koordinatYuvarla = (n) => Math.round(n * 1e6) / 1e6;
 
 // harita.js'ten altlıklı Leaflet haritası; form sayfaya eklendikten sonra boyutunu günceller.
-function haritaHazirla(kutu, hazir) {
+function haritaHazirla(kutu, tamEkranKutusu, hazir) {
   const H = window.DenDenHarita;
   const yuklenemedi = () => doldur(kutu, h('p', { class: 'h-full flex items-center justify-center text-center p-4 text-text/70 text-sm', text: 'Harita yüklenemedi. İnternet bağlantını kontrol edip sayfayı yenile.' }));
   if (!H || !H.temelHarita) {
     yuklenemedi();
     return;
   }
-  H.temelHarita(kutu).then(({ L, harita }) => {
+  H.temelHarita(kutu, { tamEkranKutusu }).then(({ L, harita }) => {
     hazir(L, harita);
     if ('ResizeObserver' in window) new ResizeObserver(() => harita.invalidateSize()).observe(kutu);
     requestAnimationFrame(() => harita.invalidateSize());
@@ -1357,9 +1438,25 @@ export function gpxOku(metin) {
 
 // ---------------------------------------------------------------- düzenleyici
 
-function duzenleyiciAc(bolum, eski) {
+// Başka bir bölümün formuna geç (örn. faaliyet formundan rotaya). eski: düzenlenecek kayıt ya da null;
+// baslangic: yeni kaydın önceden doldurulacak alanları.
+function formaGec(anahtar, eski, baslangic) {
   if (durum.duzen && durum.duzen.kirli && !window.confirm('Kaydedilmemiş değişiklikler silinsin mi?')) return;
-  const d = { bolum, eski, kayit: eski ? kopya(eski) : bolum.yeni(), kirli: false, alanlar: [] };
+  if (durum.duzen) durum.duzen.kirli = false; // soruldu; sekmeAc tekrar sormasın
+  sekmeAc(anahtar);
+  duzenleyiciAc(bolumBul(anahtar), eski, baslangic);
+}
+
+// Bu faaliyete bağlı rotalar (rotalar.json'da faaliyet === id)
+function bagliRotalar(faaliyetId) {
+  const dosya = durum.veriler.rotalar;
+  if (!faaliyetId || !dosya || !Array.isArray(dosya.veri)) return [];
+  return dosya.veri.filter((r) => r && r.faaliyet === faaliyetId);
+}
+
+function duzenleyiciAc(bolum, eski, baslangic = null) {
+  if (durum.duzen && durum.duzen.kirli && !window.confirm('Kaydedilmemiş değişiklikler silinsin mi?')) return;
+  const d = { bolum, eski, kayit: eski ? kopya(eski) : { ...bolum.yeni(), ...(baslangic || {}) }, kirli: false, alanlar: [] };
   durum.duzen = d;
   const kap = $('bolum-' + bolum.anahtar);
 
@@ -1476,7 +1573,7 @@ async function kaydet(d, { hataKutusu, kaydetDugmesi }) {
     for (const [yol, foto] of ekler) if (foto.onizleme) onizlemeler.set(yol, foto.onizleme);
     d.kirli = false;
     if (durum.duzen === d) durum.duzen = null;
-    listeCiz(bolum);
+    BOLUMLER.forEach(listeCiz); // faaliyetlerdeki "rota var", rotalardaki bağlantı uyarısı da güncellensin
     $('bolum-' + bolum.anahtar).scrollIntoView({ block: 'start' });
     bildir(KAYDEDILDI);
   } catch (hata) {
@@ -1521,6 +1618,10 @@ function baslat() {
   });
   document.querySelectorAll('.sekmeBtn').forEach((btn) => btn.addEventListener('click', () => sekmeAc(btn.dataset.sekme)));
   document.addEventListener('yonetim:oturum-dustu', () => oturumDustu());
+  // Dosya bırakma alanı (rota haritası) dışına bırakılan dosya tarayıcıda açılıp formu silmesin.
+  ['dragover', 'drop'].forEach((tur) => window.addEventListener(tur, (e) => {
+    if (e.dataTransfer && [...e.dataTransfer.types].includes('Files')) e.preventDefault();
+  }));
   window.addEventListener('beforeunload', (e) => {
     if (durum.duzen && durum.duzen.kirli) {
       e.preventDefault();

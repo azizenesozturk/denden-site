@@ -40,6 +40,10 @@
       border: 3px solid #F3E9D2; border-radius: 50% 50% 50% 0; transform: rotate(-45deg); box-sizing: border-box; }
     .dh-igne::after { content: ''; position: absolute; left: 11px; top: 11px; width: 8px; height: 8px; border-radius: 50%; background: #1A2626; }
     .dh-ciziyor.leaflet-container, .dh-ciziyor .leaflet-interactive { cursor: crosshair; }
+    /* Rota alanı: .gpx dosyası haritanın üstüne sürüklenirken */
+    .dh-birak::after { content: 'GPX dosyasını buraya bırak'; position: absolute; inset: 0; z-index: 1001; display: flex;
+      align-items: center; justify-content: center; background: rgba(26,38,38,.75); color: #F3E9D2; font-weight: 700;
+      outline: 3px dashed #F3701E; outline-offset: -8px; pointer-events: none; }
 
     /* Blog yazısı önizlemesi (yönetim panelinde) */
     .md-onizleme h1, .md-onizleme h2 { color: #7BA7AF; font-size: 1.35rem; font-weight: 700; margin: 1.2rem 0 .6rem; }

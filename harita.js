@@ -5,7 +5,8 @@
 //     secenekler.kategoriSeridi    : alt kenarda kategori çipleri
 //     secenekler.tamEkranKutusu    : tam ekranda ekranı kaplayacak kutu (varsayılan: harita kutusu)
 //     secenekler.ortu              : telefondaki "dokun" örtüsü; harita ekrandan çıkınca geri gelir
-//     secenekler.faaliyetLinki     : rota penceresinde "Faaliyete git →" (varsayılan: açık)
+//     secenekler.faaliyetLinki     : rota penceresinde "Faaliyete git →" (varsayılan: açık; faaliyet
+//                                    data/faaliyetler.json'da yoksa — silinmiş, kısa adı değişmiş — gösterilmez)
 //   DenDenHarita.veri()  → Promise<{ yerler, rotalar }>
 //   DenDenHarita.km(noktalar) → rota uzunluğu (km, haversine; noktalar [lat, lng] ya da [lat, lng, yükseklik])
 //   DenDenHarita.temelHarita(kutu) → Promise<{ L, harita }>: altlıklı boş harita (yönetim paneli)
@@ -72,6 +73,21 @@
   const kmYaz = (n) => n.toLocaleString('tr-TR', { minimumFractionDigits: 1, maximumFractionDigits: 1 }) + ' km';
 
   let veriSozu = null;
+  // data/faaliyetler.json'daki id'ler: rotanın bağlı faaliyeti hâlâ var mı?
+  let faaliyetSozu = null;
+  function faaliyetIdleri() {
+    if (!faaliyetSozu) {
+      faaliyetSozu = fetch('data/faaliyetler.json')
+        .then((c) => {
+          if (!c.ok) throw new Error('data/faaliyetler.json: ' + c.status);
+          return c.json();
+        })
+        .then((liste) => new Set((Array.isArray(liste) ? liste : []).map((f) => f && f.id).filter(Boolean)));
+      faaliyetSozu.catch(() => { faaliyetSozu = null; });
+    }
+    return faaliyetSozu;
+  }
+
   function veri() {
     if (!veriSozu) {
       const oku = (yol) => fetch(yol).then((c) => {
@@ -185,11 +201,20 @@
       .dh-serit .dh-cip[aria-pressed="true"] span { opacity: .8; }
       .dh-seritli .leaflet-bottom { bottom: 46px; }
 
+      /* Tam ekran: telefonda adres çubuğu dahil tüm ekran (100dvh); harita kalan yeri doldurur,
+         .dh-arac-serit (yönetim paneli) altta sabit kalır. */
       .dh-tam-ekran { position: fixed !important; inset: 0 !important; z-index: 10000 !important; margin: 0 !important;
-        border-radius: 0 !important; border: 0 !important; max-width: none !important; }
-      .dh-tam-ekran .dh-harita { height: 100% !important; width: 100% !important; }
+        border-radius: 0 !important; border: 0 !important; max-width: none !important; width: 100% !important;
+        height: 100vh !important; height: 100dvh !important; display: flex !important; flex-direction: column !important;
+        background: ${RENK.bg}; }
+      .dh-tam-ekran > .dh-harita { flex: 1 1 auto !important; height: auto !important; min-height: 0 !important;
+        width: 100% !important; border-radius: 0 !important; border: 0 !important; }
       .dh-tam-ekran .dh-ortu { display: none !important; }
-      body.dh-kilitli { overflow: hidden; }
+      .dh-tam-ekran > .dh-arac-serit { flex: 0 0 auto; margin: 0 !important; max-height: 45vh; max-height: 45dvh; overflow-y: auto;
+        overscroll-behavior: contain; background: rgba(26,38,38,0.97); border-top: 1px solid rgba(255,255,255,0.12);
+        padding: 10px 12px calc(10px + env(safe-area-inset-bottom)) !important; }
+      .dh-tam-ekran .dh-tam-ekranda-gizle { display: none !important; }
+      html.dh-kilitli, body.dh-kilitli { overflow: hidden !important; overscroll-behavior: none; }
     `;
     document.head.appendChild(stil);
   }
@@ -211,12 +236,12 @@
     </div>`;
   }
 
-  function rotaPenceresi(rota, uzunluk, faaliyetLinki) {
+  function rotaPenceresi(rota, uzunluk, faaliyetVar) {
     return `<div class="dh-pencere">
       <h4>${kacis(rota.ad)}</h4>
       <div class="dh-ust">${rozet(rota.kategori)}<span class="dh-km">${kmYaz(uzunluk)}</span></div>
       ${rota.aciklama ? `<p class="dh-aciklama">${kacis(rota.aciklama)}</p>` : ''}
-      ${faaliyetLinki && rota.faaliyet ? `<a class="dh-baglanti" href="faaliyet-detay.html?id=${encodeURIComponent(rota.faaliyet)}">Faaliyete git →</a>` : ''}
+      ${faaliyetVar ? `<a class="dh-baglanti" href="faaliyet-detay.html?id=${encodeURIComponent(rota.faaliyet)}">Faaliyete git →</a>` : ''}
     </div>`;
   }
 
@@ -288,11 +313,112 @@
     return harita;
   }
 
+  // Tam ekran: kutu (harita + varsa .dh-arac-serit) ekranı kaplar (100dvh), arkadaki sayfa kaymaz.
+  // Aynı düğme, Esc ya da telefonun geri tuşu kapatır (geri tuşu sayfadan çıkmaz: açılınca geçmişe bir adım eklenir).
+  // Girince/çıkınca harita aynı merkezle yeniden boyutlanır. degisince(acik) durum değişince çağrılır.
+  let tamEkranSayaci = 0;
+  function tamEkran(L, harita, kutu, degisince = () => {}) {
+    const no = ++tamEkranSayaci;
+    let acik = false;
+    const dugmeler = [];
+
+    // invalidateSize (pan: true) boyut değişince merkezi korur; sonradan yapılan kaydırmayı da geri almaz.
+    function boyutla() {
+      const yenile = () => harita.invalidateSize({ pan: true, animate: false });
+      yenile();
+      setTimeout(yenile, 50);
+      setTimeout(yenile, 350); // telefonda adres çubuğu yerine oturunca
+    }
+
+    function uygula(yeni) {
+      if (yeni === acik) return;
+      acik = yeni;
+      kutu.classList.toggle('dh-tam-ekran', acik);
+      const acikSayisi = document.querySelectorAll('.dh-tam-ekran').length;
+      document.documentElement.classList.toggle('dh-kilitli', acikSayisi > 0);
+      document.body.classList.toggle('dh-kilitli', acikSayisi > 0);
+      dugmeler.forEach((d) => {
+        d.innerHTML = acik ? IKON.kucult : IKON.tamEkran;
+        d.title = acik ? 'Tam ekrandan çık' : 'Tam ekran';
+        d.setAttribute('aria-label', d.title);
+        d.setAttribute('aria-pressed', String(acik));
+      });
+      if (acik) harita.scrollWheelZoom.enable(); else harita.scrollWheelZoom.disable();
+      boyutla();
+      degisince(acik);
+    }
+
+    const bizimAdim = () => Boolean(history.state && history.state.dhTamEkran === no);
+
+    function ayarla(yeni) {
+      if (yeni === acik) return;
+      if (yeni) {
+        uygula(true);
+        try {
+          history.pushState({ ...(history.state || {}), dhTamEkran: no }, '');
+        } catch (err) {
+          // geçmiş kullanılamıyorsa geri tuşu yalnızca sayfadaki gibi çalışır
+        }
+      } else {
+        uygula(false);
+        if (bizimAdim()) history.back(); // eklenen adımı geri al; popstate'te zaten kapalı
+      }
+    }
+
+    window.addEventListener('popstate', () => {
+      if (acik && !bizimAdim()) uygula(false);
+    });
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && acik) {
+        e.preventDefault();
+        ayarla(false);
+      }
+    });
+
+    function dugmeOlustur(ust) {
+      const d = L.DomUtil.create('button', 'dh-dugme', ust);
+      d.type = 'button';
+      d.title = 'Tam ekran';
+      d.setAttribute('aria-label', 'Tam ekran');
+      d.setAttribute('aria-pressed', 'false');
+      d.innerHTML = IKON.tamEkran;
+      L.DomEvent.on(d, 'click', (e) => {
+        L.DomEvent.stop(e);
+        ayarla(!acik);
+      });
+      dugmeler.push(d);
+      return d;
+    }
+
+    // Yalnızca tam ekran düğmesi olan küçük kontrol (yönetim paneli)
+    function kontrolEkle(konum = 'topleft') {
+      const Kontrol = L.Control.extend({
+        options: { position: konum },
+        onAdd() {
+          const div = L.DomUtil.create('div', 'leaflet-bar leaflet-control');
+          dugmeOlustur(div);
+          L.DomEvent.disableClickPropagation(div);
+          return div;
+        },
+      });
+      new Kontrol().addTo(harita);
+    }
+
+    return { acikMi: () => acik, ayarla, dugmeOlustur, kontrolEkle };
+  }
+
   // Yönetim paneli için: Leaflet'i yükler, temel haritayı (altlıklarla) kurar.
-  async function temelHarita(kutu) {
+  // tamEkranKutusu verilirse sol üste tam ekran düğmesi eklenir.
+  async function temelHarita(kutu, ayar = {}) {
     stilEkle();
     const L = await leafletYukle();
-    return { L, harita: haritaOlustur(L, kutu) };
+    let tam = null;
+    const harita = haritaOlustur(L, kutu, () => Boolean(tam && tam.acikMi()));
+    if (ayar.tamEkranKutusu) {
+      tam = tamEkran(L, harita, ayar.tamEkranKutusu, ayar.tamEkranDegisince);
+      tam.kontrolEkle();
+    }
+    return { L, harita, tam };
   }
 
   async function kur(kutu, secenekler = {}) {
@@ -316,7 +442,15 @@
       .map((r) => ({ ...r, cizgi: temizNoktalar(r.noktalar) }))
       .filter((r) => r.cizgi.length >= 2);
 
-    const faaliyetLinki = secenekler.faaliyetLinki !== false;
+    // Bağlı faaliyet bulunamazsa (ya da liste okunamazsa) bağlantı gösterilmez: kırık sayfaya gitmesin.
+    let faaliyetler = new Set();
+    if (secenekler.faaliyetLinki !== false && rotalar.some((r) => r.faaliyet)) {
+      try {
+        faaliyetler = await faaliyetIdleri();
+      } catch (hata) {
+        console.warn('Faaliyet listesi okunamadı; rota bağlantıları gizlendi.', hata);
+      }
+    }
     const tamEkranKutusu = secenekler.tamEkranKutusu || kutu;
     let tamEkranda = false;
     const harita = haritaOlustur(L, kutu, () => tamEkranda);
@@ -337,21 +471,7 @@
 
     // Konumum + Tam ekran
     let konumIsareti = null;
-    let tamEkranDugmesi = null;
-
-    function tamEkranAyarla(acik) {
-      tamEkranda = acik;
-      tamEkranKutusu.classList.toggle('dh-tam-ekran', acik);
-      document.body.classList.toggle('dh-kilitli', acik);
-      tamEkranDugmesi.innerHTML = acik ? IKON.kucult : IKON.tamEkran;
-      tamEkranDugmesi.title = acik ? 'Tam ekrandan çık' : 'Tam ekran';
-      tamEkranDugmesi.setAttribute('aria-label', tamEkranDugmesi.title);
-      if (acik) harita.scrollWheelZoom.enable(); else harita.scrollWheelZoom.disable();
-      setTimeout(() => harita.invalidateSize(), 0);
-    }
-    document.addEventListener('keydown', (e) => {
-      if (e.key === 'Escape' && tamEkranda) tamEkranAyarla(false);
-    });
+    const tam = tamEkran(L, harita, tamEkranKutusu, (acik) => { tamEkranda = acik; });
 
     function konumBul(dugme) {
       if (!navigator.geolocation) { uyar('Tarayıcın konum özelliğini desteklemiyor.'); return; }
@@ -383,12 +503,7 @@
         konumD.innerHTML = IKON.konum;
         L.DomEvent.on(konumD, 'click', () => konumBul(konumD));
 
-        tamEkranDugmesi = L.DomUtil.create('button', 'dh-dugme', div);
-        tamEkranDugmesi.type = 'button';
-        tamEkranDugmesi.title = 'Tam ekran';
-        tamEkranDugmesi.setAttribute('aria-label', 'Tam ekran');
-        tamEkranDugmesi.innerHTML = IKON.tamEkran;
-        L.DomEvent.on(tamEkranDugmesi, 'click', () => tamEkranAyarla(!tamEkranda));
+        tam.dugmeOlustur(div);
 
         L.DomEvent.disableClickPropagation(div);
         return div;
@@ -413,7 +528,7 @@
       ogeler.push({ kategori: kategori(yer.kategori).key, katman: isaret, sinirlar: L.latLngBounds([[yer.lat, yer.lng]]) });
     });
     rotalar.forEach((rota) => {
-      const icerik = rotaPenceresi(rota, km(rota.cizgi), faaliyetLinki);
+      const icerik = rotaPenceresi(rota, km(rota.cizgi), Boolean(rota.faaliyet) && faaliyetler.has(rota.faaliyet));
       const golge = L.polyline(rota.cizgi, { color: RENK.bg, weight: 7, opacity: 0.75, interactive: false });
       const cizgi = L.polyline(rota.cizgi, { color: RENK.accent, weight: 4, opacity: 1 }).bindPopup(icerik, pencereAyari);
       const bas = L.marker(rota.cizgi[0], { icon: isaretIkonu(rota.kategori, true), title: rota.ad, riseOnHover: true })
