@@ -2,6 +2,18 @@
 <html lang="tr">
 <head>
   <meta charset="UTF-8">
+  <script>
+    // Kartlarda kapağın küçük kopyası (<ad>-kucuk.webp) gösterilir; yoksa normal kapağa dönülür.
+    function kucukKapak(yol) {
+      yol = String(yol || '');
+      return /^images\/.+\.(?:jpe?g|png|webp)$/i.test(yol) && !/-kucuk\.webp$/i.test(yol) ? yol.replace(/\.[a-z0-9]+$/i, '-kucuk.webp') : yol;
+    }
+    function kapakYedek(resim) {
+      const kapak = resim.getAttribute('data-kapak');
+      if (kapak && resim.getAttribute('src') !== kapak) resim.src = kapak;
+      else resim.style.display = 'none';
+    }
+  </script>
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="description" content="Kamp, doğa yürüyüşleri ve yazılım projelerimin buluştuğu yer.">
   <meta property="og:type" content="website">
@@ -49,7 +61,7 @@
       container.innerHTML = `
         <a href="faaliyet-detay.html?id=${f.id}" class="block bg-card rounded-xl overflow-hidden hover:bg-card/70 transition md:flex">
           <div class="md:w-1/2 h-64 bg-bg/50">
-            <img src="${f.kapak}" class="w-full h-full object-cover" onerror="this.style.display='none'">
+            <img src="${kucukKapak(f.kapak)}" data-kapak="${f.kapak}" class="w-full h-full object-cover" decoding="async" onerror="kapakYedek(this)">
           </div>
           <div class="p-6 md:w-1/2 flex flex-col justify-center">
             <div class="flex items-start justify-between gap-3 mb-2">
@@ -773,7 +785,7 @@ tumIcerik.forEach(item => {
   kart.className = 'bg-card rounded-xl overflow-hidden hover:bg-card/70 transition flex flex-row min-h-[9rem] md:h-44';
   kart.innerHTML = `
     <div class="w-1/3 flex-shrink-0 h-full bg-bg/50">
-      <img src="${item.kapak}" class="w-full h-full object-cover" onerror="this.style.display='none'">
+      <img src="${kucukKapak(item.kapak)}" data-kapak="${item.kapak}" class="w-full h-full object-cover" loading="lazy" decoding="async" onerror="kapakYedek(this)">
     </div>
     <div class="p-2.5 md:p-5 flex flex-col flex-grow justify-center min-w-0 py-3">
       <div class="flex items-start justify-between gap-2 mb-1">

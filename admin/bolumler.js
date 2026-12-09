@@ -105,11 +105,12 @@ export const BOLUMLER = [
       { anahtar: 'etiketler', tur: 'etiketler', etiket: 'Etiket', secenekler: FAALIYET_ETIKETLERI, ekYerTutucu: 'Ek etiketler: dağcılık, tırmanış' },
       { anahtar: 'ekip', tur: 'liste', etiket: 'Ekip', yerTutucu: 'Ben, Yasemin, Hamza', ipucu: 'Virgülle ayır.' },
       { anahtar: 'ekipman', tur: 'liste', etiket: 'Ekipman', yerTutucu: 'Çadır, Mat, Uyku tulumu', ipucu: 'Virgülle ayır.' },
+      // kopyalar: true → kapak yüklenince <ad>-kucuk.webp ve <ad>-paylasim.jpg de üretilir (admin/foto.js)
       // Kayda yazılmaz: bağlı rotaları gösterir (bağlantı rotanın "faaliyet" alanındadır)
       { anahtar: 'rotaBaglantisi', tur: 'bagliRotalar', etiket: 'Rota' },
       { anahtar: 'detaylar', tur: 'uzun', etiket: 'Kısa açıklama', satir: 3, ipucu: 'Kartlarda görünen bir iki cümle.' },
       { anahtar: 'ani', tur: 'uzun', etiket: 'Anılarım', satir: 10, ipucu: 'Yeni paragraf için bir satır boş bırak.' },
-      { anahtar: 'kapak', tur: 'kapak', etiket: 'Kapak fotoğrafı' },
+      { anahtar: 'kapak', tur: 'kapak', etiket: 'Kapak fotoğrafı', kopyalar: true },
       { anahtar: 'fotograflar', tur: 'galeri', etiket: 'Fotoğraflar' },
       { anahtar: 'sonBasvuruTarihi', tur: 'tarih', etiket: 'Son başvuru tarihi', istegeBagli: true, ipucu: 'Yaklaşan bir etkinlikse doldur: bu tarihe kadar sayfada "İlgileniyorum" düğmesi görünür.' },
       { anahtar: 'oneCikan', tur: 'onay', etiket: 'Blog sayfasında en üstte göster', istegeBagli: true }
@@ -138,7 +139,7 @@ export const BOLUMLER = [
       { anahtar: 'kategori', tur: 'metin', etiket: 'Kategori', yarim: true, oneriler: ['Düşünce', 'Böcek', 'Kod', 'Yazılım'], ipucu: 'Kartta rozet olarak görünür.' },
       { anahtar: 'etiketler', tur: 'etiketler', etiket: 'Etiket', yarim: true, secenekler: BLOG_ETIKETLERI, ekYerTutucu: 'Ek etiketler' },
       { anahtar: 'ozet', tur: 'uzun', etiket: 'Kısa özet', satir: 2, ipucu: 'Blog listesinde görünür.' },
-      { anahtar: 'kapak', tur: 'kapak', etiket: 'Kapak fotoğrafı' },
+      { anahtar: 'kapak', tur: 'kapak', etiket: 'Kapak fotoğrafı', kopyalar: true },
       { anahtar: 'icerik', tur: 'markdown', etiket: 'Yazı', zorunlu: true },
       { anahtar: 'oneCikan', tur: 'onay', etiket: 'Blog sayfasında en üstte göster', istegeBagli: true }
     ],

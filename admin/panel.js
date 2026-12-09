@@ -4,7 +4,7 @@
 // Fotoğraflar telefonda küçültülüp yüklenir. Her kayıt GitHub'a tek commit olarak gider
 // (api/icerik.js); Vercel siteyi 1-2 dakikada günceller. Çizimler sekmesi: editor/yonetim.js
 import { BOLUMLER, benzersiz, markdownResimleri, tarihYaz, haritaKategorileri } from './bolumler.js';
-import { fotoHazirla, base64Yap } from './foto.js';
+import { fotoHazirla, base64Yap, kapakKopyalariHazirla, kapakKopyaYollari } from './foto.js';
 
 const API = '/api/icerik';
 const OTURUM = 'dendenYonetimSifresi';
@@ -149,10 +149,41 @@ function kuyrukIsle() {
 
 let fotoSayaci = 0;
 // Seçilen dosya için yükleme kaydı: { no, durum: sirada|yukleniyor|hazir|hata, sha, uzanti, onizleme }
-function yeniFoto(dosya, guncelle) {
-  const foto = { no: ++fotoSayaci, dosya, durum: 'sirada', sha: '', uzanti: '', onizleme: '', hata: '', bitti: null };
+// secenek.kopyalar: kapak için -kucuk.webp ve -paylasim.jpg de yüklenir (foto.kopyalar = { kucuk, paylasim } sha'ları).
+function yeniFoto(dosya, guncelle, secenek = {}) {
+  const foto = {
+    no: ++fotoSayaci, dosya, durum: 'sirada', sha: '', uzanti: '', onizleme: '', hata: '', bitti: null,
+    kopyaIste: Boolean(secenek.kopyalar), kopyalar: null
+  };
   foto.bitti = fotoIsle(foto, guncelle);
   return foto;
+}
+
+async function blobYukle(blob) {
+  const sonuc = await api('POST', { govde: { islem: 'foto', veri: await base64Yap(blob) } });
+  return sonuc.sha;
+}
+
+// Kapak kopyaları üretilemez ya da yüklenemezse kapak yine kaydedilir; site o zaman kapağın kendisini gösterir.
+async function kopyalariYukle(blob) {
+  try {
+    const { kucuk, paylasim } = await kapakKopyalariHazirla(blob);
+    return {
+      kucuk: kucuk ? await blobYukle(kucuk) : null,
+      paylasim: paylasim ? await blobYukle(paylasim) : null
+    };
+  } catch (hata) {
+    if (hata.durum === 401) throw hata;
+    console.warn('Kapak kopyaları hazırlanamadı:', hata);
+    return { kucuk: null, paylasim: null };
+  }
+}
+
+// Bölümün kopyalı kapak alanlarındaki kopya yolları (silinirken onlar da gider)
+function kapakKopyalari(bolum, kayit) {
+  return bolum.alanlar
+    .filter((a) => a.tur === 'kapak' && a.kopyalar)
+    .flatMap((a) => kapakKopyaYollari(kayit && kayit[a.anahtar]));
 }
 
 function fotoIsle(foto, guncelle) {
@@ -168,9 +199,8 @@ function fotoIsle(foto, guncelle) {
       foto.onizleme = URL.createObjectURL(hazir.blob);
       guncelle();
     }
-    const veri = await base64Yap(foto.blob);
-    const sonuc = await api('POST', { govde: { islem: 'foto', veri } });
-    foto.sha = sonuc.sha;
+    if (!foto.sha) foto.sha = await blobYukle(foto.blob);
+    if (foto.kopyaIste && !foto.kopyalar) foto.kopyalar = await kopyalariYukle(foto.blob);
     foto.durum = 'hazir';
   }).catch((hata) => {
     foto.durum = 'hata';
@@ -434,6 +464,8 @@ async function kayitSil(bolum, kayit, dugme) {
   const ad = bolum.listeBasligi(kayit);
   const digerleri = digerKayitlar(durum.veriler[bolum.anahtar].veri, kayit);
   const fotolar = bolum.fotolar(kayit).filter((yol) => bolum.sahipMi && bolum.sahipMi(kayit, yol, digerleri));
+  // Kapak kopyaları (-kucuk.webp, -paylasim.jpg) da gider; soruda sayılmaz. Olmayan dosyayı sunucu atlar.
+  const kopyalar = kapakKopyalari(bolum, kayit).filter((yol) => bolum.sahipMi && bolum.sahipMi(kayit, yol, digerleri));
   const rotaSayisi = bolum.anahtar === 'faaliyetler' ? bagliRotalar(kayit.id).length : 0;
   const soru = `"${ad}" silinsin mi?` + (fotolar.length ? ` Fotoğrafları da silinir (${fotolar.length}).` : '') +
     (rotaSayisi ? ` Bu faaliyete bağlı ${rotaSayisi} rota var; bağlantıları kopar (rotalar silinmez).` : '');
@@ -442,7 +474,7 @@ async function kayitSil(bolum, kayit, dugme) {
   dugme.textContent = 'Siliniyor…';
   try {
     await islemGonder(bolum, { tur: 'sil', eski: kayit }, {
-      silinecekler: fotolar,
+      silinecekler: [...fotolar, ...kopyalar],
       ozet: bolum.ozet('silindi', kayit)
     });
     BOLUMLER.forEach(listeCiz);
@@ -631,7 +663,7 @@ const ALAN_TURLERI = {
           text: st.foto.durum === 'hata' ? `${durumYazisi}: ${st.foto.hata}` : durumYazisi
         }) : null);
       const secici = dosyaSecici(false, (dosyalar) => {
-        st.foto = yeniFoto(dosyalar[0], guncelle);
+        st.foto = yeniFoto(dosyalar[0], guncelle, { kopyalar: Boolean(alan.kopyalar) });
         d.kirli = true;
         guncelle();
       });
@@ -663,6 +695,19 @@ const ALAN_TURLERI = {
           b.kayit[alan.anahtar] = yol;
         } else {
           b.kayit[alan.anahtar] = st.yol;
+        }
+        // Kapak değişti ya da kaldırıldıysa eski kopyalar silinir; yenileri (üretildiyse) aynı commit'e eklenir.
+        // Sunucu, aynı commit'te yeniden eklenen yolu silmez.
+        if (alan.kopyalar && (st.foto || st.yol !== (deger || ''))) {
+          for (const kopya of kapakKopyaYollari(deger)) b.sil(kopya);
+          if (st.foto) {
+            const [kucuk, paylasim] = kapakKopyaYollari(b.kayit[alan.anahtar]);
+            const shalar = st.foto.kopyalar || {};
+            if (shalar.kucuk) b.ekle(kucuk, { sha: shalar.kucuk });
+            else b.sil(kucuk);
+            if (shalar.paylasim) b.ekle(paylasim, { sha: shalar.paylasim });
+            else b.sil(paylasim);
+          }
         }
       }
     };
@@ -1593,11 +1638,13 @@ async function kaydet(d, { hataKutusu, kaydetDugmesi }) {
     const digerleri = digerKayitlar(durum.veriler[bolum.anahtar].veri, eski);
     const kayit = eski ? kopya(eski) : bolum.yeni();
     const ekler = new Map(); // yol -> foto
+    const ekSilinecekler = new Set(); // alanların istediği ek silmeler (ör. eski kapak kopyaları)
     let numara = enBuyukNumara(eski ? bolum.fotolar(eski) : []);
     const baglam = {
       bolum, eski, kayit, digerleri,
       siradakiNo: () => ++numara,
-      ekle: (yol, foto) => ekler.set(yol, foto)
+      ekle: (yol, foto) => ekler.set(yol, foto),
+      sil: (yol) => ekSilinecekler.add(yol)
     };
     for (const a of d.alanlar) if (!a.foto) a.yaz(baglam);
     for (const a of d.alanlar) if (a.foto) a.yaz(baglam);
@@ -1618,6 +1665,9 @@ async function kaydet(d, { hataKutusu, kaydetDugmesi }) {
     const silinecekler = eski
       ? [...new Set(bolum.fotolar(eski))].filter((yol) => !yeniFotolar.has(yol) && bolum.sahipMi && bolum.sahipMi(eski, yol, digerleri))
       : [];
+    for (const yol of ekSilinecekler) {
+      if (!ekler.has(yol) && !silinecekler.includes(yol) && bolum.sahipMi && bolum.sahipMi(eski || kayit, yol, digerleri)) silinecekler.push(yol);
+    }
     await islemGonder(bolum, eski ? { tur: 'guncelle', eski, kayit } : { tur: 'ekle', kayit }, {
       ekler: [...ekler].map(([yol, foto]) => ({ yol, sha: foto.sha })),
       silinecekler,
