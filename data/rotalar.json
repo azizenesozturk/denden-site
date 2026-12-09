@@ -1,17 +1,5 @@
 [
   {
-    "id": "bok",
-    "ad": "bok",
-    "kategori": "yürüyüş",
-    "aciklama": "",
-    "faaliyet": "",
-    "noktalar": [
-      [36.959124, 34.129028],
-      [37.200078, 34.749756],
-      [36.866921, 34.909058]
-    ]
-  },
-  {
     "id": "savranda-kalesi",
     "ad": "Savranda kalesi",
     "kategori": "mangal",
