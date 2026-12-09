@@ -145,13 +145,29 @@
           <g id="sesCizgisi" style="display:none" fill="#F3701E"><path d="M0 1h2v1h-2zM1 2h2v1h-2zM2 3h2v1h-2zM3 4h2v1h-2zM4 5h2v1h-2zM5 6h2v1h-2zM6 7h2v1h-2zM7 8h2v1h-2zM8 9h2v1h-2zM9 10h2v1h-2zM10 11h2v1h-2zM11 12h2v1h-2zM12 13h2v1h-2zM13 14h2v1h-2zM14 15h2v1h-2z"/></g>
         </svg>
       </button>
+      <!-- Skor formu: oyun bitince skor ilk 10'a giriyorsa oyun alanının üstünde açılır -->
+      <form id="skorFormu" class="hidden absolute left-1/2 -translate-x-1/2 top-2 md:top-4 w-[calc(100%-1rem)] max-w-sm bg-bg/95 border-2 border-accent rounded-lg p-2.5 md:p-3 text-left shadow-lg" novalidate autocomplete="off">
+        <label for="skorAdi" class="block text-krem font-bold text-sm md:text-base mb-1.5">Skor tablosuna gir! Adın:</label>
+        <div class="flex gap-2">
+          <input id="skorAdi" name="ad" type="text" maxlength="16" required spellcheck="false" enterkeyhint="done"
+            class="flex-1 min-w-0 bg-card text-krem rounded-md px-2 py-1.5 text-sm md:text-base border border-text/30 focus:outline-none focus:border-accent" placeholder="2–16 harf ya da rakam">
+          <button id="skorKaydet" type="submit" class="shrink-0 bg-accent text-bg font-bold rounded-md px-3 py-1.5 text-sm md:text-base disabled:opacity-60">Kaydet</button>
+          <button id="skorGec" type="button" class="shrink-0 text-text hover:text-krem rounded-md px-2 py-1.5 text-sm md:text-base">Geç</button>
+        </div>
+        <p id="skorFormuMesaj" class="hidden text-xs md:text-sm mt-1.5 text-[#FF8A7A]" role="alert"></p>
+      </form>
     </div>
-
-    
 
     <button id="ziplaBtn" class="md:hidden w-full mt-4 py-6 bg-accent text-bg text-lg font-bold rounded-xl active:opacity-70 select-none">
       ZIPLA
     </button>
+
+    <!-- Skor Tablosu: /api/skor'dan ilk 10; tablo kullanılamazsa gizli kalır -->
+    <div id="skorTablosu" class="hidden max-w-md mx-auto mt-8 px-4 md:px-0 text-left">
+      <h2 class="text-krem text-xl font-bold mb-3 text-center">Skor Tablosu</h2>
+      <ol id="skorListesi" class="bg-card rounded-xl divide-y divide-bg/60 overflow-hidden"></ol>
+      <p id="skorTablosuBos" class="hidden bg-card rounded-xl px-4 py-3 text-sm text-center">Henüz skor yok. İlk sen ol!</p>
+    </div>
   </section>
 
 </main>
@@ -1006,7 +1022,140 @@
     siradakiniBul();
   }
 
+  // SKOR TABLOSU (api/skor.js): her oyun başında arka planda bilet alınır; alınamazsa form hiç çıkmaz.
+  // Tablo ya da API çalışmazsa oyun bundan etkilenmez.
+  const SKOR_API = '/api/skor';
+  const AD_ANAHTARI = 'oyunAdi';
+  const skorFormu = document.getElementById('skorFormu');
+  const skorAdi = document.getElementById('skorAdi');
+  const skorKaydet = document.getElementById('skorKaydet');
+  const skorFormuMesaj = document.getElementById('skorFormuMesaj');
+  let tablo = null;           // son okunan ilk 10 (okunamadıysa null)
+  let bilet = null;           // bu oyunun bileti
+  let oyunNo = 0;             // geç gelen bilet eski oyuna yazılmasın
+  let gonderilecekSkor = 0;
+  let skorFormuAcik = false;
+
+  function kayitliAd() {
+    try { return localStorage.getItem(AD_ANAHTARI) || ''; } catch (e) { return ''; }
+  }
+  const adAnahtari = (ad) => String(ad).replace(/\s+/g, ' ').trim().toLocaleLowerCase('tr-TR');
+
+  async function skorIstegi(secenekler) {
+    const yanit = await fetch(SKOR_API, secenekler);
+    const veri = await yanit.json().catch(() => null);
+    if (!yanit.ok || !veri || !veri.ok) throw new Error((veri && veri.hata) || 'Skor tablosu şu an kullanılamıyor.');
+    return veri;
+  }
+  const skorGonder = (govde) => skorIstegi({
+    method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(govde)
+  });
+
+  function tabloyuCiz(liste) {
+    tablo = Array.isArray(liste) ? liste.slice(0, 10) : null;
+    const kutu = document.getElementById('skorTablosu');
+    if (!tablo) { kutu.classList.add('hidden'); return; }
+    const benim = adAnahtari(kayitliAd());
+    const ol = document.getElementById('skorListesi');
+    ol.replaceChildren(...tablo.map((k) => {
+      const li = document.createElement('li');
+      const ben = benim && adAnahtari(k.ad) === benim;
+      li.className = 'flex items-center gap-3 px-4 py-2 text-sm md:text-base ' + (ben ? 'bg-accent/20 text-krem font-bold' : '');
+      const sira = document.createElement('span');
+      sira.className = 'w-6 shrink-0 text-right ' + (k.sira <= 3 ? 'text-accent font-bold' : 'text-text/70');
+      sira.textContent = k.sira;
+      const ad = document.createElement('span');
+      ad.className = 'flex-1 min-w-0 truncate ' + (ben ? '' : 'text-krem');
+      ad.textContent = k.ad;
+      const metre = document.createElement('span');
+      metre.className = 'shrink-0 tabular-nums';
+      metre.textContent = metreYaz(k.skor);
+      li.append(sira, ad, metre);
+      if (ben) li.setAttribute('aria-current', 'true');
+      return li;
+    }));
+    ol.classList.toggle('hidden', !tablo.length);
+    document.getElementById('skorTablosuBos').classList.toggle('hidden', tablo.length > 0);
+    kutu.classList.remove('hidden');
+  }
+
+  function tabloyuYenile() {
+    return skorIstegi({ cache: 'no-store' }).then((v) => tabloyuCiz(v.liste)).catch(() => tabloyuCiz(null));
+  }
+
+  function biletAl() {
+    const no = ++oyunNo;
+    bilet = null;
+    skorGonder({ islem: 'baslat' })
+      .then((v) => { if (no === oyunNo && typeof v.bilet === 'string') bilet = v.bilet; })
+      .catch(() => {});
+  }
+
+  // İlk 10'a giriyor mu (ya da tabloda 10'dan az kayıt mı var)? Kayıtlı adın zaten daha iyi skoru varsa sorma.
+  function tabloyaGirer(puan) {
+    if (!tablo || !bilet || puan < 1) return false;
+    const benim = adAnahtari(kayitliAd());
+    const onceki = benim && tablo.find((k) => adAnahtari(k.ad) === benim);
+    if (onceki && onceki.skor >= puan) return false;
+    return tablo.length < 10 || puan > tablo[tablo.length - 1].skor;
+  }
+
+  function formMesaji(metin) {
+    skorFormuMesaj.textContent = metin || '';
+    skorFormuMesaj.classList.toggle('hidden', !metin);
+  }
+
+  function skorFormunuAc(puan) {
+    gonderilecekSkor = puan;
+    skorFormuAcik = true;
+    formMesaji('');
+    skorKaydet.disabled = false;
+    skorAdi.value = kayitliAd();
+    skorFormu.classList.remove('hidden');
+    // Telefonda klavye kendiliğinden açılıp oyunu kapatmasın; bilgisayarda doğrudan yazılabilsin.
+    if (!dokunmatik) setTimeout(() => { skorAdi.focus(); skorAdi.select(); }, 0);
+  }
+
+  function skorFormunuKapat() {
+    skorFormuAcik = false;
+    skorFormu.classList.add('hidden');
+    skorAdi.blur();
+    olumZamani = performance.now(); // kapatan dokunuş/tuş hemen yeni oyun başlatmasın
+  }
+
+  skorFormu.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const ad = skorAdi.value.replace(/\s+/g, ' ').trim();
+    if ([...ad].length < 2 || [...ad].length > 16 || !/^[\p{L}\p{N} ]+$/u.test(ad)) {
+      formMesaji('Ad 2–16 karakter olmalı; yalnızca harf, rakam ve boşluk.');
+      return;
+    }
+    const buBilet = bilet;
+    if (!buBilet) { skorFormunuKapat(); return; }
+    skorKaydet.disabled = true;
+    formMesaji('');
+    try {
+      const v = await skorGonder({ islem: 'gonder', bilet: buBilet, ad, skor: gonderilecekSkor });
+      if (bilet === buBilet) bilet = null; // bilet bir kez kullanılır
+      try { localStorage.setItem(AD_ANAHTARI, ad); } catch (err) {}
+      tabloyuCiz(v.liste);
+      skorFormunuKapat();
+    } catch (err) {
+      skorKaydet.disabled = false;
+      formMesaji(err.message);
+    }
+  });
+  document.getElementById('skorGec').addEventListener('click', skorFormunuKapat);
+  skorFormu.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') { e.preventDefault(); skorFormunuKapat(); }
+  });
+  // Formdaki dokunuşlar ve tıklamalar oyuna ulaşmasın.
+  ['click', 'touchstart', 'pointerdown', 'mousedown'].forEach((tur) => skorFormu.addEventListener(tur, (e) => e.stopPropagation()));
+
+  tabloyuYenile();
+
   function oyunuBaslat() {
+    biletAl();
     document.getElementById('baslaIkon').classList.add('hidden');
     sonZaman = performance.now();
     durum = 'oyun';
@@ -1022,10 +1171,12 @@
       yeniRekor = true;
       try { localStorage.setItem('enYuksekSkor', enYuksekSkor); } catch (e) {}
     }
+    if (tabloyaGirer(Math.floor(skor))) skorFormunuAc(Math.floor(skor));
   }
 
   // Tıklama, dokunma, ZIPLA ve Boşluk aynı işi yapar.
   function girdi(tekrar) {
+    if (skorFormuAcik) return; // ad yazılırken oyun yeniden başlamasın
     sesBaglaminiHazirla(); // tarayıcılar sesi ancak bir kullanıcı hareketinden sonra açar
     if (durum === 'baslangic') {
       oyunuBaslat();
@@ -1146,6 +1297,7 @@
 
   // KLAVYE VE DOKUNMA KONTROLÜ
   document.addEventListener('keydown', (e) => {
+    if (skorFormuAcik || skorFormu.contains(e.target)) return; // formda boşluk ve M yazılabilsin
     if (e.code === 'KeyM' && !e.repeat && !e.ctrlKey && !e.metaKey && !e.altKey) {
       const hedef = e.target;
       if (hedef && (hedef.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(hedef.tagName))) return;

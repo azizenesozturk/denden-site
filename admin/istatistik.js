@@ -130,7 +130,94 @@
   const not = el('p', 'text-text/70 text-xs mt-6',
     "Veriler Vercel Web Analytics'ten, son 30 gün. Senin kendi girişlerin de sayılır.");
 
-  kok.append(ust, mesajYazi, icerik, not);
+  // Oyun skorları (api/skor.js): ilk 100, uygunsuz adlar için Sil. İstatistikten bağımsız yüklenir.
+  const skorKutu = el('div', 'bg-card rounded-xl p-4 sm:p-5 mt-6');
+  const skorBaslik = el('div', 'flex items-center justify-between gap-3 mb-3');
+  skorBaslik.append(el('h2', 'text-heading text-lg font-bold', 'Oyun skorları'));
+  const skorDurum = el('p', 'text-text text-xs');
+  skorBaslik.append(skorDurum);
+  const skorMesaj = el('p', 'text-danger-yazi text-sm font-semibold mb-3 hidden');
+  skorMesaj.setAttribute('role', 'alert');
+  const skorListe = el('ol', 'divide-y divide-bg/60 text-sm');
+  skorKutu.append(skorBaslik, skorMesaj, skorListe);
+
+  kok.append(ust, mesajYazi, icerik, not, skorKutu);
+
+  function skorMesaji(metin) {
+    skorMesaj.textContent = metin || '';
+    skorMesaj.classList.toggle('hidden', !metin);
+  }
+
+  function skorlariCiz(liste) {
+    skorDurum.textContent = sayiYaz(liste.length) + ' kayıt';
+    if (!liste.length) {
+      skorListe.replaceChildren(el('li', 'text-text py-2', 'Henüz skor yok.'));
+      return;
+    }
+    skorListe.replaceChildren(...liste.map((k) => {
+      const satir = el('li', 'flex items-center gap-3 py-1.5');
+      const sil = el('button', 'shrink-0 text-danger-yazi hover:underline text-xs font-semibold px-2 py-1 rounded', 'Sil');
+      sil.type = 'button';
+      sil.setAttribute('aria-label', k.ad + ' adlı skoru sil');
+      sil.addEventListener('click', () => skorSil(k.ad, sil));
+      satir.append(
+        el('span', 'w-8 shrink-0 text-right text-text/70', String(k.sira)),
+        el('span', 'flex-1 min-w-0 truncate text-krem', k.ad),
+        el('span', 'shrink-0 text-text tabular-nums', sayiYaz(k.skor) + ' m'),
+        sil
+      );
+      return satir;
+    }));
+  }
+
+  async function skorIstegi(secenekler) {
+    const yanit = await fetch('/api/skor' + (secenekler.method ? '' : '?tum=1'), {
+      ...secenekler,
+      headers: { ...(secenekler.headers || {}), Authorization: 'Bearer ' + sifre() }
+    });
+    const sonuc = await yanit.json().catch(() => null);
+    if (yanit.status === 401) {
+      document.dispatchEvent(new CustomEvent('yonetim:oturum-dustu'));
+      throw new Error('');
+    }
+    if (!yanit.ok || !sonuc || !sonuc.ok) throw new Error((sonuc && sonuc.hata) || 'Skorlar alınamadı (' + yanit.status + ').');
+    return sonuc;
+  }
+
+  async function skorlariYukle() {
+    const buNesil = nesil;
+    skorDurum.textContent = 'Yükleniyor…';
+    skorMesaji('');
+    try {
+      const sonuc = await skorIstegi({});
+      if (buNesil !== nesil) return;
+      skorlariCiz(Array.isArray(sonuc.liste) ? sonuc.liste : []);
+    } catch (error) {
+      if (buNesil !== nesil) return;
+      skorDurum.textContent = '';
+      skorMesaji(error.message);
+    }
+  }
+
+  async function skorSil(ad, dugme) {
+    if (!window.confirm('"' + ad + '" skor tablosundan silinsin mi?')) return;
+    const buNesil = nesil;
+    dugme.disabled = true;
+    skorMesaji('');
+    try {
+      const sonuc = await skorIstegi({
+        method: 'DELETE',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ ad })
+      });
+      if (buNesil !== nesil) return;
+      skorlariCiz(Array.isArray(sonuc.liste) ? sonuc.liste : []);
+    } catch (error) {
+      if (buNesil !== nesil) return;
+      dugme.disabled = false;
+      skorMesaji(error.message);
+    }
+  }
 
   function mesaj(metin) {
     mesajYazi.textContent = metin || '';
@@ -265,6 +352,7 @@
   async function yukle() {
     if (yukleniyor) return;
     yukleniyor = true;
+    skorlariYukle();
     const buNesil = nesil;
     yenileBtn.disabled = true;
     durumYazi.textContent = 'Yükleniyor…';
@@ -318,6 +406,9 @@
     sonSifre = '';
     yuklendi = false;
     icerik.replaceChildren();
+    skorListe.replaceChildren();
+    skorDurum.textContent = '';
+    skorMesaji('');
     durumYazi.textContent = '';
     mesaj('');
   });
