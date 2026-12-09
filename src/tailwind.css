@@ -1,0 +1,4 @@
+/* Tailwind kaynağı: npm run build:css ile css/site.css'e derlenir. */
+@tailwind base;
+@tailwind components;
+@tailwind utilities;

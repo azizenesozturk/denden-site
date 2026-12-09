@@ -29,14 +29,20 @@
   <title>DenDen</title>
    <link rel="icon" type="image/x-icon" href="favicon.ico">
 
-  <!-- Tailwind CDN -->
-  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Tailwind: derlenmiş CSS (npm run build:css) -->
+  <link rel="stylesheet" href="/css/site.css">
   <script src="ortak.js"></script>
   <script src="logo-ifade.js" defer></script>
   <script>
     // ANASAYFA — SON FAALİYETİ ÇEK VE GÖSTER
+    // Bu betik <head>'de; veri önbellekten çok hızlı gelirse #sonFaaliyet henüz yoktur, sayfanın okunması beklenir.
+  const sayfaHazir = (deger) => new Promise((coz) => {
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', () => coz(deger), { once: true });
+    else coz(deger);
+  });
   fetch('data/faaliyetler.json')
     .then(response => response.json())
+    .then(sayfaHazir)
     .then(faaliyetler => {
       faaliyetler.sort((a, b) => new Date(b.tarih) - new Date(a.tarih));
       const f = faaliyetler[0];
@@ -91,28 +97,6 @@
       `;
     })
     .catch(err => console.error('Son faaliyet yüklenemedi:', err));
-
-
-
-    tailwind.config = {
-      theme: {
-        extend: {
-          colors: {
-            bg: '#1A2626',
-            card: '#2C3E3E',
-            text: '#C1AB85',
-            heading: '#7BA7AF',
-            krem: '#F3E9D2',
-            accent: '#F3701E',
-            highlight: '#B2E50F',
-            danger: '#C94E44',
-            kolay: '#88FF5F',
-            orta: '#DBEE00',
-            zor: '#ED254E',
-          }
-        }
-      }
-    }
   </script>
 <style>
   /* Açılış ekranı bu girişte oynamayacaksa (bkz. <body> başındaki script) hiç görünmesin */
