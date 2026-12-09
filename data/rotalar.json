@@ -1,5 +1,19 @@
 [
   {
+    "id": "bok-yolu",
+    "ad": "bok yolu",
+    "kategori": "yürüyüş",
+    "aciklama": "",
+    "faaliyet": "",
+    "noktalar": [
+      [37.249888, 36.464559],
+      [37.251186, 36.465524],
+      [37.250025, 36.466619],
+      [37.251374, 36.467799],
+      [37.251596, 36.469644]
+    ]
+  },
+  {
     "id": "savranda-kalesi",
     "ad": "Savranda kalesi",
     "kategori": "mangal",
