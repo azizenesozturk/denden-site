@@ -50,7 +50,7 @@
 
   if (ifade === 'normal') return;
 
-  const src = 'images/logo-ifade/goz-' + ifade + '.png';
+  const src = '/images/logo-ifade/goz-' + ifade + '.png';
   const onYukle = new Image();
   onYukle.src = src;
   const hazir = typeof onYukle.decode === 'function'
