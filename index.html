@@ -105,6 +105,28 @@
 <style>
   /* Açılış ekranı bu girişte oynamayacaksa (bkz. <body> başındaki script) hiç görünmesin */
   .splash-yok #splashEkrani { display: none !important; }
+
+  /* Telefonda (md altı) yana kaydırmalı sıra: sayfa kenarına kadar uzanır, ilk kart bölüm hizasından
+     (px-6 = 24 px) başlar, kartlar hizaya oturur, kaydırma çubuğu görünmez. Masaüstünde md:grid devralır. */
+  @media (max-width: 767.98px) {
+    .yana-kaydir {
+      --aralik: 12px;
+      display: flex;
+      gap: var(--aralik);
+      margin-inline: -24px;
+      padding-left: 24px;
+      overflow-x: auto;
+      scroll-snap-type: x mandatory;
+      scroll-padding-left: 24px;
+      overscroll-behavior-x: contain;
+      scrollbar-width: none;
+      -webkit-overflow-scrolling: touch;
+    }
+    .yana-kaydir::-webkit-scrollbar { display: none; }
+    .yana-kaydir > * { flex: 0 0 auto; scroll-snap-align: start; }
+    /* Sağ kenar boşluğu (kaydırılan kutuda padding-right her tarayıcıda sayılmaz) */
+    .yana-kaydir::after { content: ''; flex: 0 0 calc(24px - var(--aralik)); }
+  }
 </style>
 <script>
   window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };
@@ -358,7 +380,7 @@
   <section class="max-w-6xl mx-auto px-6 py-8">
     <h2 class="text-heading text-2xl font-bold mb-6">Çalışmalarım</h2>
 
-        <div id="sonCalismalar" class="grid grid-cols-2 md:grid-cols-4 gap-3 md:gap-6"></div>
+        <div id="sonCalismalar" class="yana-kaydir pb-1 md:pb-0 md:grid md:grid-cols-4 md:gap-6"></div>
 
     <div class="text-center mt-6">
       <a href="calismalarim.html" class="inline-block bg-accent text-bg font-semibold px-5 py-2 rounded-lg hover:opacity-90 transition text-sm">
@@ -371,7 +393,7 @@
   <section class="max-w-6xl mx-auto px-6 py-8">
     <h2 class="text-heading text-2xl font-bold mb-6">Çizimler</h2>
 
-    <div id="sonCizimler" class="grid grid-cols-3 md:grid-cols-6 gap-2 md:gap-4">
+    <div id="sonCizimler" class="yana-kaydir pb-1 md:pb-0 md:grid md:grid-cols-6 md:gap-4">
       <p class="text-text col-span-full">Yükleniyor...</p>
     </div>
 
@@ -389,28 +411,41 @@
 
     function mesaj(metin) {
       const p = document.createElement('p');
-      p.className = 'text-text col-span-full';
+      p.className = 'text-text col-span-full w-full';
       p.textContent = metin;
       kutu.replaceChildren(p);
     }
 
-    function kart(cizim) {
+    const MASAUSTU = 6;  // masaüstünde 6'lı ızgara
+    const TELEFON = 12;  // telefonda son 12 çizim + "Tümünü gör"
+
+    function tumunuGorKarti() {
+      const link = document.createElement('a');
+      link.href = 'ciz.html#galeri';
+      link.className = 'md:hidden w-[160px] bg-card rounded-xl flex items-center justify-center text-center text-accent font-semibold text-sm hover:bg-card/70 transition';
+      link.textContent = 'Tümünü gör →';
+      return link;
+    }
+
+    function kart(cizim, sira) {
       const ad = cizim.ad || 'İsimsiz';
       const tarih = tarihYaz(cizim.tarih);
       const link = document.createElement('a');
       link.href = 'ciz.html#galeri';
       link.title = tarih ? ad + ' · ' + tarih : ad;
-      link.className = 'bg-card rounded-xl p-1.5 md:p-3 flex flex-col gap-1 md:gap-2 min-w-0 hover:bg-card/70 transition';
+      // Telefonda kutu 160 px: 32×32 çizim tam 5 kat (pikseller keskin); masaüstünde 6'lı ızgaranın bir hücresi.
+      link.className = 'bg-card rounded-xl overflow-hidden w-[160px] md:w-auto md:p-3 flex flex-col md:gap-2 min-w-0 hover:bg-card/70 transition' +
+        (sira >= MASAUSTU ? ' md:hidden' : '');
 
       const resim = document.createElement('div');
-      resim.className = 'aspect-square rounded-lg overflow-hidden';
+      resim.className = 'w-[160px] h-[160px] md:w-auto md:h-auto md:aspect-square md:rounded-lg overflow-hidden';
       resim.style.backgroundColor = '#E9E1CF';
       const canvas = cizimCanvas(cizim, 'block w-full h-full');
       canvas.style.imageRendering = 'pixelated';
       resim.appendChild(canvas);
 
       const isim = document.createElement('span');
-      isim.className = 'text-heading text-[11px] md:text-sm font-bold truncate';
+      isim.className = 'text-heading text-xs md:text-sm font-bold truncate px-2 py-1.5 md:p-0';
       isim.textContent = ad;
 
       link.append(resim, isim);
@@ -420,12 +455,12 @@
     fetch('/api/galeri')
       .then((yanit) => (yanit.ok ? yanit.json() : Promise.reject(new Error('HTTP ' + yanit.status))))
       .then((veri) => {
-        const cizimler = (veri && Array.isArray(veri.cizimler) ? veri.cizimler : []).slice(0, 6);
+        const cizimler = (veri && Array.isArray(veri.cizimler) ? veri.cizimler : []).slice(0, TELEFON);
         if (!cizimler.length) {
           mesaj('Henüz çizim yok. İlk çizen sen ol!');
           return;
         }
-        kutu.replaceChildren(...cizimler.map(kart));
+        kutu.replaceChildren(...cizimler.map(kart), tumunuGorKarti());
       })
       .catch((hata) => {
         console.error('Çizimler yüklenemedi:', hata);
@@ -708,22 +743,23 @@ tumIcerik.forEach(item => {
       const container = document.getElementById('sonCalismalar');
       container.innerHTML = '';
 
-      const gosterilecekler = calismalar.slice(0, 4);
+      // Telefonda hepsi yana kaydırmalı; masaüstünde ilk 4 (4'lü ızgara)
+      const gosterilecekler = calismalar;
 
       if (gosterilecekler.length === 0) {
         container.innerHTML = '<p class="text-text">Henüz çalışma eklenmedi.</p>';
         return;
       }
 
-            gosterilecekler.forEach(p => {
+            gosterilecekler.forEach((p, sira) => {
         const kart = document.createElement('a');
         kart.href = p.link;
         kart.target = '_blank';
-                kart.className = 'bg-card rounded-xl p-3 md:p-5 flex flex-col hover:bg-card/70 transition group';
+                kart.className = 'bg-card rounded-xl p-4 md:p-5 flex flex-col hover:bg-card/70 transition group w-[80vw] md:w-auto' + (sira >= 4 ? ' md:hidden' : '');
         kart.innerHTML = `
-          <h3 class="text-heading text-sm md:text-lg font-bold mb-1 truncate">${p.ad}</h3>
-          <p class="text-text text-xs md:text-sm font-semibold mb-2 md:mb-4 line-clamp-2 md:line-clamp-none">${p.kisaAciklama}</p>
-          <div class="rounded-lg overflow-hidden bg-bg/50 aspect-video mb-2 md:mb-4">
+          <h3 class="text-heading text-base md:text-lg font-bold mb-1 truncate">${p.ad}</h3>
+          <p class="text-text text-sm font-semibold mb-3 md:mb-4">${p.kisaAciklama}</p>
+          <div class="rounded-lg overflow-hidden bg-bg/50 aspect-video mb-3 md:mb-4">
             <img src="${p.gorsel || ''}" alt="${p.ad}" class="w-full h-full object-cover object-top group-hover:scale-105 transition duration-300" onerror="this.style.display='none'">
           </div>
           <span class="text-accent text-xs md:text-sm font-semibold mt-auto">İncele →</span>
