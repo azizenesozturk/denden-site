@@ -1,5 +1,41 @@
 [
   {
+    "id": "huzurlu-yayalasi-2026",
+    "rota": "Huzurlu yayalası",
+    "tarih": "2026-11-10",
+    "saat": "09:30",
+    "bolge": "Gaziantep/İslahiye",
+    "havaDurumu": "Güneşli",
+    "etkinlik": "Yürüyüş",
+    "mesafeKm": 10,
+    "zirveM": 0,
+    "ekipman": [
+      "Çanta",
+      "su",
+      "yiyecek"
+    ],
+    "ekip": [
+      "Okü Trekking takipçileri"
+    ],
+    "detaylar": "OKÜ Trekking'in ikinci etkinliği.",
+    "ani": "Aslında planımız Savranda Kalesi’ne gitmekti ama o hafta sınavlarımız olduğu için pek ilgilenemedik ve biraz plansız kaldık. Perşembe günü Baran ve Yasemin’le toplanıp ne yapacağımızı konuştuk. Yasemin araç kiralamayı önerdi; ben de böyle bir durumda gelmeyen olursa masraf üstümüze kalmasın diye parayı önceden toplamamız gerektiğini söyledim. Biz böyle tartışırken orada çalışan bir abi yanımıza gelip ne yaptığımızı sordu, sonra da öğrencilere destek olan ortak bir tanıdığımızın adını verip onun araç ayarlayabileceğini söyledi. Benim sınavım olduğu için Yasemin aramayı üstlendi, ulaşamazsa mekânına benim gitmemi kararlaştırdık. İlk başta yaylada olduğu için ulaşamadık ama Yasemin sonradan ulaşınca o abi bize başka birinin numarasını verdi. Aradığımız kişi araç ayarlayamayacağını ama bizi başka bir etkinliğe davet edebileceğini söyledi. Teklif güzel gelince kabul ettik; Savranda Kalesi’ne gelmek isteyen arkadaşları da bu etkinliğe dahil ederek günü kurtarmış olduk.",
+    "kapak": "images/faaliyetler/huzurlu-yayalasi-2026/kapak.jpeg",
+    "fotograflar": [
+      "images/faaliyetler/huzurlu-yayalasi-2026/1.jpeg",
+      "images/faaliyetler/huzurlu-yayalasi-2026/2.jpeg",
+      "images/faaliyetler/huzurlu-yayalasi-2026/3.jpeg",
+      "images/faaliyetler/huzurlu-yayalasi-2026/4.jpeg",
+      "images/faaliyetler/huzurlu-yayalasi-2026/5.jpeg",
+      "images/faaliyetler/huzurlu-yayalasi-2026/6.jpeg",
+      "images/faaliyetler/huzurlu-yayalasi-2026/7.jpeg",
+      "images/faaliyetler/huzurlu-yayalasi-2026/8.jpeg",
+      "images/faaliyetler/huzurlu-yayalasi-2026/9.jpeg"
+    ],
+    "etiketler": [
+      "yürüyüş"
+    ]
+  },
+  {
     "id": "cebelibereket-2026",
     "rota": "Cebelibereket",
     "tarih": "2026-10-31",
