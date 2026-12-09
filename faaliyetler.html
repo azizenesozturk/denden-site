@@ -21,6 +21,7 @@
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="ortak.js"></script>
   <script src="logo-ifade.js" defer></script>
+  <script src="harita.js"></script>
   <script>
     tailwind.config = {
       theme: {
@@ -129,18 +130,12 @@
 
 <main>
 
-    <!-- HARİTA (Macera Zamanı) -->
+    <!-- HARİTA (yerler + rotalar, harita.js) -->
   <section class="max-w-6xl mx-auto px-0 md:px-6 pt-8">
-    <div class="relative rounded-none md:rounded-xl overflow-hidden border border-highlight/40">
-      <iframe 
-        src="https://ozturkazizenes.pythonanywhere.com/" 
-        class="w-full h-[350px] md:h-[600px]" 
-        style="border:0; touch-action: none;"
-        loading="lazy"
-        title="Macera Zamanı Haritası">
-      </iframe>
+    <div id="haritaKutusu" class="relative rounded-none md:rounded-xl overflow-hidden border border-highlight/40 bg-card">
+      <div id="harita" class="w-full h-[350px] md:h-[600px]" role="region" aria-label="Yerler ve rotalar haritası"></div>
       <!-- Telefonda örtü: sayfa kaydırılırken harita parmağı yakalamasın -->
-      <button type="button" onclick="this.classList.add('hidden')" class="absolute inset-0 flex md:hidden items-center justify-center bg-bg/40 text-text font-semibold">
+      <button type="button" id="haritaOrtusu" onclick="this.classList.add('hidden')" class="absolute inset-0 z-[1100] flex md:hidden items-center justify-center bg-bg/40 text-text font-semibold">
         Haritayı kullanmak için dokun
       </button>
     </div>
@@ -229,6 +224,13 @@
   menuKapatBtn.addEventListener('click', () => {
     mobilMenu.classList.add('hidden');
     mobilMenu.classList.remove('flex');
+  });
+
+// HARİTA
+  DenDenHarita.kur(document.getElementById('harita'), {
+    kategoriSeridi: true,
+    tamEkranKutusu: document.getElementById('haritaKutusu'),
+    ortu: document.getElementById('haritaOrtusu'),
   });
 
 // FAALİYETLERİ JSON'DAN ÇEK, ETİKETE GÖRE FİLTRELE VE GÖSTER

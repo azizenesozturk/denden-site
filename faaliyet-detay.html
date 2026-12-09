@@ -20,6 +20,7 @@
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="ortak.js"></script>
   <script src="logo-ifade.js" defer></script>
+  <script src="harita.js"></script>
   <script>
     tailwind.config = {
       theme: {
@@ -358,6 +359,20 @@
 
         </div>
 
+        <!-- ROTA (yalnızca bu faaliyete bağlı rota varsa görünür) -->
+        <div id="rotaBolumu" class="hidden mb-8">
+          <div class="flex items-baseline justify-between gap-3 mb-3">
+            <h3 class="text-heading text-lg font-bold">Rota</h3>
+            <span id="rotaKm" class="text-highlight text-sm font-semibold"></span>
+          </div>
+          <div id="rotaKutusu" class="relative rounded-xl overflow-hidden border border-highlight/40 bg-card">
+            <div id="rotaHaritasi" class="w-full h-[260px] md:h-[360px]" role="region" aria-label="Rota haritası"></div>
+            <button type="button" id="rotaOrtusu" onclick="this.classList.add('hidden')" class="absolute inset-0 z-[1100] flex md:hidden items-center justify-center bg-bg/40 text-text font-semibold">
+              Haritayı kullanmak için dokun
+            </button>
+          </div>
+        </div>
+
         <h3 class="text-heading text-lg font-bold mb-3">Anılarım</h3>
         <div class="bg-card rounded-xl p-4 md:p-8 mb-8">
           <p class="text-text text-sm md:text-base leading-relaxed whitespace-pre-line">${f.ani}</p>
@@ -369,8 +384,30 @@
 
         ${butonHTML}
       `;
+
+      rotaGoster(f.id);
     })
     .catch(err => console.error('Faaliyet yüklenemedi:', err));
+
+  // Bu faaliyete bağlı rota varsa küçük harita; yoksa (ya da veri gelmezse) hiçbir şey gösterme
+  function rotaGoster(id) {
+    DenDenHarita.veri()
+      .then(({ rotalar }) => {
+        const rotam = rotalar.filter(r => r.faaliyet === id && Array.isArray(r.noktalar) && r.noktalar.length >= 2);
+        if (!rotam.length) return;
+        const toplam = rotam.reduce((t, r) => t + DenDenHarita.km(r.noktalar), 0);
+        document.getElementById('rotaKm').textContent = DenDenHarita.kmYaz(toplam);
+        document.getElementById('rotaBolumu').classList.remove('hidden');
+        DenDenHarita.kur(document.getElementById('rotaHaritasi'), {
+          yerler: [],
+          rotalar: rotam,
+          faaliyetLinki: false,
+          tamEkranKutusu: document.getElementById('rotaKutusu'),
+          ortu: document.getElementById('rotaOrtusu'),
+        });
+      })
+      .catch(err => console.error('Rota yüklenemedi:', err));
+  }
 
 </script>
 

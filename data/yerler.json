@@ -1,0 +1,74 @@
+[
+  {
+    "id": "gulcihan-plaji",
+    "ad": "Gülcihan plajı",
+    "kategori": "kamp",
+    "aciklama": "Aslında Arsuz'a gitmiştik ama oradaki sahilde kamp yapamayacağımızı söyleyip bizi buraya yönlendirmişlerdi. İyi ki de öyle olmuş; çünkü buranın sahilinde rahatça kamp kurup kalabiliyoruz, kimse karışmıyor.",
+    "lat": 36.462478,
+    "lng": 35.947496
+  },
+  {
+    "id": "burnaz-plaji",
+    "ad": "Burnaz plajı",
+    "kategori": "kamp",
+    "aciklama": "Sahilde kamp yapmak dersen bir numaraya Burnaz'ı yazarım. Kış sezonunda buradaki tesislerden ve hizmetlerden ücretsiz faydalanabiliyorsun. Hem suyu hem de kumu cidden çok güzel, üstelik hemen yanından tatlı su geçiyor o da ayrı bir güzellik katıyor. Yalnız yaz aylarında buradaki hizmetler ücretli oluyor, haberin olsun. Benim işaretlediğim tarafta ise kamp yapmak tamamen serbest.",
+    "lat": 36.923145,
+    "lng": 36.035757
+  },
+  {
+    "id": "yumurtalik-plaji",
+    "ad": "Yumurtalık plajı",
+    "kategori": "kamp",
+    "aciklama": "İlk defa tek başıma yaptığım kamp yeri bayağı ilginç bir deneyimdi. Tuvalet ve üst değiştirmek için sürekli camiye gidiyordum ama market ve mağaza açısından bayağı zengin bir yer, o yüzden alışveriş işi çok rahattı. Sahili ve kumu idare eder ama her şey ücretli. Çoğu şey için mecburen camiye gitmem gerekiyordu ama zabıtalar kamp yapmama bir şey demedi. Akşam 12 gibi çadırı kurdum, sabah 7 gibi kaldırdım; zaten hiçbir sıkıntı çıkmadı. Sabah güneşin doğuşunu Amanos Dağları'ndan izlemek ise cidden çok güzeldi.",
+    "lat": 36.770617,
+    "lng": 35.792472
+  },
+  {
+    "id": "amanos-daglari-kamp-alani-2",
+    "ad": "Amanos Dağları kamp alanı 2",
+    "kategori": "kamp",
+    "aciklama": "",
+    "lat": 36.981815,
+    "lng": 36.403198
+  },
+  {
+    "id": "payas",
+    "ad": "Payas",
+    "kategori": "kamp",
+    "aciklama": "Buraya daha önce bir grupla gelmiştik. Bizim arkadaşlara da \"Gelin kamp yapalım\" demiştim, sağ olsunlar onlar da gelmişti ve çok eğlenceli geçmiştik. Buraya yolunuz düşerse tarihi kalesini ve çarşısını mutlaka gezin derim; ama denizini hiç beğenmedim, ayrıca çok fazla mülteci var ve bu durum sizi rahatsız edebilir. O yüzden buraya tek başına gelmenizi kesinlikle önermem.",
+    "lat": 36.761269,
+    "lng": 36.201861
+  },
+  {
+    "id": "karacay-selalesi",
+    "ad": "Karaçay şelalesi",
+    "kategori": "yürüyüş",
+    "aciklama": "Buraya ister tek başıma ister arkadaşlarımla olsun, Osmaniye'ye yakın olduğu için en az 10 kere gitmişimdir. Eskiden gerçekten çok güzeldi; ama oraya yeni yollar yapıldıktan sonra herkesin ulaşabileceği bir yer haline geldi ve eski ıssızlığı kalmadı. İnsanlar akın edince ortalık resmen çöplüğe döndü. Eskiden çok daha temizdi ve az insan olurdu. Şimdiki halini tam bilmiyorum ama belki hâlâ şans verilebilir.",
+    "lat": 37.026086,
+    "lng": 36.323462
+  },
+  {
+    "id": "dumanli-yaylasi",
+    "ad": "Dumanlı yaylası",
+    "kategori": "mangal",
+    "aciklama": "Dumanlı Yaylası'na Gençlik ve Spor Bakanlığı (GSB) ile gitmiştim. Hayatımda ilk defa bir yere yürüyerek değil de araçla gitmiştim o yüzden net bir rota veremeyeceğim; ama bu sene kafaya koydum, delinin birini bulup buranın da yürüyüş rotasını çizeceğim. Sonbaharda gerçekten muazzam bir yer oluyor; her yer yaprakla kaplanıyor, yaprak savaşı yapmak acayip eğlenceli geçiyor. Dağ manzarası da bu mevsimde bir başka güzel oluyor doğrusu.",
+    "lat": 37.276563,
+    "lng": 36.529155
+  },
+  {
+    "id": "gsb-aslantas-genclik-kampi",
+    "ad": "gsb aslantaş gençlik kampı",
+    "kategori": "kamp",
+    "aciklama": "GSB Aslantaş Gençlik Kampı'na ilk gittiğimde bayılmıştım; hatta aynı yıl içinde iki kere gitmişimdir, bayağı eğlenceli bir yer. Tabii benim zamanımda baraja girmek yasaktı ama ben durur muyum, gizlice bir yolunu buluyordum. Evlerin arkasında patika gibi bir yer var, oradan geç direkt baraja çıkıyorsun. Zaten hiç kimse gitmiyor oraya, ben keşfetmeyi çok severim. Zaten böyle bir yere gidip de baraj kenarına inmenin yasak olması bana çok saçma gelmişti. Kesinlikle gidilip görülmesi gereken bir yer ama kuralları biraz zorlamak gerekiyor!",
+    "lat": 37.309219,
+    "lng": 36.254625
+  },
+  {
+    "id": "payas-kanyonu",
+    "ad": "Payas kanyonu",
+    "kategori": "gidilecek",
+    "aciklama": "",
+    "lat": 36.757791,
+    "lng": 36.247451
+  }
+]

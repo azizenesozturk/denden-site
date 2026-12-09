@@ -1,0 +1,457 @@
+// DenDen haritası (Leaflet 1.9.4): faaliyetler.html ve faaliyet-detay.html kullanır.
+//
+//   DenDenHarita.kur(kutu, secenekler) → Promise<harita | null>
+//     secenekler.yerler / rotalar  : verilmezse data/yerler.json ve data/rotalar.json okunur
+//     secenekler.kategoriSeridi    : alt kenarda kategori çipleri
+//     secenekler.tamEkranKutusu    : tam ekranda ekranı kaplayacak kutu (varsayılan: harita kutusu)
+//     secenekler.ortu              : telefondaki "dokun" örtüsü; harita ekrandan çıkınca geri gelir
+//     secenekler.faaliyetLinki     : rota penceresinde "Faaliyete git →" (varsayılan: açık)
+//   DenDenHarita.veri()  → Promise<{ yerler, rotalar }>
+//   DenDenHarita.km(noktalar) → rota uzunluğu (km, haversine)
+(function () {
+  const LEAFLET = 'https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/';
+  const LEAFLET_JS_SRI = 'sha512-puJW3E/qXDqYp9IfhAI54BJEaWIfloJ7JWs7OeD5i6ruC9JZL1gERT1wjtwXFlh7CjE7ZJ+/vcRZRkIYIb6p4g==';
+  const LEAFLET_CSS_SRI = 'sha512-h9FcoyWjHcOcmEVkxOfTLnmZFWIH0iZhZT1H2TbOq55xssQGEJHEaIm+PgoUaZbRvQTNTluNOEfb1ZRy6D3BOw==';
+
+  const RENK = { bg: '#1A2626', card: '#2C3E3E', text: '#C1AB85', heading: '#7BA7AF', krem: '#F3E9D2', accent: '#F3701E', highlight: '#B2E50F' };
+
+  const svg = (d) => `<svg xmlns="http://www.w3.org/2000/svg" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg>`;
+
+  // İkonlar: ilk dördü faaliyetler.html'deki ETIKET_META'dan, son ikisi eski haritanın CATEGORIES'inden
+  const KATEGORILER = [
+    { key: 'kamp', ad: 'Kamp', icon: svg('M5 19h4v-2h2v2h2v-2h2v2h4v-2h2v2h2v2H1v-2h2v-2h2v2Zm2-2H5v-3h2v3Zm6 0h-2v-2h2v2Zm6 0h-2v-3h2v3ZM9 14H7v-3h2v3Zm8 0h-2v-3h2v3Zm-6-3H9V8h2v3Zm4 0h-2V8h2v3Zm-2-3h-2V5h2v3Zm-2-3H9V3h2v2Zm4 0h-2V3h2v2Z') },
+    { key: 'yürüyüş', ad: 'Yürüyüş', icon: svg('M18 23H10V21H12V19H14V21H16V17H18V23ZM10 15H12V19H10V17H6V15H8V13H4V11H10V15ZM20 17H18V15H20V17ZM14 15H12V13H14V15ZM22 15H20V13H18V11H20V7H22V15ZM4 7H8V9H4V11H2V3H4V7ZM18 11H16V9H18V11ZM16 9H14V3H16V9ZM12 7H10V5H12V7ZM14 3H4V1H14V3Z') },
+    { key: 'yüzme', ad: 'Yüzme', icon: svg('M18 19h-6v-2h6v2ZM4 9h2v2H4v2h2v2H4v2H2V7h2v2Zm8 8h-2v-2h2v2Zm8 0h-2v-2h2v2Zm-10-2H8v-2h2v2Zm12 0h-2V9h2v6ZM8 13H6v-2h2v2Zm9-1h-2v-2h2v2Zm-7-1H8V9h2v2Zm2-2h-2V7h2v2Zm8 0h-2V7h2v2Zm-2-2h-6V5h6v2Z') },
+    { key: 'mangal', ad: 'Mangal', icon: svg('M13 16h2v4h2v2H7v-2h2v-4h2v-2h2v2Zm-6 4H5v-2h2v2Zm12 0h-2v-2h2v2ZM5 18H3v-8h2v8Zm16 0h-2v-6h2v6Zm-6-6h-2v-2h2v2Zm4 0h-2v-2h2v2ZM7 10H5V8h2v2Zm6 0h-2V6h2v4Zm4 0h-2V8h2v2ZM9 8H7V6h2v2Zm2-2H9V2h2v4Z') },
+    { key: 'gidilecek', ad: 'Gidilecek', icon: svg('M5 20h3v2H3v-6h2v4Zm16 2h-5v-2h3v-4h2v6Zm-11-2H8v-2h2v2Zm6 0h-2v-2h2v2Zm-2-2h-4v-2h4v2Zm-7-2H5v-3h2v3Zm12 0h-2v-3h2v3ZM5 13H3v-2h2v2Zm16 0h-2v-2h2v2ZM9 9H3v2H1V7h8v2Zm14 2h-2V9h-6V7h8v4ZM11 7H9V3h2v4Zm4 0h-2V3h2v4Zm-2-4h-2V1h2v2Z') },
+    { key: 'diğer', ad: 'Diğer', icon: svg('M13 23h-2v-2h2v2Zm-2-2H9v-2h2v2Zm4 0h-2v-2h2v2Zm-6-2H7v-2h2v2Zm8 0h-2v-2h2v2ZM7 17H5v-3h2v3Zm12 0h-2v-3h2v3ZM5 14H3V6h2v8Zm9 0h-4v-2h4v2Zm7 0h-2V6h2v8Zm-11-2H8V8h2v4Zm6 0h-2V8h2v4Zm-2-4h-4V6h4v2ZM7 6H5V4h2v2Zm12 0h-2V4h2v2Zm-2-2H7V2h10v2Z') },
+  ];
+  const kategori = (key) => KATEGORILER.find((k) => k.key === key) || KATEGORILER[KATEGORILER.length - 1];
+
+  const IKON = {
+    konum: svg('M11 1h2v4h-2zM11 19h2v4h-2zM1 11h4v2H1zM19 11h4v2h-4zM9 5h6v2H9zM9 17h6v2H9zM5 9h2v6H5zM17 9h2v6h-2zM7 7h2v2H7zM15 7h2v2h-2zM7 15h2v2H7zM15 15h2v2h-2zM10 10h4v4h-4z'),
+    tamEkran: svg('M3 3h7v2H5v5H3V3Zm11 0h7v7h-2V5h-5V3ZM3 14h2v5h5v2H3v-7Zm16 0h2v7h-7v-2h5v-5Z'),
+    kucult: svg('M8 3h2v7H3V8h5V3Zm6 0h2v5h5v2h-7V3ZM3 14h7v7H8v-5H3v-2Zm11 0h7v2h-5v5h-2v-7Z'),
+  };
+
+  // ---------- Yardımcılar ----------
+
+  const kacis = (metin) => String(metin == null ? '' : metin)
+    .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+
+  function haversine([lat1, lng1], [lat2, lng2]) {
+    const R = 6371;
+    const r = Math.PI / 180;
+    const dLat = (lat2 - lat1) * r;
+    const dLng = (lng2 - lng1) * r;
+    const a = Math.sin(dLat / 2) ** 2 + Math.cos(lat1 * r) * Math.cos(lat2 * r) * Math.sin(dLng / 2) ** 2;
+    return 2 * R * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+  }
+
+  function km(noktalar) {
+    let toplam = 0;
+    for (let i = 1; i < (noktalar || []).length; i++) toplam += haversine(noktalar[i - 1], noktalar[i]);
+    return toplam;
+  }
+
+  const kmYaz = (n) => n.toLocaleString('tr-TR', { minimumFractionDigits: 1, maximumFractionDigits: 1 }) + ' km';
+
+  let veriSozu = null;
+  function veri() {
+    if (!veriSozu) {
+      const oku = (yol) => fetch(yol).then((c) => {
+        if (!c.ok) throw new Error(`${yol}: ${c.status}`);
+        return c.json();
+      });
+      veriSozu = Promise.all([oku('data/yerler.json'), oku('data/rotalar.json')])
+        .then(([yerler, rotalar]) => ({ yerler, rotalar }));
+      veriSozu.catch(() => { veriSozu = null; });
+    }
+    return veriSozu;
+  }
+
+  let leafletSozu = null;
+  function leafletYukle() {
+    if (window.L && window.L.map) return Promise.resolve(window.L);
+    if (!leafletSozu) {
+      leafletSozu = new Promise((tamam, hata) => {
+        const css = document.createElement('link');
+        css.rel = 'stylesheet';
+        css.href = LEAFLET + 'leaflet.min.css';
+        css.integrity = LEAFLET_CSS_SRI;
+        css.crossOrigin = 'anonymous';
+        css.referrerPolicy = 'no-referrer';
+        document.head.appendChild(css);
+
+        const js = document.createElement('script');
+        js.src = LEAFLET + 'leaflet.min.js';
+        js.integrity = LEAFLET_JS_SRI;
+        js.crossOrigin = 'anonymous';
+        js.referrerPolicy = 'no-referrer';
+        js.onload = () => (window.L ? tamam(window.L) : hata(new Error('Leaflet yüklenemedi')));
+        js.onerror = () => hata(new Error('Leaflet yüklenemedi'));
+        document.head.appendChild(js);
+      });
+      leafletSozu.catch(() => { leafletSozu = null; });
+    }
+    return leafletSozu;
+  }
+
+  // ---------- Stil ----------
+
+  function stilEkle() {
+    if (document.getElementById('denden-harita-stil')) return;
+    const stil = document.createElement('style');
+    stil.id = 'denden-harita-stil';
+    stil.textContent = `
+      /* Tailwind'in temel stilleri (img max-width, button/svg sıfırlamaları) Leaflet'i bozmasın */
+      .dh-harita.leaflet-container { background: ${RENK.bg}; font: 13px/1.4 system-ui, -apple-system, "Segoe UI", sans-serif; }
+      .dh-harita.leaflet-container img,
+      .dh-harita.leaflet-container svg { max-width: none !important; max-height: none !important; }
+      .dh-harita .leaflet-control-zoom a,
+      .dh-harita .leaflet-bar a { box-sizing: content-box; }
+      .dh-harita .leaflet-control-attribution { font-size: 10px; background: rgba(26,38,38,0.75); color: ${RENK.text}; }
+      .dh-harita .leaflet-control-attribution a { color: ${RENK.heading}; }
+
+      .leaflet-control .dh-dugme { display: flex !important; align-items: center; justify-content: center; width: 30px; height: 30px;
+        background: #fff; color: #222; cursor: pointer; padding: 0; border: 0; }
+      .leaflet-control .dh-dugme + .dh-dugme { border-top: 1px solid #ccc; }
+      .leaflet-control .dh-dugme:hover { background: #f4f4f4; }
+      .leaflet-control .dh-dugme svg { width: 18px; height: 18px; display: block; }
+      .leaflet-control .dh-dugme.dh-bekliyor { opacity: 0.5; cursor: progress; }
+
+      .dh-altlik { display: flex; border-radius: 999px; overflow: hidden; background: rgba(26,38,38,0.85);
+        border: 1px solid rgba(255,255,255,0.15); box-shadow: 0 1px 4px rgba(0,0,0,0.4); }
+      .dh-altlik button { border: 0; background: transparent; color: ${RENK.text}; font: 600 12px/1 system-ui, sans-serif;
+        padding: 7px 11px; cursor: pointer; }
+      .dh-altlik button[aria-pressed="true"] { background: ${RENK.heading}; color: #172525; }
+
+      .dh-isaret { width: 30px; height: 30px; border-radius: 50%; display: flex; align-items: center; justify-content: center;
+        background: ${RENK.bg}; color: ${RENK.krem}; border: 2px solid ${RENK.accent}; box-shadow: 0 1px 4px rgba(0,0,0,0.6); box-sizing: border-box; }
+      .dh-isaret.dh-rota-basi { background: ${RENK.accent}; color: #172525; border-color: ${RENK.krem}; }
+      .dh-isaret svg { width: 16px; height: 16px; display: block; }
+      .dh-konum-noktasi { width: 16px; height: 16px; border-radius: 50%; background: ${RENK.highlight};
+        border: 3px solid #fff; box-shadow: 0 0 0 2px rgba(0,0,0,0.35); box-sizing: border-box; }
+
+      .dh-harita .leaflet-popup-content-wrapper, .dh-harita .leaflet-popup-tip { background: ${RENK.card}; color: ${RENK.text};
+        box-shadow: 0 3px 14px rgba(0,0,0,0.5); }
+      .dh-harita .leaflet-popup-content-wrapper { border-radius: 12px; border: 1px solid rgba(178,229,15,0.25); }
+      .dh-harita .leaflet-popup-content { margin: 12px 14px; font-size: 13px; line-height: 1.45; }
+      .dh-harita a.leaflet-popup-close-button { color: ${RENK.text}; }
+      .dh-harita a.leaflet-popup-close-button:hover { color: ${RENK.accent}; }
+      .dh-pencere h4 { margin: 0 18px 6px 0; color: ${RENK.heading}; font-size: 15px; font-weight: 700; line-height: 1.3; }
+      .dh-ust { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-bottom: 6px; }
+      .dh-rozet { display: inline-flex; align-items: center; gap: 4px; background: ${RENK.heading}; color: #172525;
+        font-size: 11px; font-weight: 600; padding: 2px 8px; border-radius: 999px; }
+      .dh-rozet svg { width: 12px; height: 12px; display: block; }
+      .dh-km { color: ${RENK.highlight}; font-size: 12px; font-weight: 600; }
+      .dh-pencere .dh-aciklama { margin: 0; white-space: pre-line; max-height: 9.5em; overflow-y: auto; }
+      .dh-baglanti { display: inline-block; margin-top: 8px; color: ${RENK.accent} !important; font-weight: 600; text-decoration: none; }
+      .dh-baglanti:hover { text-decoration: underline; }
+
+      .dh-uyari { position: absolute; top: 10px; left: 50%; transform: translateX(-50%); z-index: 1001; max-width: 80%;
+        background: rgba(26,38,38,0.92); color: ${RENK.krem}; border: 1px solid rgba(255,255,255,0.15); border-radius: 8px;
+        padding: 7px 12px; font-size: 13px; text-align: center; pointer-events: none; transition: opacity .3s; }
+      .dh-hata { display: flex; align-items: center; justify-content: center; text-align: center; padding: 24px;
+        background: ${RENK.card}; color: ${RENK.text}; font-size: 14px; }
+
+      .dh-serit { position: absolute; left: 0; right: 0; bottom: 0; z-index: 1000; display: flex; gap: 6px; padding: 8px 10px;
+        background: rgba(26,38,38,0.72); backdrop-filter: blur(4px); -webkit-backdrop-filter: blur(4px);
+        overflow-x: auto; touch-action: pan-x; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+      .dh-serit::-webkit-scrollbar { display: none; }
+      @media (min-width: 768px) { .dh-serit { justify-content: center; } }
+      .dh-serit .dh-cip { flex: 0 0 auto; display: inline-flex; align-items: center; gap: 5px; white-space: nowrap; cursor: pointer;
+        border: 1px solid rgba(255,255,255,0.15); background: rgba(26,38,38,0.6); color: ${RENK.text};
+        font: 600 12px/1 system-ui, sans-serif; padding: 6px 10px; border-radius: 999px; transition: background .15s; }
+      .dh-serit .dh-cip:hover { background: rgba(26,38,38,0.85); }
+      .dh-serit .dh-cip svg { width: 14px; height: 14px; display: block; }
+      .dh-serit .dh-cip span { opacity: .7; font-weight: 500; }
+      .dh-serit .dh-cip[aria-pressed="true"] { background: ${RENK.heading}; color: #172525; border-color: ${RENK.heading}; }
+      .dh-serit .dh-cip[aria-pressed="true"] span { opacity: .8; }
+      .dh-seritli .leaflet-bottom { bottom: 46px; }
+
+      .dh-tam-ekran { position: fixed !important; inset: 0 !important; z-index: 10000 !important; margin: 0 !important;
+        border-radius: 0 !important; border: 0 !important; max-width: none !important; }
+      .dh-tam-ekran .dh-harita { height: 100% !important; width: 100% !important; }
+      .dh-tam-ekran .dh-ortu { display: none !important; }
+      body.dh-kilitli { overflow: hidden; }
+    `;
+    document.head.appendChild(stil);
+  }
+
+  // ---------- Açılır pencereler ----------
+
+  function rozet(key) {
+    const k = kategori(key);
+    return `<span class="dh-rozet">${k.icon}${kacis(k.ad)}</span>`;
+  }
+
+  function yerPenceresi(yer) {
+    const tarif = `https://www.google.com/maps/dir/?api=1&destination=${yer.lat},${yer.lng}`;
+    return `<div class="dh-pencere">
+      <h4>${kacis(yer.ad)}</h4>
+      <div class="dh-ust">${rozet(yer.kategori)}</div>
+      ${yer.aciklama ? `<p class="dh-aciklama">${kacis(yer.aciklama)}</p>` : ''}
+      <a class="dh-baglanti" href="${tarif}" target="_blank" rel="noopener">Yol tarifi →</a>
+    </div>`;
+  }
+
+  function rotaPenceresi(rota, uzunluk, faaliyetLinki) {
+    return `<div class="dh-pencere">
+      <h4>${kacis(rota.ad)}</h4>
+      <div class="dh-ust">${rozet(rota.kategori)}<span class="dh-km">${kmYaz(uzunluk)}</span></div>
+      ${rota.aciklama ? `<p class="dh-aciklama">${kacis(rota.aciklama)}</p>` : ''}
+      ${faaliyetLinki && rota.faaliyet ? `<a class="dh-baglanti" href="faaliyet-detay.html?id=${encodeURIComponent(rota.faaliyet)}">Faaliyete git →</a>` : ''}
+    </div>`;
+  }
+
+  // ---------- Harita ----------
+
+  function hataGoster(kutu, metin) {
+    kutu.classList.remove('dh-harita');
+    kutu.innerHTML = `<div class="dh-hata" style="width:100%;height:100%">${kacis(metin)}</div>`;
+  }
+
+  async function kur(kutu, secenekler = {}) {
+    stilEkle();
+    let L, yerler = secenekler.yerler, rotalar = secenekler.rotalar;
+    try {
+      const veriLazim = !yerler || !rotalar;
+      const [lib, v] = await Promise.all([leafletYukle(), veriLazim ? veri() : null]);
+      L = lib;
+      if (v) {
+        yerler = yerler || v.yerler;
+        rotalar = rotalar || v.rotalar;
+      }
+    } catch (hata) {
+      console.error('Harita yüklenemedi:', hata);
+      hataGoster(kutu, 'Harita şu an yüklenemedi. Biraz sonra tekrar dene.');
+      return null;
+    }
+    yerler = (yerler || []).filter((y) => Number.isFinite(y.lat) && Number.isFinite(y.lng));
+    rotalar = (rotalar || []).filter((r) => Array.isArray(r.noktalar) && r.noktalar.length >= 2);
+
+    const faaliyetLinki = secenekler.faaliyetLinki !== false;
+    const tamEkranKutusu = secenekler.tamEkranKutusu || kutu;
+    kutu.classList.add('dh-harita');
+
+    const harita = L.map(kutu, { scrollWheelZoom: false, zoomControl: true, maxZoom: 19 });
+
+    // Altlıklar
+    const uydu = L.layerGroup([
+      L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {
+        maxZoom: 19,
+        attribution: 'Görüntü &copy; <a href="https://www.esri.com/" target="_blank" rel="noopener">Esri</a>, Maxar, Earthstar Geographics',
+      }),
+      L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}', {
+        maxZoom: 19,
+      }),
+    ]);
+    const topo = L.tileLayer('https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png', {
+      maxZoom: 17,
+      subdomains: 'abc',
+      attribution: 'Harita verisi: &copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> katkıcıları, SRTM | Stil: &copy; <a href="https://opentopomap.org" target="_blank" rel="noopener">OpenTopoMap</a> (CC-BY-SA)',
+    });
+    const altliklar = { uydu: { katman: uydu, ad: 'Uydu', enFazla: 19 }, topo: { katman: topo, ad: 'Topoğrafik', enFazla: 17 } };
+    let aktifAltlik = null;
+    let altlikDugmeleri = {};
+    function altlikSec(ad) {
+      if (aktifAltlik === ad) return;
+      if (aktifAltlik) harita.removeLayer(altliklar[aktifAltlik].katman);
+      aktifAltlik = ad;
+      const a = altliklar[ad];
+      harita.setMaxZoom(a.enFazla);
+      if (harita._loaded && harita.getZoom() > a.enFazla) harita.setZoom(a.enFazla);
+      a.katman.addTo(harita);
+      Object.entries(altlikDugmeleri).forEach(([k, d]) => d.setAttribute('aria-pressed', String(k === ad)));
+    }
+
+    const AltlikKontrol = L.Control.extend({
+      options: { position: 'topright' },
+      onAdd() {
+        const div = L.DomUtil.create('div', 'leaflet-control dh-altlik');
+        div.setAttribute('role', 'group');
+        div.setAttribute('aria-label', 'Harita altlığı');
+        Object.entries(altliklar).forEach(([k, a]) => {
+          const d = L.DomUtil.create('button', '', div);
+          d.type = 'button';
+          d.textContent = a.ad;
+          d.setAttribute('aria-pressed', 'false');
+          L.DomEvent.on(d, 'click', () => altlikSec(k));
+          altlikDugmeleri[k] = d;
+        });
+        L.DomEvent.disableClickPropagation(div);
+        return div;
+      },
+    });
+    new AltlikKontrol().addTo(harita);
+    altlikSec('uydu');
+
+    // Kısa uyarı
+    let uyariZamani = null;
+    function uyar(metin) {
+      let u = kutu.querySelector(':scope > .dh-uyari');
+      if (!u) {
+        u = L.DomUtil.create('div', 'dh-uyari', kutu);
+        u.setAttribute('role', 'status');
+      }
+      u.textContent = metin;
+      u.style.opacity = '1';
+      clearTimeout(uyariZamani);
+      uyariZamani = setTimeout(() => { u.style.opacity = '0'; }, 3500);
+    }
+
+    // Konumum + Tam ekran
+    let konumIsareti = null;
+    let tamEkranda = false;
+    let tamEkranDugmesi = null;
+
+    function tamEkranAyarla(acik) {
+      tamEkranda = acik;
+      tamEkranKutusu.classList.toggle('dh-tam-ekran', acik);
+      document.body.classList.toggle('dh-kilitli', acik);
+      tamEkranDugmesi.innerHTML = acik ? IKON.kucult : IKON.tamEkran;
+      tamEkranDugmesi.title = acik ? 'Tam ekrandan çık' : 'Tam ekran';
+      tamEkranDugmesi.setAttribute('aria-label', tamEkranDugmesi.title);
+      if (acik) harita.scrollWheelZoom.enable(); else harita.scrollWheelZoom.disable();
+      setTimeout(() => harita.invalidateSize(), 0);
+    }
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && tamEkranda) tamEkranAyarla(false);
+    });
+
+    function konumBul(dugme) {
+      if (!navigator.geolocation) { uyar('Tarayıcın konum özelliğini desteklemiyor.'); return; }
+      dugme.classList.add('dh-bekliyor');
+      navigator.geolocation.getCurrentPosition((konum) => {
+        dugme.classList.remove('dh-bekliyor');
+        const yer = [konum.coords.latitude, konum.coords.longitude];
+        if (konumIsareti) harita.removeLayer(konumIsareti);
+        konumIsareti = L.marker(yer, {
+          icon: L.divIcon({ className: '', html: '<div class="dh-konum-noktasi"></div>', iconSize: [16, 16], iconAnchor: [8, 8] }),
+          keyboard: false,
+          zIndexOffset: 1000,
+        }).bindTooltip('Buradasın').addTo(harita);
+        harita.flyTo(yer, Math.max(harita.getZoom(), 14));
+      }, () => {
+        dugme.classList.remove('dh-bekliyor');
+        uyar('Konumun alınamadı.');
+      }, { enableHighAccuracy: true, timeout: 10000, maximumAge: 60000 });
+    }
+
+    const AracKontrol = L.Control.extend({
+      options: { position: 'topleft' },
+      onAdd() {
+        const div = L.DomUtil.create('div', 'leaflet-bar leaflet-control');
+        const konumD = L.DomUtil.create('button', 'dh-dugme', div);
+        konumD.type = 'button';
+        konumD.title = 'Konumum';
+        konumD.setAttribute('aria-label', 'Konumum');
+        konumD.innerHTML = IKON.konum;
+        L.DomEvent.on(konumD, 'click', () => konumBul(konumD));
+
+        tamEkranDugmesi = L.DomUtil.create('button', 'dh-dugme', div);
+        tamEkranDugmesi.type = 'button';
+        tamEkranDugmesi.title = 'Tam ekran';
+        tamEkranDugmesi.setAttribute('aria-label', 'Tam ekran');
+        tamEkranDugmesi.innerHTML = IKON.tamEkran;
+        L.DomEvent.on(tamEkranDugmesi, 'click', () => tamEkranAyarla(!tamEkranda));
+
+        L.DomEvent.disableClickPropagation(div);
+        return div;
+      },
+    });
+    new AracKontrol().addTo(harita);
+
+    // Fare tekerleği: yalnızca haritaya tıklandıktan sonra, fare haritadayken
+    kutu.addEventListener('mousedown', () => harita.scrollWheelZoom.enable());
+    kutu.addEventListener('mouseleave', () => { if (!tamEkranda) harita.scrollWheelZoom.disable(); });
+
+    // Kayıtlar
+    const isaretIkonu = (key, rotaBasi) => L.divIcon({
+      className: '',
+      html: `<div class="dh-isaret${rotaBasi ? ' dh-rota-basi' : ''}">${kategori(key).icon}</div>`,
+      iconSize: [30, 30],
+      iconAnchor: [15, 15],
+      popupAnchor: [0, -14],
+    });
+    const pencereAyari = { maxWidth: 280, minWidth: 200, autoPanPadding: [20, 20] };
+
+    const ogeler = []; // { kategori, katman, sinirlar }
+    yerler.forEach((yer) => {
+      const isaret = L.marker([yer.lat, yer.lng], { icon: isaretIkonu(yer.kategori), title: yer.ad, riseOnHover: true })
+        .bindPopup(yerPenceresi(yer), pencereAyari);
+      ogeler.push({ kategori: kategori(yer.kategori).key, katman: isaret, sinirlar: L.latLngBounds([[yer.lat, yer.lng]]) });
+    });
+    rotalar.forEach((rota) => {
+      const icerik = rotaPenceresi(rota, km(rota.noktalar), faaliyetLinki);
+      const golge = L.polyline(rota.noktalar, { color: RENK.bg, weight: 7, opacity: 0.75, interactive: false });
+      const cizgi = L.polyline(rota.noktalar, { color: RENK.accent, weight: 4, opacity: 1 }).bindPopup(icerik, pencereAyari);
+      const bas = L.marker(rota.noktalar[0], { icon: isaretIkonu(rota.kategori, true), title: rota.ad, riseOnHover: true })
+        .bindPopup(icerik, pencereAyari);
+      const grup = L.featureGroup([golge, cizgi, bas]);
+      ogeler.push({ kategori: kategori(rota.kategori).key, katman: grup, sinirlar: cizgi.getBounds() });
+    });
+    ogeler.forEach((o) => o.katman.addTo(harita));
+
+    function sigdir(liste, animasyon) {
+      const sinir = L.latLngBounds([]);
+      liste.forEach((o) => sinir.extend(o.sinirlar));
+      if (sinir.isValid()) harita.fitBounds(sinir, { padding: [40, 40], maxZoom: 15, animate: animasyon });
+      else harita.setView([37.0, 36.2], 8, { animate: animasyon });
+    }
+
+    // Kategori şeridi
+    let aktifKategori = '';
+    if (secenekler.kategoriSeridi) {
+      const sayilar = {};
+      ogeler.forEach((o) => { sayilar[o.kategori] = (sayilar[o.kategori] || 0) + 1; });
+      const mevcut = KATEGORILER.filter((k) => sayilar[k.key]);
+      if (mevcut.length) {
+        const serit = L.DomUtil.create('div', 'dh-serit', kutu);
+        serit.setAttribute('role', 'group');
+        serit.setAttribute('aria-label', 'Kategoriye göre süz');
+        const cipler = mevcut.map((k) => {
+          const cip = L.DomUtil.create('button', 'dh-cip', serit);
+          cip.type = 'button';
+          cip.dataset.kategori = k.key;
+          cip.setAttribute('aria-pressed', 'false');
+          cip.innerHTML = `${k.icon}${kacis(k.ad)} <span>${sayilar[k.key]}</span>`;
+          cip.addEventListener('click', () => {
+            aktifKategori = aktifKategori === k.key ? '' : k.key;
+            cipler.forEach((c) => c.setAttribute('aria-pressed', String(c.dataset.kategori === aktifKategori)));
+            harita.closePopup();
+            const gorunen = ogeler.filter((o) => !aktifKategori || o.kategori === aktifKategori);
+            ogeler.forEach((o) => {
+              if (gorunen.includes(o)) o.katman.addTo(harita); else harita.removeLayer(o.katman);
+            });
+            sigdir(gorunen, true);
+          });
+          return cip;
+        });
+        L.DomEvent.disableClickPropagation(serit);
+        L.DomEvent.disableScrollPropagation(serit);
+        kutu.classList.add('dh-seritli');
+      }
+    }
+
+    sigdir(ogeler, false);
+
+    // Telefondaki örtü: dokununca kalkar, harita ekrandan çıkınca geri gelir
+    const ortu = secenekler.ortu;
+    if (ortu) {
+      ortu.classList.add('dh-ortu');
+      ortu.addEventListener('click', () => ortu.classList.add('hidden'));
+      if ('IntersectionObserver' in window) {
+        new IntersectionObserver((girdiler) => {
+          girdiler.forEach((g) => { if (!g.isIntersecting && !tamEkranda) ortu.classList.remove('hidden'); });
+        }).observe(tamEkranKutusu);
+      }
+    }
+
+    return harita;
+  }
+
+  window.DenDenHarita = { kur, veri, km, kmYaz, KATEGORILER };
+})();
