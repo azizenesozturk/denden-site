@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="TOKISH: kendi piksel karakterini çiz, 36 tuhaf silahtan birini kap, rakibini uçur! Hata bildir, öneri gönder.">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="DenDen">
+  <meta property="og:locale" content="tr_TR">
+  <meta property="og:title" content="TOKISH · DenDen">
+  <meta property="og:description" content="Kendi piksel karakterini çiz, 36 tuhaf silahtan birini kap, rakibini uçur!">
+  <meta property="og:url" content="https://denden.vercel.app/tokish.html">
+  <meta property="og:image" content="https://denden.vercel.app/images/og/tokish.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <title>TOKISH · DenDen</title>
+  <link rel="icon" type="image/x-icon" href="favicon.ico">
+  <meta name="theme-color" content="#2C3E3E">
+  <!-- Tailwind: derlenmiş CSS (npm run build:css). Oyundan gelenler için: bilerek istatistik betiği yok. -->
+  <link rel="stylesheet" href="/css/site.css">
+  <!-- İki dil: .tr ve .en; görünen dil <html lang>. Oyundaki "Sitemiz" tabelası buraya açılır. -->
+  <style>html[lang=tr] .en, html[lang=en] .tr { display: none !important; }</style>
+</head>
+<body class="bg-bg text-text">
+
+<header class="bg-card sticky top-0 z-50 shadow-lg">
+  <div class="max-w-5xl mx-auto px-6 py-4 flex items-center justify-between">
+    <a href="index.html" class="text-3xl font-bold"><span style="color:#FFFFFF">Den</span><span style="color:#F3701E">Den</span></a>
+    <nav class="flex items-center gap-4">
+      <a href="#yaz" class="text-text hover:text-accent transition"><span class="tr">Bize yaz</span><span class="en">Contact us</span></a>
+      <button type="button" data-dil="en" class="tr border border-text/40 rounded-lg px-3 py-1 hover:text-accent transition">English</button>
+      <button type="button" data-dil="tr" class="en border border-text/40 rounded-lg px-3 py-1 hover:text-accent transition">Türkçe</button>
+    </nav>
+  </div>
+</header>
+
+<main class="max-w-5xl mx-auto px-4 sm:px-6 py-8 sm:py-12 space-y-14">
+
+  <!-- TANITIM -->
+  <section class="text-center">
+    <img src="images/tokish/kapak.webp" width="1024" height="500" alt="TOKISH" class="w-full h-auto rounded-xl">
+    <h1 class="text-krem text-3xl sm:text-5xl font-bold mt-8 mb-3"><span class="tr">Çiz, silahını seç, dövüş!</span><span class="en">Draw, pick a weapon, fight!</span></h1>
+    <p class="text-lg max-w-2xl mx-auto mb-6">
+      <span class="tr">Bir çay bardağı, bir turşuyu uzaya fırlatabilir mi? TOKISH'te evet. Kendi piksel karakterini çiz, 36 tuhaf silahtan birini kap, rakibini uçur!</span>
+      <span class="en">Can a glass of tea launch a pickle into space? In TOKISH, yes. Draw your own pixel character, grab one of 36 odd weapons and send your rival flying!</span>
+    </p>
+    <!-- data/tokish.json "indir" dolunca Google Play düğmesi çıkar -->
+    <a id="indir" href="#" target="_blank" rel="noopener" class="hidden bg-accent text-bg text-lg font-semibold px-8 py-4 rounded-lg hover:opacity-90 transition"><span class="tr">Google Play'den indir</span><span class="en">Get it on Google Play</span></a>
+    <p id="yakinda" class="inline-block border-2 border-accent text-krem text-lg font-semibold px-8 py-3 rounded-lg"><span class="tr">Yakında Google Play'de</span><span class="en">Coming soon to Google Play</span></p>
+  </section>
+
+  <!-- VİDEO -->
+  <section>
+    <video controls playsinline preload="none" width="960" height="540" poster="images/tokish/tr-1.webp" class="tr w-full h-auto rounded-xl bg-card" src="images/tokish/tanitim-tr.mp4"></video>
+    <video controls playsinline preload="none" width="960" height="540" poster="images/tokish/en-1.webp" class="en w-full h-auto rounded-xl bg-card" src="images/tokish/tanitim-en.mp4"></video>
+  </section>
+
+  <!-- KARELER: betik doldurur -->
+  <section>
+    <h2 class="text-heading text-2xl font-bold mb-4"><span class="tr">Oyundan kareler</span><span class="en">Screenshots</span></h2>
+    <div id="kareler" class="grid grid-cols-1 sm:grid-cols-2 gap-4"></div>
+  </section>
+
+  <!-- YENİLİKLER: data/tokish.json -->
+  <section id="yenilikBolumu" class="hidden">
+    <h2 class="text-heading text-2xl font-bold mb-4"><span class="tr">Yenilikler</span><span class="en">What's new</span></h2>
+    <div id="yenilikler" class="space-y-4"></div>
+  </section>
+
+  <!-- SIK SORULANLAR -->
+  <section>
+    <h2 class="text-heading text-2xl font-bold mb-4"><span class="tr">Sık sorulanlar</span><span class="en">FAQ</span></h2>
+    <div id="sorular" class="space-y-3">
+      <details class="bg-card rounded-xl px-5 py-4">
+        <summary class="cursor-pointer text-krem font-semibold"><span class="tr">Param ya da karakterlerim kayboldu</span><span class="en">I lost my coins or characters</span></summary>
+        <p class="mt-3"><span class="tr">Kayıtların yalnız kendi telefonunda durur. Oyunu kaldırırsan ya da uygulama verilerini temizlersen silinir. Google yedeklemen açıksa oyunu yeniden yükleyince geri gelebilir. Kayıtlar bizde olmadığı için biz geri yükleyemeyiz.</span><span class="en">Your progress is stored only on your phone. Uninstalling the game or clearing its data deletes it. If Google backup is on, it may come back when you reinstall. We do not have a copy, so we cannot restore it for you.</span></p>
+      </details>
+      <details class="bg-card rounded-xl px-5 py-4">
+        <summary class="cursor-pointer text-krem font-semibold"><span class="tr">Online odaya giremiyorum</span><span class="en">I can't join an online room</span></summary>
+        <p class="mt-3"><span class="tr">Hepinizde oyunun aynı sürümü olmalı, önce güncelleyin. Oda kodu 5 karakterdir; karışmasın diye I, L, O harfleri ile 0 ve 1 hiç kullanılmaz. Kuran odadan çıkmadan girmen gerekir. Bir odaya en çok dört kişi girer, bazı modlar iki kişiliktir.</span><span class="en">Everyone needs the same version of the game, so update first. A room code has 5 characters and never uses I, L, O, 0 or 1. Join while the host is still in the room. A room holds up to four players; some modes are for two.</span></p>
+      </details>
+      <details class="bg-card rounded-xl px-5 py-4">
+        <summary class="cursor-pointer text-krem font-semibold"><span class="tr">Bir oyuncuyu nasıl engeller ya da şikâyet ederim?</span><span class="en">How do I block or report a player?</span></summary>
+        <p class="mt-3"><span class="tr">Online odada o oyuncunun levhasındaki <b>!</b> düğmesine dokun. Oradan adını ve çizimini gizleyebilir, şikâyet edebilirsin. Aşağıdaki formu da kullanabilirsin; adını ve oda kodunu yaz.</span><span class="en">In the online room, tap the <b>!</b> button on that player's card. You can hide their name and drawing or report them there. You can also use the form below; include their name and the room code.</span></p>
+      </details>
+      <details class="bg-card rounded-xl px-5 py-4">
+        <summary class="cursor-pointer text-krem font-semibold"><span class="tr">İnternetsiz oynanır mı?</span><span class="en">Can I play offline?</span></summary>
+        <p class="mt-3"><span class="tr">Evet. Online oda dışında her şey internetsiz çalışır, aynı telefonda iki kişi de oynayabilirsiniz.</span><span class="en">Yes. Everything except online rooms works offline, and two people can play on one phone.</span></p>
+      </details>
+      <details class="bg-card rounded-xl px-5 py-4">
+        <summary class="cursor-pointer text-krem font-semibold"><span class="tr">iPhone'da var mı?</span><span class="en">Is it on iPhone?</span></summary>
+        <p class="mt-3"><span class="tr">Şimdilik yalnız Android için hazırlanıyor.</span><span class="en">For now it is being made for Android only.</span></p>
+      </details>
+    </div>
+  </section>
+
+  <!-- BİZE YAZ -->
+  <section id="yaz" class="scroll-mt-24">
+    <h2 class="text-heading text-2xl font-bold mb-2"><span class="tr">Bize yaz</span><span class="en">Contact us</span></h2>
+    <p class="mb-6"><span class="tr">Hata mı buldun, aklına yeni bir silah mı geldi? Hepsini okuyorum.</span><span class="en">Found a bug, or thought of a new weapon? I read everything.</span></p>
+    <form id="tokishForm" action="https://formspree.io/f/xpqvpgkw" method="POST" class="space-y-5">
+      <input type="hidden" name="_subject" value="TOKISH">
+      <input type="text" name="_gotcha" tabindex="-1" autocomplete="off" aria-hidden="true" class="hidden">
+      <fieldset>
+        <legend class="text-heading text-sm font-semibold mb-2"><span class="tr">Ne hakkında?</span><span class="en">What is it about?</span></legend>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <label class="bg-card rounded-lg px-4 py-3 flex items-center gap-3 cursor-pointer"><input type="radio" name="tur" value="Hata" checked class="accent-accent"><span class="tr">Hata</span><span class="en">Bug</span></label>
+          <label class="bg-card rounded-lg px-4 py-3 flex items-center gap-3 cursor-pointer"><input type="radio" name="tur" value="Öneri" class="accent-accent"><span class="tr">Öneri</span><span class="en">Suggestion</span></label>
+          <label class="bg-card rounded-lg px-4 py-3 flex items-center gap-3 cursor-pointer"><input type="radio" name="tur" value="Oyuncu şikâyeti" class="accent-accent"><span class="tr">Oyuncu şikâyeti</span><span class="en">Report a player</span></label>
+        </div>
+      </fieldset>
+      <div>
+        <label for="mesaj" class="text-heading text-sm font-semibold block mb-1"><span class="tr">Mesajın</span><span class="en">Your message</span></label>
+        <p id="ipucu" class="text-sm mb-2"></p>
+        <textarea id="mesaj" name="mesaj" required maxlength="2000" rows="5" class="w-full bg-card text-text rounded-lg px-4 py-3 outline-none focus:ring-2 focus:ring-accent"></textarea>
+      </div>
+      <div id="cihazAlani">
+        <label for="cihaz" class="text-heading text-sm font-semibold block mb-1"><span class="tr">Telefon modelin (istersen)</span><span class="en">Your phone model (optional)</span></label>
+        <input id="cihaz" type="text" name="cihaz" maxlength="80" class="w-full bg-card text-text rounded-lg px-4 py-3 outline-none focus:ring-2 focus:ring-accent">
+      </div>
+      <div>
+        <label for="eposta" class="text-heading text-sm font-semibold block mb-1"><span class="tr">E-postan (yalnız cevap istiyorsan)</span><span class="en">Your email (only if you want a reply)</span></label>
+        <input id="eposta" type="email" name="email" maxlength="120" autocomplete="email" class="w-full bg-card text-text rounded-lg px-4 py-3 outline-none focus:ring-2 focus:ring-accent">
+        <p class="text-sm mt-2"><span class="tr">18 yaşından küçüksen e-posta yazma. Gerçek adını, adresini ve telefonunu da yazma.</span><span class="en">If you are under 18, leave this empty. Do not write your real name, address or phone number.</span></p>
+      </div>
+      <button type="submit" class="bg-accent text-bg font-semibold px-6 py-3 rounded-lg hover:opacity-90 transition w-full disabled:opacity-50"><span class="tr">Gönder</span><span class="en">Send</span></button>
+      <p class="text-sm"><span class="tr">Mesajın Formspree hizmetiyle bize ulaşır, yalnız sana yardım etmek ve oyunu düzeltmek için kullanılır.</span><span class="en">Your message reaches us through Formspree and is used only to help you and fix the game.</span> <a href="tokish-gizlilik.html" class="gizlilik text-accent"><span class="tr">Gizlilik</span><span class="en">Privacy</span></a></p>
+    </form>
+    <p id="basari" role="status" class="hidden bg-card rounded-xl px-5 py-6 text-highlight font-semibold text-center"><span class="tr">Teşekkürler, mesajın ulaştı!</span><span class="en">Thank you, your message arrived!</span></p>
+    <p id="olmadi" role="alert" class="hidden mt-4 text-danger-yazi font-semibold text-center"><span class="tr">Gönderilemedi. Yazdıkların duruyor, biraz sonra yeniden dene ya da şuraya yaz:</span><span class="en">Could not send. Your text is still here; try again later or write to:</span> <a href="mailto:denden131345@gmail.com?subject=TOKISH" class="underline">denden131345@gmail.com</a></p>
+  </section>
+
+</main>
+
+<footer class="bg-card mt-16">
+  <nav class="max-w-5xl mx-auto px-6 pt-10 pb-4 flex flex-wrap justify-center gap-6 text-sm">
+    <a href="index.html" class="text-text hover:text-accent transition"><span class="tr">DenDen ana sayfa</span><span class="en">DenDen home</span></a>
+    <a href="tokish-gizlilik.html" class="gizlilik text-text hover:text-accent transition"><span class="tr">Gizlilik politikası</span><span class="en">Privacy policy</span></a>
+    <a href="https://www.youtube.com/@denden_map" target="_blank" rel="noopener" class="text-text hover:text-accent transition">YouTube</a>
+    <a href="https://www.instagram.com/denden_map" target="_blank" rel="noopener" class="text-text hover:text-accent transition">Instagram</a>
+  </nav>
+  <div class="text-center text-text/60 text-xs pb-6">© 2026 DenDen</div>
+</footer>
+
+<script src="ortak.js"></script>
+<script>
+  const kok = document.documentElement, al = (id) => document.getElementById(id);
+  const DILLER = ['tr', 'en'];
+  const KARELER = { // sıra: images/tokish/<dil>-<sıra>.webp
+    tr: ['', 'Karakter çizme ekranı', '36 farklı silah', 'Zombi modu', 'Dev Düşman modu', 'Futbol modu', 'Balon modu', 'Sniper modu'],
+    en: ['', 'Character editor', '36 different weapons', 'Zombie mode', 'Boss mode', 'Soccer mode', 'Balloon mode', 'Sniper mode']
+  };
+  const IPUCU = {
+    'Hata': { tr: 'Ne yapıyordun, ne oldu? Hangi arena ya da silahtaydı?', en: 'What were you doing and what happened? Which arena or weapon?' },
+    'Öneri': { tr: 'Yeni bir silah, arena, karakter, kuşa söz… Aklına ne geldiyse.', en: 'A new weapon, arena, character, a line for the bird… anything.' },
+    'Oyuncu şikâyeti': { tr: 'Oyuncunun oyundaki adını, oda kodunu ve ne yaptığını yaz.', en: 'Write the player\'s in-game name, the room code and what they did.' }
+  };
+  const form = al('tokishForm');
+
+  // Kareler ve yenilikler iki dilde de kurulur, dil değişince CSS gösterir. İlk kare videonun kapağı.
+  for (const dil of DILLER) for (let i = 2; i <= 8; i++) {
+    const resim = new Image(1120, 630);
+    resim.loading = 'lazy';
+    resim.src = `images/tokish/${dil}-${i}.webp`;
+    resim.alt = KARELER[dil][i - 1];
+    resim.className = `${dil} w-full h-auto rounded-xl` + (i === 8 ? ' sm:hidden' : ''); // iki sütunda çift sayı kalsın
+    al('kareler').append(resim);
+  }
+
+  function dilSec(dil) {
+    kok.lang = dil;
+    document.querySelectorAll('video').forEach((v) => v.pause());
+    document.querySelectorAll('.gizlilik').forEach((a) => { a.href = 'tokish-gizlilik.html#' + dil; });
+    ipucuYaz();
+  }
+  function ipucuYaz() {
+    const tur = form.elements.tur.value;
+    al('ipucu').textContent = IPUCU[tur][kok.lang];
+    al('cihazAlani').classList.toggle('hidden', tur !== 'Hata');
+  }
+  document.querySelectorAll('[data-dil]').forEach((b) => b.addEventListener('click', () => dilSec(b.dataset.dil)));
+  form.addEventListener('change', ipucuYaz);
+  const istenen = new URLSearchParams(location.search).get('dil');
+  dilSec(DILLER.includes(istenen) ? istenen : (navigator.language || 'tr').startsWith('tr') ? 'tr' : 'en');
+
+  fetch('data/tokish.json').then((r) => r.json()).then(({ indir, yenilikler }) => {
+    if (/^https:\/\/play\.google\.com\//.test(indir)) {
+      al('indir').href = indir;
+      al('indir').classList.replace('hidden', 'inline-block');
+      al('yakinda').classList.add('hidden');
+    }
+    for (const y of yenilikler) {
+      const kutu = document.createElement('div');
+      kutu.className = 'bg-card rounded-xl px-5 py-4';
+      for (const dil of DILLER) {
+        const parca = document.createElement('div'), baslik = document.createElement('p'), liste = document.createElement('ul');
+        parca.className = dil;
+        baslik.className = 'text-krem font-semibold mb-2';
+        baslik.textContent = dil === 'tr' ? window.tarihYaz(y.tarih) : new Date(y.tarih + 'T12:00').toLocaleDateString('en-US', { day: 'numeric', month: 'long', year: 'numeric' });
+        liste.className = 'list-disc pl-5 space-y-1';
+        for (const satir of y[dil]) { const li = document.createElement('li'); li.textContent = satir; liste.append(li); }
+        parca.append(baslik, liste);
+        kutu.append(parca);
+      }
+      al('yenilikler').append(kutu);
+    }
+    if (yenilikler.length) al('yenilikBolumu').classList.remove('hidden');
+  }).catch((err) => console.error('TOKISH bilgisi yüklenemedi:', err));
+
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const dugme = form.querySelector('[type=submit]'), veri = new FormData(form), tur = veri.get('tur');
+    veri.set('_subject', 'TOKISH: ' + tur);
+    veri.set('dil', kok.lang);
+    if (tur !== 'Hata') veri.delete('cihaz');
+    if (!veri.get('email')) veri.delete('email');
+    dugme.disabled = true;
+    al('olmadi').classList.add('hidden');
+    const oldu = await fetch(form.action, { method: 'POST', body: veri, headers: { Accept: 'application/json' } }).then((r) => r.ok, () => false);
+    dugme.disabled = false;
+    al(oldu ? 'basari' : 'olmadi').classList.remove('hidden');
+    if (oldu) form.classList.add('hidden');
+  });
+</script>
+</body>
+</html>

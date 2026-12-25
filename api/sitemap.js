@@ -14,6 +14,7 @@ const ANA_SAYFALAR = [
   { yol: '/blog.html', veri: ['blog'], oncelik: '0.8' },
   { yol: '/duyuru.html', veri: ['duyuru'], oncelik: '0.6' },
   { yol: '/calismalarim.html', oncelik: '0.6' },
+  { yol: '/tokish.html', oncelik: '0.8' },
   { yol: '/oyun.html', oncelik: '0.5' },
   { yol: '/ciz.html', oncelik: '0.5' },
   { yol: '/hakkimda.html', oncelik: '0.5' },

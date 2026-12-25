@@ -1,5 +1,15 @@
 [
   {
+    "ad": "TOKISH",
+    "kisaAciklama": "Kendi karakterini çizip dövüştürdüğün piksel oyun.",
+    "aciklama": "Kendi piksel karakterini çiz, 36 tuhaf silahtan birini kap, rakibini uçur! Tek başına, aynı telefonda iki kişi ya da online oynanır. Yakında Google Play'de.",
+    "gorsel": "images/calismalarim/tokish.webp",
+    "link": "https://denden.vercel.app/tokish.html",
+    "etiketler": [
+      "oyun"
+    ]
+  },
+  {
     "ad": "Rota App",
     "kisaAciklama": "Konum ve tarihe göre yapay zeka destekli hava durumu ve seyahat tavsiyesi.",
     "aciklama": "Gideceğin yeri, tarihi ve aktiviteni (kamp, yüzme, yürüyüş, tırmanış vb.) seçtiğinde gerçek hava durumu verisini çekip yapay zekaya yorumlatan, 'git / dikkatli git / gitme' şeklinde net tavsiyeler üreten bir web uygulaması.",
