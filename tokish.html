@@ -25,12 +25,18 @@
 <body class="bg-bg text-text">
 
 <header class="bg-card sticky top-0 z-50 shadow-lg">
-  <div class="max-w-5xl mx-auto px-6 py-4 flex items-center justify-between">
-    <a href="index.html" class="text-3xl font-bold"><span style="color:#FFFFFF">Den</span><span style="color:#F3701E">Den</span></a>
-    <nav class="flex items-center gap-4">
+  <div class="max-w-5xl mx-auto px-4 sm:px-6 py-4 flex items-center justify-between">
+    <a href="index.html" class="flex items-center gap-2 whitespace-nowrap">
+      <span class="logo-kafa relative inline-block shrink-0 h-12 sm:h-16 -my-2" data-ifade="heyecanli">
+        <img src="images/logo-ifade/kafa.png" alt="" class="h-12 sm:h-16 w-auto max-w-none">
+        <img src="images/logo-ifade/goz-normal.png" alt="" class="logo-goz absolute left-0 top-0 h-12 sm:h-16 w-auto max-w-none">
+      </span>
+      <span class="text-2xl sm:text-3xl font-bold"><span style="color:#FFFFFF">Den</span><span style="color:#F3701E">Den</span></span>
+    </a>
+    <nav class="flex items-center gap-2 sm:gap-4 whitespace-nowrap text-sm sm:text-base">
       <a href="#yaz" class="text-text hover:text-accent transition"><span class="tr">Bize yaz</span><span class="en">Contact us</span></a>
-      <button type="button" data-dil="en" class="tr border border-text/40 rounded-lg px-3 py-1 hover:text-accent transition">English</button>
-      <button type="button" data-dil="tr" class="en border border-text/40 rounded-lg px-3 py-1 hover:text-accent transition">Türkçe</button>
+      <button type="button" data-dil="en" class="tr border border-text/40 rounded-lg px-2 sm:px-3 py-1 hover:text-accent transition">English</button>
+      <button type="button" data-dil="tr" class="en border border-text/40 rounded-lg px-2 sm:px-3 py-1 hover:text-accent transition">Türkçe</button>
     </nav>
   </div>
 </header>
@@ -143,6 +149,7 @@
   <div class="text-center text-text/60 text-xs pb-6">© 2026 DenDen</div>
 </footer>
 
+<script src="logo-ifade.js"></script>
 <script src="ortak.js"></script>
 <script>
   const kok = document.documentElement, al = (id) => document.getElementById(id);
