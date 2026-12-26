@@ -9,14 +9,14 @@
 //                                    data/faaliyetler.json'da yoksa — silinmiş, kısa adı değişmiş — gösterilmez)
 //   Rotalara yakın su noktaları (data/su-noktalari.json; scripts/su-noktalari.mjs yazar) varsa
 //   sol altta açılıp kapanan "Su noktaları" katmanı çıkar; başlangıçta kapalıdır.
+//     secenekler.rotaUclari        : true ise rotaların başına ve sonuna "Başlangıç" / "Bitiş" yazılır
+//     secenekler.zeminYok          : (yok) => …; harita görüntüsü gelmeyince (internet yok) true, gelince false
 //     secenekler.rotaOynat         : (rota) => …; verilirse rota penceresine "Rotayı oynat" düğmesi konur
 //   DenDenHarita.veri()  → Promise<{ yerler, rotalar }>
 //   DenDenHarita.km(noktalar) → rota uzunluğu (km, haversine; noktalar [lat, lng] ya da [lat, lng, yükseklik])
 //   DenDenHarita.temelHarita(kutu) → Promise<{ L, harita }>: altlıklı boş harita (yönetim paneli)
 (function () {
-  const LEAFLET = 'https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/';
-  const LEAFLET_JS_SRI = 'sha512-puJW3E/qXDqYp9IfhAI54BJEaWIfloJ7JWs7OeD5i6ruC9JZL1gERT1wjtwXFlh7CjE7ZJ+/vcRZRkIYIb6p4g==';
-  const LEAFLET_CSS_SRI = 'sha512-h9FcoyWjHcOcmEVkxOfTLnmZFWIH0iZhZT1H2TbOq55xssQGEJHEaIm+PgoUaZbRvQTNTluNOEfb1ZRy6D3BOw==';
+  const LEAFLET = '/kutuphane/leaflet/'; // 1.9.4; sitenin içinde, harita internetsiz de açılsın
 
   const RENK = { bg: '#1A2626', card: '#2C3E3E', text: '#C1AB85', heading: '#7BA7AF', krem: '#F3E9D2', accent: '#F3701E', highlight: '#B2E50F' };
 
@@ -222,16 +222,10 @@
         const css = document.createElement('link');
         css.rel = 'stylesheet';
         css.href = LEAFLET + 'leaflet.min.css';
-        css.integrity = LEAFLET_CSS_SRI;
-        css.crossOrigin = 'anonymous';
-        css.referrerPolicy = 'no-referrer';
         document.head.appendChild(css);
 
         const js = document.createElement('script');
         js.src = LEAFLET + 'leaflet.min.js';
-        js.integrity = LEAFLET_JS_SRI;
-        js.crossOrigin = 'anonymous';
-        js.referrerPolicy = 'no-referrer';
         js.onload = () => (window.L ? tamam(window.L) : hata(new Error('Leaflet yüklenemedi')));
         js.onerror = () => hata(new Error('Leaflet yüklenemedi'));
         document.head.appendChild(js);
@@ -292,6 +286,8 @@
       .dh-su-kontrol button svg { width: 14px; height: 14px; display: block; }
       .dh-su-kontrol p { max-width: 212px; margin: 0 0 6px; padding: 6px 9px; border-radius: 8px; background: rgba(26,38,38,0.92); color: ${RENK.krem}; font-size: 11px; line-height: 1.35; }
       .dh-su-kontrol p[hidden] { display: none; }
+      .dh-harita .leaflet-tooltip.dh-uc { padding: 2px 7px; border: 0; border-radius: 6px; background: rgba(26,38,38,0.88); color: ${RENK.krem}; font-size: 12px; font-weight: 600; box-shadow: none; }
+      .dh-harita .leaflet-tooltip.dh-uc::before { display: none; }
       .dh-konum-noktasi { width: 16px; height: 16px; border-radius: 50%; background: ${RENK.highlight};
         border: 3px solid #fff; box-shadow: 0 0 0 2px rgba(0,0,0,0.35); box-sizing: border-box; }
 
@@ -411,7 +407,7 @@
 
   // Leaflet haritası + Uydu/Topoğrafik altlıkları (sağ üstte geçiş) + tekerlek ayarı.
   // Sitedeki haritalar ve yönetim panelindeki konum/rota alanları bunu kullanır.
-  function haritaOlustur(L, kutu, tamEkrandaMi = () => false) {
+  function haritaOlustur(L, kutu, tamEkrandaMi = () => false, zeminYok = null) {
     kutu.classList.add('dh-harita');
     const harita = L.map(kutu, { scrollWheelZoom: false, zoomControl: true, maxZoom: 19 });
 
@@ -429,6 +425,18 @@
       subdomains: 'abc',
       attribution: 'Harita verisi: &copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> katkıcıları, SRTM | Stil: &copy; <a href="https://opentopomap.org" target="_blank" rel="noopener">OpenTopoMap</a> (CC-BY-SA)',
     });
+    // Zemin gelmiyor mu? İnternet kesikse ya da arka arkaya 3 görüntü gelmezse (yazı katmanı sayılmaz)
+    if (zeminYok) {
+      let gelmeyen = 0;
+      const bak = () => zeminYok(navigator.onLine === false || gelmeyen >= 3);
+      [uydu.getLayers()[0], topo].forEach((k) => {
+        k.on('tileerror', () => { gelmeyen++; bak(); });
+        k.on('tileload', () => { gelmeyen = 0; bak(); });
+      });
+      window.addEventListener('offline', bak);
+      window.addEventListener('online', () => { gelmeyen = 0; bak(); harita.eachLayer((k) => { if (k.redraw) k.redraw(); }); });
+      bak();
+    }
     const altliklar = { uydu: { katman: uydu, ad: 'Uydu', enFazla: 19 }, topo: { katman: topo, ad: 'Topoğrafik', enFazla: 17 } };
     let aktifAltlik = null;
     let altlikDugmeleri = {};
@@ -613,7 +621,7 @@
     }
     const tamEkranKutusu = secenekler.tamEkranKutusu || kutu;
     let tamEkranda = false;
-    const harita = haritaOlustur(L, kutu, () => tamEkranda);
+    const harita = haritaOlustur(L, kutu, () => tamEkranda, secenekler.zeminYok);
 
     // Kısa uyarı
     let uyariZamani = null;
@@ -624,33 +632,44 @@
         u.setAttribute('role', 'status');
       }
       u.textContent = metin;
-      u.style.opacity = '1';
+      u.style.opacity = metin ? '1' : '0';
       clearTimeout(uyariZamani);
       uyariZamani = setTimeout(() => { u.style.opacity = '0'; }, 3500);
     }
 
     // Konumum + Tam ekran
-    let konumIsareti = null;
+    let konumIsareti = null; // yalnızca bu sayfada, bellekte durur; hiçbir yere yazılmaz ve gönderilmez
     const tam = tamEkran(L, harita, tamEkranKutusu, (acik) => { tamEkranda = acik; });
     harita.dhTamEkran = tam; // 3D görünüm (rota-3d.js) aynı tam ekranı kullanır
 
     function konumBul(dugme) {
       if (!navigator.geolocation) { uyar('Tarayıcın konum özelliğini desteklemiyor.'); return; }
+      if (dugme.classList.contains('dh-bekliyor')) return;
       dugme.classList.add('dh-bekliyor');
+      uyar('Konumun aranıyor…');
       navigator.geolocation.getCurrentPosition((konum) => {
         dugme.classList.remove('dh-bekliyor');
         const yer = [konum.coords.latitude, konum.coords.longitude];
+        const sapma = Math.max(1, Math.round(konum.coords.accuracy));
+        const sapmaYazi = sapma < 1000 ? `${sapma} m` : kmYaz(sapma / 1000);
+        const saat = new Date(konum.timestamp).toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' });
         if (konumIsareti) harita.removeLayer(konumIsareti);
-        konumIsareti = L.marker(yer, {
+        const daire = L.circle(yer, { radius: sapma, color: RENK.highlight, weight: 1, fillColor: RENK.highlight, fillOpacity: 0.15, interactive: false });
+        const nokta = L.marker(yer, {
           icon: L.divIcon({ className: '', html: '<div class="dh-konum-noktasi"></div>', iconSize: [16, 16], iconAnchor: [8, 8] }),
           keyboard: false,
           zIndexOffset: 1000,
-        }).bindTooltip('Buradasın').addTo(harita);
-        harita.flyTo(yer, Math.max(harita.getZoom(), 14));
-      }, () => {
+        }).bindTooltip(`Buradasın · ${sapmaYazi} şaşabilir · ${saat}`, { permanent: true, direction: 'top', offset: [0, -10], className: 'dh-uc' });
+        konumIsareti = L.layerGroup([daire, nokta]).addTo(harita);
+        // Rota sayfasında çizgi de görünsün: rotanın dışındaysan ikisi birden sığar
+        const cizgiler = L.latLngBounds(rotalar.flatMap((r) => r.cizgi));
+        if (secenekler.rotaUclari && !cizgiler.contains(yer)) harita.fitBounds(cizgiler.extend(yer), { padding: [90, 50], maxZoom: 16, animate: false });
+        else harita.setView(yer, Math.max(harita.getZoom(), 14), { animate: false });
+        uyar('');
+      }, (hata) => {
         dugme.classList.remove('dh-bekliyor');
-        uyar('Konumun alınamadı.');
-      }, { enableHighAccuracy: true, timeout: 10000, maximumAge: 60000 });
+        uyar(hata.code === 1 ? 'Konum izni verilmedi.' : 'Konumun alınamadı. Açık alanda yeniden dene.');
+      }, { enableHighAccuracy: true, timeout: 45000, maximumAge: 5000 }); // internetsiz GPS'in ilk bulması uzun sürebilir
     }
 
     const AracKontrol = L.Control.extend({
@@ -696,7 +715,17 @@
       const cizgi = L.polyline(rota.cizgi, { color: RENK.accent, weight: 4, opacity: 1 }).bindPopup(icerik, pencereAyari);
       const bas = L.marker(rota.cizgi[0], { icon: isaretIkonu(rota.kategori, true), title: rota.ad, riseOnHover: true })
         .bindPopup(icerik, pencereAyari);
-      const grup = L.featureGroup([golge, cizgi, bas]);
+      const uclar = [];
+      if (secenekler.rotaUclari) {
+        const [ilk, son] = [rota.cizgi[0], rota.cizgi[rota.cizgi.length - 1]];
+        const donus = haversine(ilk, son) < 0.05; // başladığı yerde bitiyor
+        const yazi = (metin) => [metin, { permanent: true, direction: 'bottom', offset: [0, 12], className: 'dh-uc' }];
+        bas.bindTooltip(...yazi(donus ? 'Başlangıç ve bitiş' : 'Başlangıç'));
+        if (!donus) {
+          uclar.push(L.circleMarker(son, { radius: 7, color: RENK.accent, weight: 4, fillColor: RENK.krem, fillOpacity: 1, interactive: false }).bindTooltip(...yazi('Bitiş')));
+        }
+      }
+      const grup = L.featureGroup([golge, cizgi, ...uclar, bas]);
       ogeler.push({ kategori: kategori(rota.kategori).key, katman: grup, sinirlar: cizgi.getBounds() });
     });
     ogeler.forEach((o) => o.katman.addTo(harita));

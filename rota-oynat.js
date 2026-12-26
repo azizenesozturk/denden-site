@@ -238,6 +238,13 @@
     }
 
     async function ucAc() {
+      if (navigator.onLine === false) { // arazi ve uydu görüntüsü internetten gelir
+        ucKapat('3D için internet gerekiyor, 2D oynatılıyor.');
+        ucIstenir = true; // internet gelince yine 3D açılsın
+        yaziGuncelle();
+        oynat();
+        return;
+      }
       ucIstenir = true;
       durdur();
       uyari.textContent = '';

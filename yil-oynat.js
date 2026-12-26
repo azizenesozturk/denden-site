@@ -407,7 +407,8 @@
       kutu.append(sayac);
       ciz();
       let acilan = null;
-      if (!ucBozuk) {
+      if (!ucBozuk && navigator.onLine === false) uyari.textContent = '3D için internet gerekiyor, 2D oynatılıyor.';
+      else if (!ucBozuk) {
         try {
           acilan = await window.DenDen3D.ac({ haritaKutusu: harita.getContainer(), tam: harita.dhTamEkran, signal: vazgec.signal, tur: true, merkez: tur.duraklar[0].konum });
         } catch (err) {

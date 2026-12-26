@@ -23,6 +23,7 @@
   <!-- Tailwind: derlenmiş CSS (npm run build:css) -->
   <link rel="stylesheet" href="/css/site.css">
   <script src="ortak.js"></script>
+  <script src="uygulama.js" defer></script>
   <script src="logo-ifade.js" defer></script>
   <script src="harita.js"></script>
   <script src="hava.js"></script>
@@ -370,6 +371,7 @@
             <button type="button" id="rotaOrtusu" onclick="this.classList.add('hidden')" class="absolute inset-0 z-[1100] flex md:hidden items-center justify-center bg-bg/40 text-text font-semibold">
               Haritayı kullanmak için dokun
             </button>
+            <p id="zeminNotu" class="dh-arac-serit hidden relative z-[1101] bg-card text-krem text-sm font-semibold px-3 pt-3">Harita zemini yok, yalnızca rota çizgisi var. Yol bulmak için tek başına güvenme.</p>
           </div>
           <!-- Her rota için yükseklik profili + GPX indir (JS doldurur) -->
           <div id="rotaProfilleri" class="mt-4 space-y-6"></div>
@@ -416,6 +418,8 @@
           yerler: [],
           rotalar: rotam,
           faaliyetLinki: false,
+          rotaUclari: true,
+          zeminYok: yok => document.getElementById('zeminNotu').classList.toggle('hidden', !yok),
           tamEkranKutusu: document.getElementById('rotaKutusu'),
           ortu: document.getElementById('rotaOrtusu'),
         });
