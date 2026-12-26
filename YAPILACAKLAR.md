@@ -36,7 +36,7 @@
   - Rota haritasına "Rotayı oynat" düğmesi. İşaret rotayı baştan sona yürüsün, geçtiği yol parlasın, yükseklik grafiğinde de aynı nokta ilerlesin.
   - Oynat, durdur, baştan başlat ve hız (1x, 2x, 4x). Telefon "hareketi azalt" ayarındaysa kendiliğinden oynamasın.
 
-- [ ] **3b. 3D rota animasyonu** (MapLibre; yalnızca "3D oynat"a basınca yüklenir, açılmazsa 2D çalışır)
+- [x] **3b. 3D rota animasyonu** (MapLibre; "Rotayı oynat"a basınca yüklenir, açılmazsa 2D çalışır)
 
 - [ ] **4. Çeşme ve su noktaları**
   - Kaynak OpenStreetMap. Rotalara yakın su noktalarını bir script ile bir kez çekip dosyaya kaydet; ziyaretçi her açtığında dış servise istek gitmesin.

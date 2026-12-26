@@ -5,6 +5,9 @@
 //     harita  : DenDenHarita.kur'un döndürdüğü Leaflet haritası
 //     rotalar : [{ ad, noktalar, profil }] · profil: DenDenHarita.profilCiz'in döndürdüğü nesne ya da false
 //
+// "Rotayı oynat" kabarık arazide, 3D oynatır (rota-3d.js; basınca yüklenir). 3D açılmazsa ya da kullanıcı
+// "2D haritaya dön" derse 2D haritada oynar.
+//
 // Hiçbir zaman kendiliğinden oynamaz, düğmeye basılması gerekir. "Hareketi azalt" açıksa harita da
 // işareti kayarak değil, atlayarak izler.
 (function () {
@@ -64,6 +67,9 @@
     let sonZaman = 0;
     let basladi = false;
     let takip = true;      // kullanıcı haritayı kaydırırsa bırakılır
+    let uc = null;         // açık 3D görünüm
+    let ucAciliyor = false;
+    let ucIstenir = Boolean(window.DenDen3D); // "Rotayı oynat" 3D'de açsın
     const toplam = () => rota.iz[rota.iz.length - 1].km;
 
     // Haritadaki parlayan iz ve yürüyen işaret (işaret, başlangıç simgesinin de üstünde: markerPane 600, popupPane 700)
@@ -87,6 +93,7 @@
     const oynatD = dugme('bg-accent text-bg hover:opacity-90', 'Rotayı oynat');
     const bastanD = dugme('border border-accent/50 text-accent hover:bg-accent/10 disabled:opacity-40', 'Baştan başlat');
     bastanD.disabled = true;
+    const ucD = window.DenDen3D ? dugme('border border-heading text-heading hover:bg-heading/10', '3D haritaya geç') : null;
     const hizKutusu = el('div', 'flex gap-1');
     hizKutusu.setAttribute('role', 'group');
     hizKutusu.setAttribute('aria-label', 'Hız');
@@ -118,20 +125,29 @@
     }
 
     function yaziGuncelle() {
+      if (ucD) {
+        ucD.textContent = uc ? '2D haritaya dön' : '3D haritaya geç';
+        ucD.hidden = ucIstenir && !uc; // 3D'yi zaten "Rotayı oynat" açar
+      }
       ortuSaydam(Boolean(kare));
-      oynatD.textContent = kare ? 'Durdur' : !basladi ? 'Rotayı oynat' : km >= toplam() ? 'Tekrar oynat' : 'Devam et';
+      oynatD.textContent = ucAciliyor ? '3D yükleniyor…' : kare ? 'Durdur' : !basladi ? 'Rotayı oynat' : km >= toplam() ? 'Tekrar oynat' : 'Devam et';
       bastanD.disabled = !basladi;
     }
 
-    function ciz() {
+    function ciz(saniye = 0) {
       const { konum, gecilen } = izdeBul(rota.iz, km);
+      if (uc) uc.ciz({ km, konum, saniye, takip: takip && Boolean(kare) });
+      else ciz2D(konum, gecilen);
+      const yukseklik = rota.profil ? rota.profil.oynat(km, Boolean(kare)) : null;
+      durum.textContent = [`${H.kmYaz(km)} / ${H.kmYaz(toplam())}`, yukseklik === null ? '' : H.mYaz(yukseklik)].filter(Boolean).join(' · ');
+    }
+
+    function ciz2D(konum, gecilen) {
       parilti.setLatLngs(gecilen);
       cizgi.setLatLngs(gecilen);
       isaret.setLatLng(konum);
       if (!harita.hasLayer(katman)) katman.addTo(harita);
       if (kare && takip && !harita.getBounds().pad(-0.1).contains(konum)) harita.panTo(konum, { animate: !azHareket() });
-      const yukseklik = rota.profil ? rota.profil.oynat(km, Boolean(kare)) : null;
-      durum.textContent = [`${H.kmYaz(km)} / ${H.kmYaz(toplam())}`, yukseklik === null ? '' : H.mYaz(yukseklik)].filter(Boolean).join(' · ');
     }
 
     function adim(zaman) {
@@ -140,8 +156,11 @@
       sonZaman = zaman;
       km = Math.min(toplam(), km + (gecen * hiz * toplam()) / sure(toplam()));
       kare = km < toplam() ? requestAnimationFrame(adim) : 0;
-      ciz();
-      if (!kare) yaziGuncelle();
+      ciz(gecen);
+      if (!kare) {
+        if (uc) uc.bitir();
+        yaziGuncelle();
+      }
     }
 
     function oynat() {
@@ -149,7 +168,7 @@
       if (km >= toplam()) km = 0;
       if (km === 0) {
         takip = true;
-        yaklas();
+        if (uc) uc.kameraSifirla(); else yaklas();
       }
       basladi = true;
       sonZaman = performance.now();
@@ -176,11 +195,58 @@
       yaziGuncelle();
     }
 
-    oynatD.addEventListener('click', () => (kare ? durdur() : oynat()));
+    // 3D yüklenirken oynatma düğmeleri bekler; yüklenince animasyon başlar
+    oynatD.addEventListener('click', () => {
+      if (ucAciliyor) return;
+      if (kare) durdur();
+      else if (ucIstenir && !uc) ucAc();
+      else oynat();
+    });
     bastanD.addEventListener('click', () => {
+      if (ucAciliyor) return;
       durdur();
       km = 0;
       oynat();
+    });
+    // 3D'yi kapatıp 2D haritaya dön; animasyon kaldığı yerde durur
+    function ucKapat(mesaj = '') {
+      ucIstenir = false;
+      durdur();
+      if (uc) uc.kapat();
+      uc = null;
+      harita.invalidateSize({ animate: false });
+      if (basladi) ciz();
+      yaziGuncelle();
+      uyari.textContent = mesaj;
+    }
+
+    async function ucAc() {
+      ucIstenir = true;
+      durdur();
+      uyari.textContent = '';
+      ucAciliyor = true;
+      yaziGuncelle();
+      const acilan = rota;
+      try {
+        const gorunum = await window.DenDen3D.ac({ haritaKutusu: harita.getContainer(), tam: harita.dhTamEkran, iz: rota.iz });
+        uc = gorunum;
+        uc.tasininca = () => { takip = false; };
+        uc.kopunca = () => ucKapat('3D görüntü kesildi, 2D haritadan devam edebilirsin.');
+        ucAciliyor = false;
+        if (rota !== acilan) uc.rotaKoy(rota.iz); // yüklenirken başka rota seçildi
+        takip = true;
+        oynat();
+      } catch (err) {
+        console.error('3D açılamadı:', err);
+        ucAciliyor = false;
+        ucKapat('3D bu cihazda açılamadı, 2D oynatılıyor.');
+        oynat();
+      }
+    }
+
+    if (ucD) ucD.addEventListener('click', () => {
+      if (ucAciliyor) return;
+      if (uc) ucKapat(); else ucAc();
     });
     harita.on('dragstart', () => { takip = false; });
     // Telefon döndürülünce grafikteki nokta yerinde kalsın
@@ -197,11 +263,15 @@
       secim.addEventListener('change', () => {
         sifirla();
         rota = liste[Number(secim.value)];
+        if (uc) uc.rotaKoy(rota.iz);
       });
       cubuk.append(secim);
     }
-    cubuk.append(oynatD, bastanD, hizKutusu, durum);
+    const uyari = el('p', 'w-full text-krem text-sm empty:hidden');
+    uyari.setAttribute('role', 'status');
+    cubuk.append(oynatD, bastanD, ...(ucD ? [ucD] : []), hizKutusu, durum, uyari);
     kutu.append(cubuk);
+    yaziGuncelle();
   }
 
   window.DenDenOynat = { kur, izCikar, izdeBul, sure };

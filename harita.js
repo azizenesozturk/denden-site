@@ -600,6 +600,7 @@
     // Konumum + Tam ekran
     let konumIsareti = null;
     const tam = tamEkran(L, harita, tamEkranKutusu, (acik) => { tamEkranda = acik; });
+    harita.dhTamEkran = tam; // 3D görünüm (rota-3d.js) aynı tam ekranı kullanır
 
     function konumBul(dugme) {
       if (!navigator.geolocation) { uyar('Tarayıcın konum özelliğini desteklemiyor.'); return; }
