@@ -22,7 +22,7 @@
   {
     "ad": "Renkli Testler",
     "kisaAciklama": "Eğlenceli kişilik testleri ve arkadaşlarla oynanan tahmin oyunu.",
-    "aciklama": "Hangi ev aletisin? Hangi çay bardağısın? Mangalda hangi görevdesin? Kısa soruları cevapla, sonucunu gör. Arkadaşlarınla birlikteysen Tahmin Oyunu'nu aç: anlat, buldur, kaybedersen ceza var.",
+    "aciklama": "Hangi ev aletisin? Hangi çay bardağısın? Mangalda hangi görevdesin? Kısa soruları cevapla, sonucunu gör. Arkadaşlarınla birlikteysen Tahmin Oyunu'nu aç: Anlat, buldur, kaybedersen ceza var.",
     "gorsel": "images/calismalarim/renkli-testler.webp",
     "link": "https://renkli-testler.vercel.app/",
     "etiketler": [
