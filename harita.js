@@ -7,6 +7,8 @@
 //     secenekler.ortu              : telefondaki "dokun" örtüsü; harita ekrandan çıkınca geri gelir
 //     secenekler.faaliyetLinki     : rota penceresinde "Faaliyete git →" (varsayılan: açık; faaliyet
 //                                    data/faaliyetler.json'da yoksa — silinmiş, kısa adı değişmiş — gösterilmez)
+//   Rotalara yakın su noktaları (data/su-noktalari.json; scripts/su-noktalari.mjs yazar) varsa
+//   sol altta açılıp kapanan "Su noktaları" katmanı çıkar; başlangıçta kapalıdır.
 //   DenDenHarita.veri()  → Promise<{ yerler, rotalar }>
 //   DenDenHarita.km(noktalar) → rota uzunluğu (km, haversine; noktalar [lat, lng] ya da [lat, lng, yükseklik])
 //   DenDenHarita.temelHarita(kutu) → Promise<{ L, harita }>: altlıklı boş harita (yönetim paneli)
@@ -33,6 +35,7 @@
   const IKON = {
     konum: svg('M11 1h2v4h-2zM11 19h2v4h-2zM1 11h4v2H1zM19 11h4v2h-4zM9 5h6v2H9zM9 17h6v2H9zM5 9h2v6H5zM17 9h2v6h-2zM7 7h2v2H7zM15 7h2v2h-2zM7 15h2v2H7zM15 15h2v2h-2zM10 10h4v4h-4z'),
     tamEkran: svg('M3 3h7v2H5v5H3V3Zm11 0h7v7h-2V5h-5V3ZM3 14h2v5h5v2H3v-7Zm16 0h2v7h-7v-2h5v-5Z'),
+    su: svg('M11 2h2v3h-2zM9 5h2v3H9zM13 5h2v3h-2zM7 8h2v3H7zM15 8h2v3h-2zM5 11h2v6H5zM17 11h2v6h-2zM7 17h2v3H7zM15 17h2v3h-2zM9 20h6v2H9zM9 14h2v3H9z'),
     kucult: svg('M8 3h2v7H3V8h5V3Zm6 0h2v5h5v2h-7V3ZM3 14h7v7H8v-5H3v-2Zm11 0h7v2h-5v5h-2v-7Z'),
   };
 
@@ -196,6 +199,20 @@
     return veriSozu;
   }
 
+  // Su noktaları isteğe bağlıdır: dosya yoksa ya da okunamazsa katman çıkmaz, harita çalışır.
+  function suNoktalari() {
+    return fetch('data/su-noktalari.json')
+      .then((c) => {
+        if (!c.ok) throw new Error('data/su-noktalari.json: ' + c.status);
+        return c.json();
+      })
+      .then((v) => (Array.isArray(v.noktalar) ? v.noktalar : []).filter((n) => Number.isFinite(n.lat) && Number.isFinite(n.lng)))
+      .catch((hata) => {
+        console.warn('Su noktaları okunamadı:', hata);
+        return [];
+      });
+  }
+
   let leafletSozu = null;
   function leafletYukle() {
     if (window.L && window.L.map) return Promise.resolve(window.L);
@@ -261,6 +278,17 @@
         background: ${RENK.bg}; color: ${RENK.krem}; border: 2px solid ${RENK.accent}; box-shadow: 0 1px 4px rgba(0,0,0,0.6); box-sizing: border-box; }
       .dh-isaret.dh-rota-basi { background: ${RENK.accent}; color: #172525; border-color: ${RENK.krem}; }
       .dh-isaret svg { width: 16px; height: 16px; display: block; }
+      .dh-isaret.dh-su { background: ${RENK.heading}; color: #172525; border-color: ${RENK.krem}; }
+      .leaflet-control.dh-su-kontrol { pointer-events: none; }
+      .dh-su-kontrol > * { pointer-events: auto; }
+      .dh-su-kontrol.dh-dar p { margin-left: 42px; } /* sol üstteki düğmeleri örtmesin */
+      .dh-su-kontrol button { display: inline-flex; align-items: center; gap: 5px; min-height: 36px; padding: 0 12px; cursor: pointer;
+        border: 1px solid rgba(255,255,255,0.15); border-radius: 999px; background: rgba(26,38,38,0.85); color: ${RENK.text};
+        font: 600 12px/1 system-ui, sans-serif; box-shadow: 0 1px 4px rgba(0,0,0,0.4); }
+      .dh-su-kontrol button[aria-pressed="true"] { background: ${RENK.heading}; color: #172525; }
+      .dh-su-kontrol button svg { width: 14px; height: 14px; display: block; }
+      .dh-su-kontrol p { max-width: 212px; margin: 0 0 6px; padding: 6px 9px; border-radius: 8px; background: rgba(26,38,38,0.92); color: ${RENK.krem}; font-size: 11px; line-height: 1.35; }
+      .dh-su-kontrol p[hidden] { display: none; }
       .dh-konum-noktasi { width: 16px; height: 16px; border-radius: 50%; background: ${RENK.highlight};
         border: 3px solid #fff; box-shadow: 0 0 0 2px rgba(0,0,0,0.35); box-sizing: border-box; }
 
@@ -722,6 +750,53 @@
     }
 
     sigdir(ogeler, false);
+
+    // Su noktaları: yalnızca gösterilen rotalara yakın olanlar. Beklenmez, harita önce açılır.
+    suNoktalari().then((hepsi) => {
+      const noktalar = hepsi.filter((n) => (n.rotalar || []).some((id) => rotalar.some((r) => r.id === id)));
+      if (!noktalar.length) return;
+      const katman = L.layerGroup(noktalar.map((n) => L.marker([n.lat, n.lng], {
+        icon: L.divIcon({ className: '', html: `<div class="dh-isaret dh-su">${IKON.su}</div>`, iconSize: [30, 30], iconAnchor: [15, 15], popupAnchor: [0, -14] }),
+        title: n.ad || n.tur,
+        riseOnHover: true,
+      }).bindPopup(`<div class="dh-pencere"><h4>${kacis(n.ad || n.tur)}</h4><p class="dh-aciklama">${n.ad ? kacis(n.tur) + '. ' : ''}${n.icilmez ? 'OpenStreetMap’te içilmez diye işaretli.' : 'Çalıştığı ve suyun içilebilir olduğu garanti edilmez.'}</p></div>`, pencereAyari)), {
+        attribution: 'Su noktaları: &copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> katkıcıları',
+      });
+      const SuKontrol = L.Control.extend({
+        options: { position: 'bottomleft' },
+        onAdd() {
+          const div = L.DomUtil.create('div', 'leaflet-control dh-su-kontrol');
+          const not = L.DomUtil.create('p', '', div);
+          not.hidden = true;
+          not.textContent = 'Su noktaları OpenStreetMap\'ten alınmıştır. Çalıştığı ve suyun içilebilir olduğu garanti edilmez.';
+          const d = L.DomUtil.create('button', '', div);
+          d.type = 'button';
+          d.setAttribute('aria-pressed', 'false');
+          d.innerHTML = `${IKON.su}Su noktaları (${noktalar.length})`;
+          d.addEventListener('click', () => {
+            const acik = !harita.hasLayer(katman);
+            if (acik) katman.addTo(harita); else harita.removeLayer(katman);
+            d.setAttribute('aria-pressed', String(acik));
+            not.hidden = !acik;
+          });
+          L.DomEvent.disableClickPropagation(div);
+          return div;
+        },
+      });
+      const suKontrol = new SuKontrol().addTo(harita);
+      // Dar ekranda sağ alttaki kaynak yazısı sola kadar uzanır; düğme onun üstünde dursun
+      const kaynak = harita.attributionControl && harita.attributionControl.getContainer();
+      if (kaynak && 'ResizeObserver' in window) {
+        const yerlestir = () => {
+          const carpisiyor = kaynak.offsetWidth > kutu.clientWidth - 260;
+          suKontrol.getContainer().classList.toggle('dh-dar', carpisiyor);
+          suKontrol.getContainer().style.marginBottom = carpisiyor ? `${kaynak.offsetHeight + 6}px` : '';
+        };
+        const izleyici = new ResizeObserver(yerlestir);
+        izleyici.observe(kaynak);
+        izleyici.observe(kutu);
+      }
+    });
 
     // Telefondaki örtü: dokununca kalkar, harita ekrandan çıkınca geri gelir
     const ortu = secenekler.ortu;

@@ -19,6 +19,7 @@
   - **"başla"**: o işi yap.
   - **"kaydet"**: tek commit yap, push et, listede işi tamamlandı diye işaretle.
   - **"geri al"**: son kaydedilmemiş değişikliği geri al; önce neyin silineceğini söyle.
+  - **"su noktalarını yenile"**: `node scripts/su-noktalari.mjs` çalıştır, ne değiştiğini söyle. Yeni rota eklenince gerekir; kendiliğinden olmaz.
 - `data/` içindeki kayıtlarımı (faaliyet, rota, yer, yazı) ben istemeden değiştirme ya da silme.
 - `hava.js` içindeki ESIKLER değerlerini ben istemeden değiştirme.
 - Deneme verisi siteye gitmesin, yalnızca yerelde kalsın.

@@ -38,7 +38,7 @@
 
 - [x] **3b. 3D rota animasyonu** (MapLibre; "Rotayı oynat"a basınca yüklenir, açılmazsa 2D çalışır)
 
-- [ ] **4. Çeşme ve su noktaları**
+- [x] **4. Çeşme ve su noktaları**
   - Kaynak OpenStreetMap. Rotalara yakın su noktalarını bir script ile bir kez çekip dosyaya kaydet; ziyaretçi her açtığında dış servise istek gitmesin.
   - Haritada açılıp kapanan ayrı bir katman olsun.
   - Not: "Su noktaları OpenStreetMap'ten alınmıştır. Çalıştığı ve suyun içilebilir olduğu garanti edilmez."

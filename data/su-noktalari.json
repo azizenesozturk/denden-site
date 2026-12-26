@@ -1,0 +1,15 @@
+{
+  "kaynak": "© OpenStreetMap katkıcıları, ODbL",
+  "tarih": "2026-12-26",
+  "noktalar": [
+    {
+      "id": "node/13017002801",
+      "tur": "Çeşme",
+      "lat": 37.2796681,
+      "lng": 36.4693689,
+      "rotalar": [
+        "karasu-selalesi"
+      ]
+    }
+  ]
+}
