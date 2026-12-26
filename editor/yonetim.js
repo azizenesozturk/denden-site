@@ -11,6 +11,9 @@ import { cizimCanvas } from './galeri-ortak.js';
   const $ = (id) => document.getElementById(id);
   if (!$('cizimPanel')) return;
 
+  // Bilgisayardaki deneme sunucusunda bu servis yoktur (404): hata yerine sakin bir bilgi gösterilir. Canlıyı etkilemez.
+  const yereldeYok = (durum) => durum === 404 && ['localhost', '127.0.0.1', '[::1]'].includes(location.hostname);
+
   let sonSifre = '';
   let veri = { bekleyenler: [], yayinda: [] };
   let yuklendi = false;
@@ -166,6 +169,12 @@ import { cizimCanvas } from './galeri-ortak.js';
     } catch (error) {
       if (error.durum === 401 || error.durum === 429) {
         oturumDustu();
+        return;
+      }
+      if (yereldeYok(error.durum)) {
+        mesaj('');
+        $('cizimOzet').textContent = 'Çizimler yalnızca canlı sitede görünür.';
+        ['bekleyenListe', 'yayindaListe'].forEach((id) => $(id).replaceChildren(bosYazi('Henüz çizim yok.')));
         return;
       }
       if (!yuklendi) $('cizimOzet').textContent = '';

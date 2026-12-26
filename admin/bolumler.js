@@ -100,6 +100,7 @@ export const BOLUMLER = [
       { anahtar: 'bolge', tur: 'metin', etiket: 'Bölge', yerTutucu: 'örn. Osmaniye/Merkez', yarim: true },
       { anahtar: 'etkinlik', tur: 'metin', etiket: 'Etkinlik', yarim: true, oneriler: ['Kamp', 'Yürüyüş', 'Yüzme', 'Mangal', 'Tırmanış'] },
       { anahtar: 'mesafeKm', tur: 'sayi', etiket: 'Mesafe (km)', yarim: true, bos: 0 },
+      { anahtar: 'sureDk', tur: 'sure', etiket: 'Gerçekte ne kadar sürdü?', yarim: true, istegeBagli: true, enFazlaSaat: 99, ipucu: 'Molalar dahil. Kamplı gezide gece sayılmaz, yalnızca yürüdüğün saatler. Boş bırakabilirsin.' },
       { anahtar: 'zirveM', tur: 'sayi', etiket: 'Zirve yüksekliği (m)', yarim: true, bos: 0, tamSayi: true, dogrula: (v) => (v < 0 || v > 9000 ? 'Zirve yüksekliği metre olarak 0–9000 arası olmalı.' : ''), ipucu: 'Rotası olmayan zirveler için. Rotası varsa en yüksek nokta rotadan otomatik alınır.' },
       { anahtar: 'havaDurumu', tur: 'metin', etiket: 'Hava durumu', yarim: true },
       { anahtar: 'etiketler', tur: 'etiketler', etiket: 'Etiket', secenekler: FAALIYET_ETIKETLERI, ekYerTutucu: 'Ek etiketler: dağcılık, tırmanış' },

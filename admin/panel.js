@@ -602,6 +602,34 @@ const ALAN_TURLERI = {
     });
   },
 
+  // Saat + dakika kutuları; kayda toplam dakika yazılır (sayı). İkisi de boşsa ya da 0'sa boş sayılır.
+  sure(d, alan, id, deger) {
+    const dk = typeof deger === 'number' && deger > 0 ? Math.round(deger) : 0;
+    const kutu = (ek, ad, value) => h('input', {
+      id: id + ek, type: 'text', inputmode: 'numeric', autocomplete: 'off', class: SINIF.girdi, value, 'aria-label': `${alan.etiket} (${ad})`
+    });
+    const saat = kutu('', 'saat', dk ? String(Math.floor(dk / 60)) : '');
+    const dakika = kutu('-dk', 'dakika', dk ? String(dk % 60) : '');
+    const sayi = (girdi) => {
+      const metin = girdi.value.trim();
+      return /^\d*$/.test(metin) ? Number(metin) : NaN;
+    };
+    const oku = () => sayi(saat) * 60 + sayi(dakika) || '';
+    const ikili = h('div', { class: 'grid grid-cols-2 gap-2' },
+      [[saat, 'saat'], [dakika, 'dakika']].map(([girdi, ad]) => h('div', { class: 'flex items-center gap-2' },
+        girdi, h('span', { class: 'text-text/70 text-sm', text: ad }))));
+    return basitAlan(alan, alanKutusu(alan, id, ikili), saat, oku, {
+      dogrula: () => {
+        const s = sayi(saat);
+        const m = sayi(dakika);
+        if (Number.isNaN(s) || Number.isNaN(m)) return `"${alan.etiket}" için yalnızca tam sayı yaz (örn. 4 saat 30 dakika).`;
+        if (m > 59) return `"${alan.etiket}": dakika 0–59 arası olmalı.`;
+        if (s * 60 + m > alan.enFazlaSaat * 60) return `"${alan.etiket}" en fazla ${alan.enFazlaSaat} saat olabilir.`;
+        return '';
+      }
+    });
+  },
+
   tarih(d, alan, id, deger) {
     const girdi = h('input', { id, type: 'date', class: SINIF.girdi, value: deger || '' });
     return basitAlan(alan, alanKutusu(alan, id, girdi), girdi, () => girdi.value);

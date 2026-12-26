@@ -197,6 +197,9 @@
       const ekipman = doluListe(f.ekipman);
       const mesafe = parseFloat(f.mesafeKm) > 0;
       const zirve = parseFloat(f.zirveM) > 0;
+      // Gerçek süre (dakika) → "4 sa 30 dk"
+      const sureDk = Number.isFinite(f.sureDk) && f.sureDk > 0 ? Math.round(f.sureDk) : 0;
+      const sureYazi = [sureDk >= 60 ? `${Math.floor(sureDk / 60)} sa` : '', sureDk % 60 ? `${sureDk % 60} dk` : ''].filter(Boolean).join(' ');
 
       // Fotoğraf galerisi — DÜŞEY (alt alta), açıklama alanı ile
       const galeriHTML = (f.fotograflar || []).map(foto => {
@@ -328,6 +331,17 @@
             <div class="min-w-0">
               <p class="text-heading text-xs sm:text-sm font-semibold truncate">Mesafe</p>
               <p class="text-text text-xs sm:text-sm break-words">${f.mesafeKm} km</p>
+            </div>
+          </div>
+          ` : ''}
+
+          <!-- GERÇEK SÜRE -->
+          ${sureYazi ? `
+          <div class="bg-card rounded-xl p-2.5 sm:p-4 flex items-start gap-2 sm:gap-3 min-h-[68px] sm:min-h-[76px]">
+            <svg class="text-highlight shrink-0 mt-1 w-4 h-4 sm:w-[22px] sm:h-[22px]" viewBox="0 0 24 24" fill="currentColor"><path d="M18 22H6v-2h12v2ZM6 20H4v-2h2v2Zm14 0h-2v-2h2v2ZM4 18H2V6h2v12Zm18 0h-2V6h2v12Zm-5-1h-2v-2h2v2Zm-2-2h-2v-2h2v2Zm-2-2h-2V6h2v7ZM6 6H4V4h2v2Zm14 0h-2V4h2v2Zm-2-2H6V2h12v2Z"/></svg>
+            <div class="min-w-0">
+              <p class="text-heading text-xs sm:text-sm font-semibold truncate">Gerçek süre</p>
+              <p class="text-text text-xs sm:text-sm break-words">${sureYazi} <span class="whitespace-nowrap">(molalar dahil)</span></p>
             </div>
           </div>
           ` : ''}

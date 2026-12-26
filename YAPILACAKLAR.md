@@ -43,7 +43,7 @@
   - Haritada açılıp kapanan ayrı bir katman olsun.
   - Not: "Su noktaları OpenStreetMap'ten alınmıştır. Çalıştığı ve suyun içilebilir olduğu garanti edilmez."
 
-- [ ] **5. Gerçek yürüyüş süresi** (önce planı göster, onayımı bekle)
+- [x] **5. Gerçek yürüyüş süresi** (önce planı göster, onayımı bekle)
   - Panelde faaliyete "gerçekte kaç saat sürdü" alanı ekle, faaliyet sayfasında göster.
 
 - [ ] **6. Telefona kurulabilir site** (önce planı göster, onayımı bekle)

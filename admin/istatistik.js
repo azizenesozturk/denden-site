@@ -33,6 +33,9 @@
   ];
   const CIHAZLAR = { mobile: 'Telefon', desktop: 'Bilgisayar', tablet: 'Tablet' };
 
+  // Bilgisayardaki deneme sunucusunda bu servis yoktur (404): hata yerine sakin bir bilgi gösterilir. Canlıyı etkilemez.
+  const yereldeYok = (durum) => durum === 404 && ['localhost', '127.0.0.1', '[::1]'].includes(location.hostname);
+
   let sonSifre = '';
   let yuklendi = false;
   let yukleniyor = false;
@@ -180,6 +183,7 @@
       document.dispatchEvent(new CustomEvent('yonetim:oturum-dustu'));
       throw new Error('');
     }
+    if (yereldeYok(yanit.status)) return { yerel: true };
     if (!yanit.ok || !sonuc || !sonuc.ok) throw new Error((sonuc && sonuc.hata) || 'Skorlar alınamadı (' + yanit.status + ').');
     return sonuc;
   }
@@ -191,6 +195,11 @@
     try {
       const sonuc = await skorIstegi({});
       if (buNesil !== nesil) return;
+      if (sonuc.yerel) {
+        skorDurum.textContent = '';
+        skorListe.replaceChildren(el('li', 'text-text py-2', 'Skorlar yalnızca canlı sitede görünür.'));
+        return;
+      }
       skorlariCiz(Array.isArray(sonuc.liste) ? sonuc.liste : []);
     } catch (error) {
       if (buNesil !== nesil) return;
@@ -369,6 +378,10 @@
       if (yanit.status === 401) {
         durumYazi.textContent = '';
         document.dispatchEvent(new CustomEvent('yonetim:oturum-dustu'));
+        return;
+      }
+      if (yereldeYok(yanit.status)) {
+        durumYazi.textContent = 'İstatistikler yalnızca canlı sitede görünür.';
         return;
       }
       if (!yanit.ok || !sonuc || !sonuc.ok) {
