@@ -46,9 +46,18 @@
 - [x] **5. Gerçek yürüyüş süresi** (önce planı göster, onayımı bekle)
   - Panelde faaliyete "gerçekte kaç saat sürdü" alanı ekle, faaliyet sayfasında göster.
 
+- [x] **5b. Büyük haritada animasyon** (faaliyetler.html)
+  - Rota penceresinde "Rotayı oynat"; faaliyet sayfasındaki animasyon kodu kullanılır.
+  - "2026'yı oynat": gezileri tarih sırasıyla gezer; kart, sayaç, özet. Durdur, önceki, sonraki, kapat, tam ekranda düğmeleri gizle.
+  - Yeri kayıtlı olmayan faaliyet atlanır, konum uydurulmaz.
+
 - [ ] **6. Telefona kurulabilir site** (önce planı göster, onayımı bekle)
   - Ana ekrana eklenebilsin. Daha önce açılan rota, grafik ve GPX internetsiz de açılsın.
   - Harita görüntülerini toplu indirme; önce harita sağlayıcısının kurallarına bak ve bana söyle.
+
+- [ ] **7. Uydu görüntüsünün izni**
+  - Haritalardaki uydu görüntüsü Esri World Imagery; anahtarsız kullanımın serbest olduğu doğrulanamadı.
+  - Esri'nin kurallarına bak: ücretsiz hesap ve anahtar gerekiyor mu? Gerekirse başka uydu kaynaklarını karşılaştır, bana sor.
 
 ## Şimdilik yapma
 

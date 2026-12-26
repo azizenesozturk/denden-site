@@ -1,10 +1,14 @@
-// 3D arazide rota animasyonu: rota-oynat.js kullanır. MapLibre (kutuphane/maplibre, sürüm 6.23.1, BSD-3) yalnızca
+// 3D arazide rota animasyonu: rota-oynat.js ve yil-oynat.js kullanır. MapLibre (kutuphane/maplibre, sürüm 6.23.1, BSD-3) yalnızca
 // ac() çağrılınca yüklenir. Uydu görüntüsü Esri'den, arazinin yüksekliği AWS'teki açık "Terrain Tiles"tan gelir.
 //
 //   DenDen3D.ac({ haritaKutusu, tam }) → Promise<gorunum> (açılamazsa hata verir, 2D harita geri gelir)
 //     haritaKutusu : 2D haritanın kutusu; 3D açıkken gizlenir
 //     tam          : 2D haritanın tam ekran aracı (harita.dhTamEkran)
 //   gorunum.rotaKoy(iz) · gorunum.ciz({ km, konum, saniye, takip }) · gorunum.bitir()
+//   Yıl turu (ac'a tur: true, merkez: [lat, lng] verilir; rota yalnızca çizildikçe görünür):
+//     gorunum.duraga({ iz, konum, sure, bosluk }) → Promise · gorunum.izCiz({ oran, konum })
+//     gorunum.genel({ noktalar, sure, bosluk }) → Promise · gorunum.dur()
+//     gorunum.cerceve({ noktalar, sure, bosluk }) → Promise (ekran boyu değişince yeniden sığdırır)
 //   gorunum.kapat() · gorunum.kopunca = () => {} (ekran kartı bağlantısı koparsa)
 (function () {
   const KUTUPHANE = '/kutuphane/maplibre/';
@@ -32,7 +36,7 @@
         encoding: 'terrarium',
         tileSize: 256,
         maxzoom: 12, // yaklaşık 30 m; daha ayrıntılısı yalnızca indirmeyi büyütür
-        attribution: 'Arazi: <a href="https://github.com/tilezen/joerd/blob/master/docs/attribution.md" target="_blank" rel="noopener">Terrain Tiles</a> (SRTM/GMTED: USGS; EU-DEM: Copernicus, AB)',
+        attribution: 'Arazi: <a href="https://github.com/tilezen/joerd/blob/master/docs/attribution.md" target="_blank" rel="noopener">Terrain Tiles</a> (SRTM ve GMTED2010: U.S. Geological Survey; EU-DEM: Avrupa Birliği tarafından finanse edilen Copernicus verisi ve bilgileriyle üretilmiştir)',
       },
     },
     layers: [
@@ -85,8 +89,10 @@
       .finally(() => clearTimeout(zaman));
   };
 
-  async function ac({ haritaKutusu, tam, iz }) {
+  // signal: yüklenirken vazgeçilirse (AbortController) 2D harita hemen geri gelir, ac hata verir
+  async function ac({ haritaKutusu, tam, iz, signal = null, tur = false, merkez = [37.1, 36.3] }) {
     const M = await sureli(kutuphane(), ACILMA_SURESI);
+    if (signal && signal.aborted) throw new Error('3D kapatıldı');
     const kutu = document.createElement('div');
     kutu.className = haritaKutusu.className.split(' ').filter((s) => !s.startsWith('leaflet')).join(' ');
     kutu.setAttribute('role', 'region');
@@ -104,6 +110,8 @@
       kutu.remove();
       haritaKutusu.style.display = '';
     }
+
+    if (signal) signal.addEventListener('abort', kapat);
 
     let rotaIzi = null;
     let kamera = null;      // { konum: [lat, lng], yon }; null: bir sonraki karede doğrudan yerine geçer
@@ -152,7 +160,45 @@
       map.jumpTo({ center: [kamera.konum[1], kamera.konum[0]], bearing: kamera.yon, pitch: EGIM, zoom: yakinlik() });
     }
 
+    // ---------- Yıl turu ----------
+    // Yerine varınca ve görüntüler gelince (en fazla "karoBekle" ms beklenir) biter
+    async function git(noktalar, ayar, sure, bosluk, karoBekle = 3000) {
+      const s = noktalar.reduce((t, n) => t.extend([n[1], n[0]]), new M.LngLatBounds());
+      await new Promise((tamam) => {
+        map.once('moveend', tamam);
+        setTimeout(tamam, sure * 1000 + 1000);
+        map.fitBounds(s, { bearing: 0, padding: bosluk, duration: sure * 1000, ...ayar });
+      });
+      if (!acik) return;
+      await Promise.race([new Promise((tamam) => map.once('idle', tamam)), new Promise((tamam) => setTimeout(tamam, karoBekle))]);
+    }
+    function duraga({ iz: yeni, konum, sure, bosluk }) {
+      map.getSource('rota').setData(cizgiVerisi(yeni ? yeni.map((n) => [n.lat, n.lng]) : []));
+      izBoya(0);
+      isaret.setLngLat([konum[1], konum[0]]).addTo(map);
+      return git(yeni ? yeni.map((n) => [n.lat, n.lng]) : [konum], { pitch: 55, maxZoom: yeni ? 14.5 : 13 }, sure, bosluk);
+    }
+    // Özet: gidilen yerler birer nokta olarak kalır
+    let noktaIsaretleri = [];
+    const noktalariSil = () => { noktaIsaretleri.forEach((n) => n.remove()); noktaIsaretleri = []; };
+    function genel({ noktalar, sure, bosluk }) {
+      isaret.remove();
+      izBoya(0);
+      noktalariSil();
+      noktaIsaretleri = noktalar.map(([lat, lng]) => {
+        const n = document.createElement('div');
+        n.className = 'dh-konum-noktasi';
+        return new M.Marker({ element: n }).setLngLat([lng, lat]).addTo(map);
+      });
+      return git(noktalar, { pitch: 20, maxZoom: 11 }, sure, bosluk, 8000);
+    }
+
     const gorunum = {
+      duraga(ayar) { noktalariSil(); return duraga(ayar); },
+      izCiz({ oran, konum }) { isaret.setLngLat([konum[1], konum[0]]); izBoya(oran); },
+      genel,
+      cerceve: ({ noktalar, sure, bosluk }) => git(noktalar, { maxZoom: noktalar.length > 1 ? 14.5 : 13 }, sure, bosluk),
+      dur: () => map.stop(),
       rotaKoy,
       ciz,
       kapat,
@@ -170,7 +216,7 @@
       map = new M.Map({
         container: kutu,
         style: STIL,
-        center: [36.3, 37.1],
+        center: [merkez[1], merkez[0]],
         zoom: 9,
         maxPitch: 75,
         maxZoom: 17,
@@ -222,10 +268,9 @@
       katman('rota', 'rota', RENK.rota, 4);
       katman('iz-parilti', 'rota', RENK.iz, 18, { 'line-gradient': izRengi(0), 'line-opacity': 0.4, 'line-blur': 8 });
       katman('iz', 'rota', RENK.iz, 6, { 'line-gradient': izRengi(0) });
-      if (iz) {
-        rotaKoy(iz);
-        await Promise.race([new Promise((tamam) => map.once('idle', tamam)), new Promise((tamam) => setTimeout(tamam, KARO_BEKLEME))]);
-      }
+      if (tur) ['rota-golge', 'rota'].forEach((id) => map.setLayoutProperty(id, 'visibility', 'none'));
+      if (iz) rotaKoy(iz);
+      await Promise.race([new Promise((tamam) => map.once('idle', tamam)), new Promise((tamam) => setTimeout(tamam, KARO_BEKLEME))]);
       // Dar ekranda kaynak yazısı haritayı kapatmasın; (i) düğmesiyle açılır
       const kaynak = kutu.querySelector('.maplibregl-ctrl-attrib');
       if (kaynak && kutu.clientWidth < 640) {

@@ -9,6 +9,7 @@
 //                                    data/faaliyetler.json'da yoksa — silinmiş, kısa adı değişmiş — gösterilmez)
 //   Rotalara yakın su noktaları (data/su-noktalari.json; scripts/su-noktalari.mjs yazar) varsa
 //   sol altta açılıp kapanan "Su noktaları" katmanı çıkar; başlangıçta kapalıdır.
+//     secenekler.rotaOynat         : (rota) => …; verilirse rota penceresine "Rotayı oynat" düğmesi konur
 //   DenDenHarita.veri()  → Promise<{ yerler, rotalar }>
 //   DenDenHarita.km(noktalar) → rota uzunluğu (km, haversine; noktalar [lat, lng] ya da [lat, lng, yükseklik])
 //   DenDenHarita.temelHarita(kutu) → Promise<{ L, harita }>: altlıklı boş harita (yönetim paneli)
@@ -281,6 +282,8 @@
       .dh-isaret.dh-su { background: ${RENK.heading}; color: #172525; border-color: ${RENK.krem}; }
       .leaflet-control.dh-su-kontrol { pointer-events: none; }
       .dh-su-kontrol > * { pointer-events: auto; }
+      /* Telefonda açık pencerenin düğmeleri harita düğmelerinin altında kalmasın */
+      @media (max-width: 640px) { .dh-pencere-acik .leaflet-top, .dh-pencere-acik .dh-su-kontrol { visibility: hidden; } .dh-pencere-acik .dh-su-kontrol > * { pointer-events: none; } }
       .dh-su-kontrol.dh-dar p { margin-left: 42px; } /* sol üstteki düğmeleri örtmesin */
       .dh-su-kontrol button { display: inline-flex; align-items: center; gap: 5px; min-height: 36px; padding: 0 12px; cursor: pointer;
         border: 1px solid rgba(255,255,255,0.15); border-radius: 999px; background: rgba(26,38,38,0.85); color: ${RENK.text};
@@ -386,12 +389,13 @@
     </div>`;
   }
 
-  function rotaPenceresi(rota, faaliyetVar) {
+  function rotaPenceresi(rota, faaliyetVar, oynatilir) {
     return `<div class="dh-pencere">
       <h4>${kacis(rota.ad)}</h4>
       <div class="dh-ust">${rozet(rota.kategori)}<span class="dh-km">${kacis(rotaOzetParcalari(rota.noktalar).join(' · '))}</span></div>
       ${rota.aciklama ? `<p class="dh-aciklama">${kacis(rota.aciklama)}</p>` : ''}
       <div class="dh-alt-baglantilar">
+        ${oynatilir ? `<button type="button" class="dh-baglanti" data-oynat="${kacis(rota.id || '')}">Rotayı oynat ▶</button>` : ''}
         ${faaliyetVar ? `<a class="dh-baglanti" href="faaliyet-detay.html?id=${encodeURIComponent(rota.faaliyet)}">Faaliyete git →</a>` : ''}
         <button type="button" class="dh-baglanti dh-gpx" data-gpx="${kacis(rota.id || '')}">GPX indir ↓</button>
       </div>
@@ -686,7 +690,7 @@
       ogeler.push({ kategori: kategori(yer.kategori).key, katman: isaret, sinirlar: L.latLngBounds([[yer.lat, yer.lng]]) });
     });
     rotalar.forEach((rota) => {
-      const icerik = rotaPenceresi(rota, Boolean(rota.faaliyet) && faaliyetler.has(rota.faaliyet));
+      const icerik = rotaPenceresi(rota, Boolean(rota.faaliyet) && faaliyetler.has(rota.faaliyet), Boolean(secenekler.rotaOynat));
       rotaKayitlari.set(String(rota.id || ''), rota);
       const golge = L.polyline(rota.cizgi, { color: RENK.bg, weight: 7, opacity: 0.75, interactive: false });
       const cizgi = L.polyline(rota.cizgi, { color: RENK.accent, weight: 4, opacity: 1 }).bindPopup(icerik, pencereAyari);
@@ -698,7 +702,17 @@
     ogeler.forEach((o) => o.katman.addTo(harita));
 
     // Rota penceresindeki "GPX indir"
+    harita.on('popupclose', () => harita.getContainer().classList.remove('dh-pencere-acik'));
     harita.on('popupopen', (e) => {
+      harita.getContainer().classList.add('dh-pencere-acik');
+      const oynat = e.popup.getElement() && e.popup.getElement().querySelector('[data-oynat]');
+      if (oynat && !oynat.dataset.bagli) {
+        oynat.dataset.bagli = '1';
+        oynat.addEventListener('click', () => {
+          const rota = rotaKayitlari.get(oynat.dataset.oynat);
+          if (rota) secenekler.rotaOynat(rota);
+        });
+      }
       const dugme = e.popup.getElement() && e.popup.getElement().querySelector('[data-gpx]');
       if (!dugme || dugme.dataset.bagli) return;
       dugme.dataset.bagli = '1';

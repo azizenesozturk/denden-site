@@ -1,9 +1,11 @@
-// Rota animasyonu: faaliyet-detay.html kullanır (harita.js'ten sonra yüklenir).
+// Rota animasyonu: faaliyet-detay.html ve faaliyetler.html kullanır (harita.js'ten sonra yüklenir).
 //
 //   DenDenOynat.kur({ kutu, harita, rotalar }) → haritanın altına oynatma çubuğu ekler
 //     kutu    : haritayı saran (tam ekran olan) kutu
 //     harita  : DenDenHarita.kur'un döndürdüğü Leaflet haritası
 //     rotalar : [{ ad, noktalar, profil }] · profil: DenDenHarita.profilCiz'in döndürdüğü nesne ya da false
+//     istekte : true ise çubuk gizli başlar; dönen { oynat(id), kapat() } ile açılır (rotalarda id gerekir).
+//               degisince(acik) çubuk açılıp kapanınca çağrılır.
 //
 // "Rotayı oynat" kabarık arazide, 3D oynatır (rota-3d.js; basınca yüklenir). 3D açılmazsa ya da kullanıcı
 // "2D haritaya dön" derse 2D haritada oynar.
@@ -51,14 +53,37 @@
     return e;
   }
 
-  function kur({ kutu, harita, rotalar }) {
+  // 2D haritada parlayan iz ve yürüyen işaret (işaret, başlangıç simgesinin de üstünde: markerPane 600, popupPane 700)
+  function cizim2D(harita) {
+    const L = window.L;
+    if (!harita.getPane('dh-oynat')) {
+      const ust = harita.createPane('dh-oynat');
+      ust.style.zIndex = '640';
+      ust.style.pointerEvents = 'none';
+    }
+    const parilti = L.polyline([], { color: RENK.iz, weight: 14, opacity: 0.35, interactive: false });
+    const cizgi = L.polyline([], { color: RENK.iz, weight: 5, opacity: 1, interactive: false });
+    const isaret = L.circleMarker([0, 0], { pane: 'dh-oynat', radius: 8, color: RENK.kenar, weight: 3, fillColor: RENK.iz, fillOpacity: 1, interactive: false });
+    const katman = L.layerGroup([parilti, cizgi, isaret]);
+    return {
+      ciz(konum, gecilen) {
+        parilti.setLatLngs(gecilen);
+        cizgi.setLatLngs(gecilen);
+        isaret.setLatLng(konum);
+        if (!harita.hasLayer(katman)) katman.addTo(harita);
+      },
+      sil: () => harita.removeLayer(katman),
+    };
+  }
+
+  function kur({ kutu, harita, rotalar, istekte = false, degisince = () => {} }) {
     const L = window.L;
     const H = window.DenDenHarita;
-    if (!harita || !L) return;
+    if (!harita || !L) return null;
     const liste = rotalar
       .map((r) => ({ ...r, iz: izCikar(r.noktalar) }))
       .filter((r) => r.iz.length >= 2 && r.iz[r.iz.length - 1].km > 0);
-    if (!liste.length) return;
+    if (!liste.length) return null;
 
     let rota = liste[0];
     let km = 0;
@@ -69,17 +94,12 @@
     let takip = true;      // kullanıcı haritayı kaydırırsa bırakılır
     let uc = null;         // açık 3D görünüm
     let ucAciliyor = false;
-    let ucIstenir = Boolean(window.DenDen3D); // "Rotayı oynat" 3D'de açsın
+    let ucBozuk = !window.DenDen3D;
+    let ucIstenir = !ucBozuk; // "Rotayı oynat" 3D'de açsın
+    let acilis = null;        // yüklenmekte olan 3D'den vazgeçmek için (AbortController)
     const toplam = () => rota.iz[rota.iz.length - 1].km;
 
-    // Haritadaki parlayan iz ve yürüyen işaret (işaret, başlangıç simgesinin de üstünde: markerPane 600, popupPane 700)
-    const ust = harita.createPane('dh-oynat');
-    ust.style.zIndex = '640';
-    ust.style.pointerEvents = 'none';
-    const parilti = L.polyline([], { color: RENK.iz, weight: 14, opacity: 0.35, interactive: false });
-    const cizgi = L.polyline([], { color: RENK.iz, weight: 5, opacity: 1, interactive: false });
-    const isaret = L.circleMarker([0, 0], { pane: 'dh-oynat', radius: 8, color: RENK.kenar, weight: 3, fillColor: RENK.iz, fillOpacity: 1, interactive: false });
-    const katman = L.layerGroup([parilti, cizgi, isaret]);
+    const cizim = cizim2D(harita);
 
     // Çubuk: telefondaki "dokun" örtüsünün (z 1100) üstünde kalır; tam ekranda altta durur (dh-arac-serit)
     const cubuk = el('div', 'dh-arac-serit relative z-[1101] bg-card p-3 flex flex-wrap items-center gap-2');
@@ -143,10 +163,7 @@
     }
 
     function ciz2D(konum, gecilen) {
-      parilti.setLatLngs(gecilen);
-      cizgi.setLatLngs(gecilen);
-      isaret.setLatLng(konum);
-      if (!harita.hasLayer(katman)) katman.addTo(harita);
+      cizim.ciz(konum, gecilen);
       if (kare && takip && !harita.getBounds().pad(-0.1).contains(konum)) harita.panTo(konum, { animate: !azHareket() });
     }
 
@@ -188,7 +205,7 @@
     function sifirla() {
       durdur();
       if (rota.profil) rota.profil.oynat(null);
-      harita.removeLayer(katman);
+      cizim.sil();
       km = 0;
       basladi = false;
       durum.textContent = '';
@@ -227,8 +244,11 @@
       ucAciliyor = true;
       yaziGuncelle();
       const acilan = rota;
+      const vazgec = new AbortController();
+      acilis = vazgec;
       try {
-        const gorunum = await window.DenDen3D.ac({ haritaKutusu: harita.getContainer(), tam: harita.dhTamEkran, iz: rota.iz });
+        const gorunum = await window.DenDen3D.ac({ haritaKutusu: harita.getContainer(), tam: harita.dhTamEkran, iz: rota.iz, signal: vazgec.signal });
+        if (vazgec.signal.aborted) return;
         uc = gorunum;
         uc.tasininca = () => { takip = false; };
         uc.kopunca = () => ucKapat('3D görüntü kesildi, 2D haritadan devam edebilirsin.');
@@ -237,7 +257,9 @@
         takip = true;
         oynat();
       } catch (err) {
+        if (vazgec.signal.aborted) return; // yüklenirken kapatıldı
         console.error('3D açılamadı:', err);
+        ucBozuk = true;
         ucAciliyor = false;
         ucKapat('3D bu cihazda açılamadı, 2D oynatılıyor.');
         oynat();
@@ -252,7 +274,7 @@
     // Telefon döndürülünce grafikteki nokta yerinde kalsın
     window.addEventListener('resize', () => { if (basladi && !kare) ciz(); });
 
-    if (liste.length > 1) {
+    if (liste.length > 1 && !istekte) {
       const secim = el('select', 'min-h-[44px] w-full sm:w-auto max-w-full bg-bg text-text text-sm rounded-lg px-3 border border-white/15');
       secim.setAttribute('aria-label', 'Oynatılacak rota');
       liste.forEach((r, i) => {
@@ -272,7 +294,43 @@
     cubuk.append(oynatD, bastanD, ...(ucD ? [ucD] : []), hizKutusu, durum, uyari);
     kutu.append(cubuk);
     yaziGuncelle();
+    if (!istekte) return null;
+
+    // Büyük harita: çubuk, penceredeki "Rotayı oynat"a basılınca o rotayla açılır
+    const adYazi = el('p', 'w-full text-heading font-bold');
+    cubuk.prepend(adYazi);
+    const gorunsun = (acik) => {
+      cubuk.classList.toggle('hidden', !acik);
+      degisince(acik);
+    };
+    const kapat = () => {
+      if (acilis) acilis.abort();
+      ucAciliyor = false;
+      if (uc) uc.kapat();
+      uc = null;
+      sifirla();
+      uyari.textContent = '';
+      gorunsun(false);
+      harita.invalidateSize({ animate: false });
+    };
+    const kapatD = dugme('border border-white/15 text-text hover:bg-white/5', 'Kapat');
+    kapatD.addEventListener('click', kapat);
+    hizKutusu.after(kapatD);
+    cubuk.classList.add('hidden');
+    return {
+      kapat,
+      oynat(id) {
+        const secilen = liste.find((r) => r.id === id);
+        if (!secilen || ucAciliyor) return;
+        sifirla();
+        rota = secilen;
+        adYazi.textContent = rota.ad;
+        uyari.textContent = '';
+        gorunsun(true);
+        if (ucBozuk) oynat(); else ucAc();
+      },
+    };
   }
 
-  window.DenDenOynat = { kur, izCikar, izdeBul, sure };
+  window.DenDenOynat = { kur, cizim2D, izCikar, izdeBul, sure };
 })();

@@ -39,6 +39,9 @@
   <script src="logo-ifade.js" defer></script>
   <script src="harita.js"></script>
   <script src="hava.js"></script>
+  <script src="rota-3d.js"></script>
+  <script src="rota-oynat.js"></script>
+  <script src="yil-oynat.js"></script>
 <script>
   window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };
 </script>
@@ -227,12 +230,32 @@
     mobilMenu.classList.remove('flex');
   });
 
-// HARİTA
+// HARİTA (rota penceresindeki "Rotayı oynat": rota-oynat.js, "2026'yı oynat": yil-oynat.js)
+  const faaliyetVerisi = fetch('data/faaliyetler.json').then(response => response.json());
+  let rotaOynatici = null;
+  let yilTuru = null;
   DenDenHarita.kur(document.getElementById('harita'), {
     kategoriSeridi: true,
     tamEkranKutusu: document.getElementById('haritaKutusu'),
     ortu: document.getElementById('haritaOrtusu'),
-  });
+    rotaOynat: rota => rotaOynatici && rotaOynatici.oynat(rota.id),
+  }).then(async harita => {
+    if (!harita) return;
+    const kutu = document.getElementById('haritaKutusu');
+    const { rotalar, yerler } = await DenDenHarita.veri();
+    rotaOynatici = DenDenOynat.kur({
+      kutu, harita, istekte: true,
+      rotalar: rotalar.map(r => ({ id: r.id, ad: r.ad || r.id, noktalar: r.noktalar, profil: false })),
+      degisince: acik => yilTuru && yilTuru.gorunsun(!acik),
+    });
+    yilTuru = DenDenYil.kur({
+      kutu, harita, rotalar, yerler,
+      faaliyetler: await faaliyetVerisi,
+      kapakYolu: kucukKapak,
+      kapakYedek,
+      baslarken: () => rotaOynatici && rotaOynatici.kapat(),
+    });
+  }).catch(err => console.error('Harita animasyonları kurulamadı:', err));
 
 // BU HAFTA SONU NEREYE GİDİLİR?
   DenDenHava.karsilastirEkle(document.getElementById('haftaSonu'), {
@@ -330,8 +353,7 @@ function kartCiz(f) {
     etiketButonlariniGuncelle();
   }
 
-  fetch('data/faaliyetler.json')
-    .then(response => response.json())
+  faaliyetVerisi
     .then(faaliyetler => {
       faaliyetler.sort((a, b) => new Date(b.tarih) - new Date(a.tarih));
       tumFaaliyetler = faaliyetler;
