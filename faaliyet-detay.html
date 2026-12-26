@@ -26,6 +26,7 @@
   <script src="logo-ifade.js" defer></script>
   <script src="harita.js"></script>
   <script src="hava.js"></script>
+  <script src="rota-oynat.js"></script>
 <script>
   window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };
 </script>
@@ -405,6 +406,7 @@
         });
 
         const profiller = document.getElementById('rotaProfilleri');
+        const oynatilacak = [];
         rotam.forEach(rota => {
           const blok = document.createElement('div');
           if (rotam.length > 1) {
@@ -421,7 +423,9 @@
           }
           const profil = document.createElement('div');
           blok.append(profil);
-          if (!H.profilCiz(profil, rota, { harita })) profil.remove();
+          const grafik = H.profilCiz(profil, rota, { harita });
+          if (!grafik) profil.remove();
+          oynatilacak.push({ ad: rota.ad || rota.id, noktalar: rota.noktalar, profil: grafik });
           const hava = document.createElement('div');
           DenDenHava.dugmeEkle(hava, rota.noktalar);
           blok.append(hava);
@@ -433,6 +437,7 @@
           blok.append(indir);
           profiller.append(blok);
         });
+        DenDenOynat.kur({ kutu: document.getElementById('rotaKutusu'), harita, rotalar: oynatilacak });
       })
       .catch(err => console.error('Rota yüklenemedi:', err));
   }

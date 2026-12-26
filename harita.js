@@ -740,6 +740,8 @@
   // ---------- Yükseklik profili (düz SVG) ----------
   // kutu içine mesafe–yükseklik alan grafiği çizer; parmak/fare gezdirince mesafe ve yükseklik yazar,
   // ayar.harita verilirse haritada o noktada bir işaret dolaşır. Yükseklik yoksa çizmez, false döner.
+  // Çizerse { oynat(km, oynuyor) } döner (rota-oynat.js): grafikte o mesafeyi gösterir, yüksekliği verir.
+  // Oynarken parmak/fare dinlenmez; durunca bırakılan yere geri döner. oynat(null) gizler.
   let profilSayaci = 0;
   function profilCiz(kutu, rota, ayar = {}) {
     stilEkle();
@@ -798,6 +800,8 @@
     const etiket = cerceve.querySelector('.dh-profil-etiket');
     const harita = ayar.harita;
     let isaret = null;
+    let oynayanKm = null;
+    let oynuyor = false;
 
     // Mesafeye en yakın profil noktası (ikili arama)
     function enYakin(hedef) {
@@ -810,11 +814,7 @@
       return hedef - veri[a].km <= veri[b].km - hedef ? a : b;
     }
 
-    function goster(clientX) {
-      const r = cerceve.getBoundingClientRect();
-      if (!r.width) return;
-      const oran = Math.min(1, Math.max(0, (clientX - r.left) / r.width));
-      const v = veri[enYakin(oran * toplamKm)];
+    function noktaKoy(v, r) {
       const px = (x(v.km) / G) * r.width;
       const py = (y(v.yukseklik) / Y) * r.height;
       cerceve.classList.add('dh-goster');
@@ -824,6 +824,15 @@
       etiket.textContent = `${kmYaz(v.km)} · ${mYaz(v.yukseklik)}`;
       const yarim = etiket.offsetWidth / 2;
       etiket.style.left = `${Math.min(r.width - yarim - 4, Math.max(yarim + 4, px))}px`;
+    }
+
+    function goster(clientX) {
+      if (oynuyor) return;
+      const r = cerceve.getBoundingClientRect();
+      if (!r.width) return;
+      const oran = Math.min(1, Math.max(0, (clientX - r.left) / r.width));
+      const v = veri[enYakin(oran * toplamKm)];
+      noktaKoy(v, r);
       if (harita && window.L) {
         if (!isaret) {
           isaret = window.L.circleMarker([v.lat, v.lng], {
@@ -836,15 +845,40 @@
     }
 
     function gizle() {
-      cerceve.classList.remove('dh-goster');
       if (isaret && harita) harita.removeLayer(isaret);
+      if (oynayanKm === null) cerceve.classList.remove('dh-goster');
+      else oynat(oynayanKm, oynuyor);
+    }
+
+    // Mesafedeki yükseklik, iki profil noktası arasında doğrusal
+    function yukseklikBul(hedef) {
+      const i = enYakin(hedef);
+      const j = veri[i].km <= hedef ? Math.min(i + 1, veri.length - 1) : Math.max(i - 1, 0);
+      const fark = veri[j].km - veri[i].km;
+      const t = fark ? Math.min(1, Math.max(0, (hedef - veri[i].km) / fark)) : 0;
+      return veri[i].yukseklik + (veri[j].yukseklik - veri[i].yukseklik) * t;
+    }
+
+    function oynat(hedef, suruyor = false) {
+      oynayanKm = hedef;
+      oynuyor = hedef !== null && suruyor;
+      etiket.setAttribute('aria-live', oynuyor ? 'off' : 'polite'); // ekran okuyucu her karede konuşmasın
+      if (hedef === null) {
+        gizle();
+        return null;
+      }
+      if (oynuyor && isaret && harita) harita.removeLayer(isaret);
+      const v = { km: Math.min(hedef, toplamKm), yukseklik: yukseklikBul(hedef) };
+      const r = cerceve.getBoundingClientRect();
+      if (r.width) noktaKoy(v, r);
+      return v.yukseklik;
     }
 
     cerceve.addEventListener('pointerdown', (e) => goster(e.clientX));
     cerceve.addEventListener('pointermove', (e) => goster(e.clientX));
     cerceve.addEventListener('pointerleave', gizle);
     cerceve.addEventListener('pointercancel', gizle);
-    return true;
+    return { oynat };
   }
 
   window.DenDenHarita = {
