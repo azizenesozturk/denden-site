@@ -25,6 +25,7 @@
   <script src="ortak.js"></script>
   <script src="logo-ifade.js" defer></script>
   <script src="harita.js"></script>
+  <script src="hava.js"></script>
 <script>
   window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };
 </script>
@@ -421,6 +422,9 @@
           const profil = document.createElement('div');
           blok.append(profil);
           if (!H.profilCiz(profil, rota, { harita })) profil.remove();
+          const hava = document.createElement('div');
+          DenDenHava.dugmeEkle(hava, rota.noktalar);
+          blok.append(hava);
           const indir = document.createElement('button');
           indir.type = 'button';
           indir.className = 'mt-3 inline-flex items-center gap-2 text-accent text-sm font-semibold border border-accent/50 rounded-lg px-3 py-2 hover:bg-accent/10 transition';
