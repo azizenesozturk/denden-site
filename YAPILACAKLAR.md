@@ -25,7 +25,7 @@
   - "Dikkatli ol" kartı şu an yeşile yakın görünüyor, "gidebilirsin" gibi okunuyor. Turuncu ya da amber yap. "Uygun görünüyor" yeşil, "Önerilmez" kırmızı olsun.
   - İki rotalı faaliyeti sahte veriyle yalnızca yerelde dene. Her rotanın kendi düğmesi ve kendi sonucu olsun.
 
-- [ ] **2. "Bu hafta sonu nereye gidilir?"**
+- [x] **2. "Bu hafta sonu nereye gidilir?"**
   - Faaliyetler sayfasına bir düğme. Basınca bütün rotaları tek seferde karşılaştırsın, düğmeye basmadan istek gitmesin.
   - Sıra: Uygun görünüyor, Dikkatli ol, Önerilmez, Tahmin alınamadı. Aynı karardakileri yağış ve rüzgârı az olandan çoğa diz.
   - Her satırda rota adı, km, tırmanış, cumartesi ve pazar kararı, kararın sebebi, faaliyet sayfasına bağlantı.
