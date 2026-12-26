@@ -21,8 +21,8 @@
   },
   {
     "ad": "Renkli Testler",
-    "kisaAciklama": "Kişilik testleri ve arkadaşlarla oynanan tahmin oyunları platformu.",
-    "aciklama": "Kullanıcıların kişilik testleri yapıp kendileri hakkında analiz sonuçları görebildiği, ayrıca arkadaşlarıyla birlikte tahmin oyunları oynayarak eğlenceli vakit geçirebildiği bir web uygulaması.",
+    "kisaAciklama": "Eğlenceli kişilik testleri ve arkadaşlarla oynanan tahmin oyunu.",
+    "aciklama": "Hangi ev aletisin? Hangi çay bardağısın? Mangalda hangi görevdesin? Kısa soruları cevapla, sonucunu gör. Arkadaşlarınla birlikteysen Tahmin Oyunu'nu aç: anlat, buldur, kaybedersen ceza var.",
     "gorsel": "images/calismalarim/renkli-testler.webp",
     "link": "https://renkli-testler.vercel.app/",
     "etiketler": [

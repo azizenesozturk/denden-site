@@ -59,7 +59,7 @@
   - Haritalardaki uydu görüntüsü Esri World Imagery; anahtarsız kullanımın serbest olduğu doğrulanamadı.
   - Esri'nin kurallarına bak: ücretsiz hesap ve anahtar gerekiyor mu? Gerekirse başka uydu kaynaklarını karşılaştır, bana sor.
 
-- [ ] **8. Renkli Testler'i sitede öne çıkar** ("Renkli Testler yayında" denince başlanacak)
+- [x] **8. Renkli Testler'i sitede öne çıkar** ("Renkli Testler yayında" denince başlanacak)
   - Ana sayfada TOKISH tanıtımının hemen altına aynı boyda bir tanıtım koy. Resim sağda, yazı solda olsun. Başlık "Sen hangi ev aletisin?", altında 3 teste doğrudan link: https://renkli-testler.vercel.app/test/hangi-ev-aletisin, https://renkli-testler.vercel.app/test/hangi-cay-bardagisin, https://renkli-testler.vercel.app/test/mangalda-hangi-gorevdesin. Düğme: "Testleri gör".
   - Çalışmalarım'daki Renkli Testler kaydının resmini ve yazısını yenile. `data/` içinde yalnızca bu kaydı değiştirebilirsin.
   - Oyun sayfasında Zirveye Koş'un altına Tahmin Oyunu şeridi koy, https://renkli-testler.vercel.app/oyun adresine gitsin.
