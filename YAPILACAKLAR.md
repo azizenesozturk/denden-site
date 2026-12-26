@@ -21,7 +21,7 @@
 
 - [x] Rotalara "Bu hafta sonu gidilir mi?" düğmesi
 
-- [ ] **1. Hava kartında iki küçük iş**
+- [x] **1. Hava kartında iki küçük iş**
   - "Dikkatli ol" kartı şu an yeşile yakın görünüyor, "gidebilirsin" gibi okunuyor. Turuncu ya da amber yap. "Uygun görünüyor" yeşil, "Önerilmez" kırmızı olsun.
   - İki rotalı faaliyeti sahte veriyle yalnızca yerelde dene. Her rotanın kendi düğmesi ve kendi sonucu olsun.
 

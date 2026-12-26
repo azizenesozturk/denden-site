@@ -45,8 +45,8 @@
   };
 
   const KARARLAR = {
-    onerilmez: { yazi: 'Önerilmez', renk: 'text-danger-yazi', kenar: 'border-danger-yazi' },
-    dikkat: { yazi: 'Dikkatli ol', renk: 'text-orta', kenar: 'border-orta' },
+    onerilmez: { yazi: 'Önerilmez', renk: 'text-danger-yazi', kenar: 'border-zor' },
+    dikkat: { yazi: 'Dikkatli ol', renk: 'text-amber-400', kenar: 'border-amber-400' },
     uygun: { yazi: 'Uygun görünüyor', renk: 'text-kolay', kenar: 'border-kolay' },
     yok: { yazi: 'Tahmin alınamadı', renk: 'text-text', kenar: 'border-text/40' }
   };
